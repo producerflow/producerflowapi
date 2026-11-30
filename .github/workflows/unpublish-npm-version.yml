@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # Trusted Publishing (OIDC)
     steps:
       - name: Check confirmation
         run: |
@@ -36,15 +37,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: 'https://registry.npmjs.org'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Verify npm authentication
-        working-directory: gen/ts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          npm whoami --registry=https://registry.npmjs.org
 
       - name: Verify package name and version
         working-directory: gen/ts
@@ -59,8 +51,6 @@ jobs:
 
       - name: Unpublish version from npm
         working-directory: gen/ts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm unpublish "${PACKAGE_NAME}@${VERSION}" --force
           echo "✅ Successfully unpublished version ${VERSION} of ${PACKAGE_NAME}"
