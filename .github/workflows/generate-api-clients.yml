@@ -48,7 +48,9 @@ jobs:
       - name: Check buf version
         run: buf --version
       - name: Prepare Kotlin output directories
+        # Wipe first: the Java/Kotlin plugins write one file per message, so removed messages leave stale files.
         run: |
+          rm -rf gen/kotlin/src/main/java gen/kotlin/src/main/kotlin
           mkdir -p gen/kotlin/src/main/java
           mkdir -p gen/kotlin/src/main/kotlin
       - name: Run buf generate
