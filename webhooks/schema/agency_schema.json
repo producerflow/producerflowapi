@@ -391,6 +391,11 @@
       "type": "string",
       "enum": ["closed_business", "acquired_or_merged", "new_legal_entity", "stopped_working_with_us", "low_production", "license_or_compliance", "other"],
       "description": "Present only for 'agency.retired'. Why the agency retired"
+    },
+    "reason_note": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Present only for 'agency.retired', when the reason is 'other' and the user described it. What happened, in the user's words"
     }
   },
   "required": ["id", "event_type", "origin", "timestamp", "agency_id"],
