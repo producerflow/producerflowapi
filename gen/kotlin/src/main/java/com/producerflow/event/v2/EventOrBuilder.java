@@ -31,9 +31,10 @@ public interface EventOrBuilder extends
 
   /**
    * <pre>
-   * "&lt;object&gt;.&lt;action&gt;", for example "license.updated". Both halves can grow:
-   * ignore a type you do not handle. The object names the entity the event is
-   * about, whose id is the field "&lt;object&gt;_id".
+   * "&lt;object&gt;.&lt;action&gt;", for example "agency.updated". The object is the kind
+   * of resource the event is about, the singular of the resource in snake
+   * case, so read the kind here and never from the resource name. Both halves
+   * can grow: ignore a type you do not handle.
    * </pre>
    *
    * <code>string event_type = 2 [json_name = "eventType"];</code>
@@ -42,9 +43,10 @@ public interface EventOrBuilder extends
   java.lang.String getEventType();
   /**
    * <pre>
-   * "&lt;object&gt;.&lt;action&gt;", for example "license.updated". Both halves can grow:
-   * ignore a type you do not handle. The object names the entity the event is
-   * about, whose id is the field "&lt;object&gt;_id".
+   * "&lt;object&gt;.&lt;action&gt;", for example "agency.updated". The object is the kind
+   * of resource the event is about, the singular of the resource in snake
+   * case, so read the kind here and never from the resource name. Both halves
+   * can grow: ignore a type you do not handle.
    * </pre>
    *
    * <code>string event_type = 2 [json_name = "eventType"];</code>
@@ -109,433 +111,102 @@ public interface EventOrBuilder extends
 
   /**
    * <pre>
-   * ID of the agency the event is about or belongs to.
+   * Resource name of the resource the event is about, for example
+   * "agencies/5b2f8d1c".
    * </pre>
    *
-   * <code>string agency_id = 5 [json_name = "agencyId"];</code>
-   * @return The agencyId.
+   * <code>string resource = 5 [json_name = "resource", (.google.api.resource_reference) = { ... }</code>
+   * @return The resource.
    */
-  java.lang.String getAgencyId();
+  java.lang.String getResource();
   /**
    * <pre>
-   * ID of the agency the event is about or belongs to.
+   * Resource name of the resource the event is about, for example
+   * "agencies/5b2f8d1c".
    * </pre>
    *
-   * <code>string agency_id = 5 [json_name = "agencyId"];</code>
-   * @return The bytes for agencyId.
-   */
-  com.google.protobuf.ByteString
-      getAgencyIdBytes();
-
-  /**
-   * <pre>
-   * ID of the producer the event is about or belongs to.
-   * </pre>
-   *
-   * <code>string producer_id = 6 [json_name = "producerId"];</code>
-   * @return The producerId.
-   */
-  java.lang.String getProducerId();
-  /**
-   * <pre>
-   * ID of the producer the event is about or belongs to.
-   * </pre>
-   *
-   * <code>string producer_id = 6 [json_name = "producerId"];</code>
-   * @return The bytes for producerId.
+   * <code>string resource = 5 [json_name = "resource", (.google.api.resource_reference) = { ... }</code>
+   * @return The bytes for resource.
    */
   com.google.protobuf.ByteString
-      getProducerIdBytes();
+      getResourceBytes();
 
   /**
    * <pre>
-   * ID of the contact the event is about.
+   * Fields of the resource that changed, each with the value it now holds.
+   * It can be empty, as on an event that says the resource was deleted.
    * </pre>
    *
-   * <code>string contact_id = 7 [json_name = "contactId"];</code>
-   * @return The contactId.
-   */
-  java.lang.String getContactId();
-  /**
-   * <pre>
-   * ID of the contact the event is about.
-   * </pre>
-   *
-   * <code>string contact_id = 7 [json_name = "contactId"];</code>
-   * @return The bytes for contactId.
-   */
-  com.google.protobuf.ByteString
-      getContactIdBytes();
-
-  /**
-   * <pre>
-   * ID of the organization the event is about.
-   * </pre>
-   *
-   * <code>string organization_id = 8 [json_name = "organizationId"];</code>
-   * @return The organizationId.
-   */
-  java.lang.String getOrganizationId();
-  /**
-   * <pre>
-   * ID of the organization the event is about.
-   * </pre>
-   *
-   * <code>string organization_id = 8 [json_name = "organizationId"];</code>
-   * @return The bytes for organizationId.
-   */
-  com.google.protobuf.ByteString
-      getOrganizationIdBytes();
-
-  /**
-   * <pre>
-   * ID of the appointment the event is about.
-   * </pre>
-   *
-   * <code>string appointment_id = 9 [json_name = "appointmentId"];</code>
-   * @return The appointmentId.
-   */
-  java.lang.String getAppointmentId();
-  /**
-   * <pre>
-   * ID of the appointment the event is about.
-   * </pre>
-   *
-   * <code>string appointment_id = 9 [json_name = "appointmentId"];</code>
-   * @return The bytes for appointmentId.
-   */
-  com.google.protobuf.ByteString
-      getAppointmentIdBytes();
-
-  /**
-   * <pre>
-   * ID of the license the event is about.
-   * </pre>
-   *
-   * <code>string license_id = 10 [json_name = "licenseId"];</code>
-   * @return The licenseId.
-   */
-  java.lang.String getLicenseId();
-  /**
-   * <pre>
-   * ID of the license the event is about.
-   * </pre>
-   *
-   * <code>string license_id = 10 [json_name = "licenseId"];</code>
-   * @return The bytes for licenseId.
-   */
-  com.google.protobuf.ByteString
-      getLicenseIdBytes();
-
-  /**
-   * <pre>
-   * ID of the location the event is about.
-   * </pre>
-   *
-   * <code>string location_id = 11 [json_name = "locationId"];</code>
-   * @return The locationId.
-   */
-  java.lang.String getLocationId();
-  /**
-   * <pre>
-   * ID of the location the event is about.
-   * </pre>
-   *
-   * <code>string location_id = 11 [json_name = "locationId"];</code>
-   * @return The bytes for locationId.
-   */
-  com.google.protobuf.ByteString
-      getLocationIdBytes();
-
-  /**
-   * <pre>
-   * Identifier the tenant assigned, in its own systems, to the entity the
-   * event is about.
-   * </pre>
-   *
-   * <code>string external_id = 12 [json_name = "externalId"];</code>
-   * @return The externalId.
-   */
-  java.lang.String getExternalId();
-  /**
-   * <pre>
-   * Identifier the tenant assigned, in its own systems, to the entity the
-   * event is about.
-   * </pre>
-   *
-   * <code>string external_id = 12 [json_name = "externalId"];</code>
-   * @return The bytes for externalId.
-   */
-  com.google.protobuf.ByteString
-      getExternalIdBytes();
-
-  /**
-   * <pre>
-   * Identifier the tenant assigned to the agency.
-   * </pre>
-   *
-   * <code>string external_agency_id = 13 [json_name = "externalAgencyId"];</code>
-   * @return The externalAgencyId.
-   */
-  java.lang.String getExternalAgencyId();
-  /**
-   * <pre>
-   * Identifier the tenant assigned to the agency.
-   * </pre>
-   *
-   * <code>string external_agency_id = 13 [json_name = "externalAgencyId"];</code>
-   * @return The bytes for externalAgencyId.
-   */
-  com.google.protobuf.ByteString
-      getExternalAgencyIdBytes();
-
-  /**
-   * <pre>
-   * Identifier the tenant assigned to the producer.
-   * </pre>
-   *
-   * <code>string external_producer_id = 14 [json_name = "externalProducerId"];</code>
-   * @return The externalProducerId.
-   */
-  java.lang.String getExternalProducerId();
-  /**
-   * <pre>
-   * Identifier the tenant assigned to the producer.
-   * </pre>
-   *
-   * <code>string external_producer_id = 14 [json_name = "externalProducerId"];</code>
-   * @return The bytes for externalProducerId.
-   */
-  com.google.protobuf.ByteString
-      getExternalProducerIdBytes();
-
-  /**
-   * <pre>
-   * National Producer Number of the entity the event is about.
-   * </pre>
-   *
-   * <code>string npn = 15 [json_name = "npn"];</code>
-   * @return The npn.
-   */
-  java.lang.String getNpn();
-  /**
-   * <pre>
-   * National Producer Number of the entity the event is about.
-   * </pre>
-   *
-   * <code>string npn = 15 [json_name = "npn"];</code>
-   * @return The bytes for npn.
-   */
-  com.google.protobuf.ByteString
-      getNpnBytes();
-
-  /**
-   * <pre>
-   * USPS two-letter code of the state that issued the license.
-   * </pre>
-   *
-   * <code>string license_state = 16 [json_name = "licenseState"];</code>
-   * @return The licenseState.
-   */
-  java.lang.String getLicenseState();
-  /**
-   * <pre>
-   * USPS two-letter code of the state that issued the license.
-   * </pre>
-   *
-   * <code>string license_state = 16 [json_name = "licenseState"];</code>
-   * @return The bytes for licenseState.
-   */
-  com.google.protobuf.ByteString
-      getLicenseStateBytes();
-
-  /**
-   * <pre>
-   * NAIC company code of the appointment's carrier.
-   * </pre>
-   *
-   * <code>string carrier_cocode = 17 [json_name = "carrierCocode"];</code>
-   * @return The carrierCocode.
-   */
-  java.lang.String getCarrierCocode();
-  /**
-   * <pre>
-   * NAIC company code of the appointment's carrier.
-   * </pre>
-   *
-   * <code>string carrier_cocode = 17 [json_name = "carrierCocode"];</code>
-   * @return The bytes for carrierCocode.
-   */
-  com.google.protobuf.ByteString
-      getCarrierCocodeBytes();
-
-  /**
-   * <pre>
-   * USPS two-letter code of the state the appointment is in.
-   * </pre>
-   *
-   * <code>string appointment_state = 18 [json_name = "appointmentState"];</code>
-   * @return The appointmentState.
-   */
-  java.lang.String getAppointmentState();
-  /**
-   * <pre>
-   * USPS two-letter code of the state the appointment is in.
-   * </pre>
-   *
-   * <code>string appointment_state = 18 [json_name = "appointmentState"];</code>
-   * @return The bytes for appointmentState.
-   */
-  com.google.protobuf.ByteString
-      getAppointmentStateBytes();
-
-  /**
-   * <pre>
-   * ID of the agency appointment a producer's appointment was derived from.
-   * </pre>
-   *
-   * <code>string parent_appointment_id = 19 [json_name = "parentAppointmentId"];</code>
-   * @return The parentAppointmentId.
-   */
-  java.lang.String getParentAppointmentId();
-  /**
-   * <pre>
-   * ID of the agency appointment a producer's appointment was derived from.
-   * </pre>
-   *
-   * <code>string parent_appointment_id = 19 [json_name = "parentAppointmentId"];</code>
-   * @return The bytes for parentAppointmentId.
-   */
-  com.google.protobuf.ByteString
-      getParentAppointmentIdBytes();
-
-  /**
-   * <pre>
-   * Organization of the event's agency, on agency, producer, contact and
-   * license events. Absent when that agency belongs to none, and on the other
-   * events.
-   * </pre>
-   *
-   * <code>.producerflow.event.v2.EventOrganization organization = 20 [json_name = "organization"];</code>
-   * @return Whether the organization field is set.
-   */
-  boolean hasOrganization();
-  /**
-   * <pre>
-   * Organization of the event's agency, on agency, producer, contact and
-   * license events. Absent when that agency belongs to none, and on the other
-   * events.
-   * </pre>
-   *
-   * <code>.producerflow.event.v2.EventOrganization organization = 20 [json_name = "organization"];</code>
-   * @return The organization.
-   */
-  com.producerflow.event.v2.EventOrganization getOrganization();
-  /**
-   * <pre>
-   * Organization of the event's agency, on agency, producer, contact and
-   * license events. Absent when that agency belongs to none, and on the other
-   * events.
-   * </pre>
-   *
-   * <code>.producerflow.event.v2.EventOrganization organization = 20 [json_name = "organization"];</code>
-   */
-  com.producerflow.event.v2.EventOrganizationOrBuilder getOrganizationOrBuilder();
-
-  /**
-   * <pre>
-   * Fields of the entity that changed, each with the value it now holds.
-   * Empty on an event whose identifiers and event_data say all that changed.
-   * </pre>
-   *
-   * <code>repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];</code>
+   * <code>repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];</code>
    */
   java.util.List<com.producerflow.event.v2.FieldChange> 
       getChangesList();
   /**
    * <pre>
-   * Fields of the entity that changed, each with the value it now holds.
-   * Empty on an event whose identifiers and event_data say all that changed.
+   * Fields of the resource that changed, each with the value it now holds.
+   * It can be empty, as on an event that says the resource was deleted.
    * </pre>
    *
-   * <code>repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];</code>
+   * <code>repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];</code>
    */
   com.producerflow.event.v2.FieldChange getChanges(int index);
   /**
    * <pre>
-   * Fields of the entity that changed, each with the value it now holds.
-   * Empty on an event whose identifiers and event_data say all that changed.
+   * Fields of the resource that changed, each with the value it now holds.
+   * It can be empty, as on an event that says the resource was deleted.
    * </pre>
    *
-   * <code>repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];</code>
+   * <code>repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];</code>
    */
   int getChangesCount();
   /**
    * <pre>
-   * Fields of the entity that changed, each with the value it now holds.
-   * Empty on an event whose identifiers and event_data say all that changed.
+   * Fields of the resource that changed, each with the value it now holds.
+   * It can be empty, as on an event that says the resource was deleted.
    * </pre>
    *
-   * <code>repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];</code>
+   * <code>repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];</code>
    */
   java.util.List<? extends com.producerflow.event.v2.FieldChangeOrBuilder> 
       getChangesOrBuilderList();
   /**
    * <pre>
-   * Fields of the entity that changed, each with the value it now holds.
-   * Empty on an event whose identifiers and event_data say all that changed.
+   * Fields of the resource that changed, each with the value it now holds.
+   * It can be empty, as on an event that says the resource was deleted.
    * </pre>
    *
-   * <code>repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];</code>
+   * <code>repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];</code>
    */
   com.producerflow.event.v2.FieldChangeOrBuilder getChangesOrBuilder(
       int index);
 
   /**
    * <pre>
-   * Context of the transition, on the events that document it. When a
-   * producer moves to another agency, the producer.updated, license.updated
-   * and appointment.updated events of the move carry transfer_id and
-   * source_agency_id, and their agency_id is the agency moved to; the
-   * appointment.deleted events of the move carry transfer_id. When an
-   * appointment's operational status moves, appointment.updated carries
-   * previous_status, the status it moved off, in the form
-   * operational_status.status takes.
+   * Context of the change that is not a field of the resource, on the event
+   * types that document it. No event type documents any yet.
    * </pre>
    *
-   * <code>.google.protobuf.Struct event_data = 22 [json_name = "eventData"];</code>
+   * <code>.google.protobuf.Struct event_data = 7 [json_name = "eventData"];</code>
    * @return Whether the eventData field is set.
    */
   boolean hasEventData();
   /**
    * <pre>
-   * Context of the transition, on the events that document it. When a
-   * producer moves to another agency, the producer.updated, license.updated
-   * and appointment.updated events of the move carry transfer_id and
-   * source_agency_id, and their agency_id is the agency moved to; the
-   * appointment.deleted events of the move carry transfer_id. When an
-   * appointment's operational status moves, appointment.updated carries
-   * previous_status, the status it moved off, in the form
-   * operational_status.status takes.
+   * Context of the change that is not a field of the resource, on the event
+   * types that document it. No event type documents any yet.
    * </pre>
    *
-   * <code>.google.protobuf.Struct event_data = 22 [json_name = "eventData"];</code>
+   * <code>.google.protobuf.Struct event_data = 7 [json_name = "eventData"];</code>
    * @return The eventData.
    */
   com.google.protobuf.Struct getEventData();
   /**
    * <pre>
-   * Context of the transition, on the events that document it. When a
-   * producer moves to another agency, the producer.updated, license.updated
-   * and appointment.updated events of the move carry transfer_id and
-   * source_agency_id, and their agency_id is the agency moved to; the
-   * appointment.deleted events of the move carry transfer_id. When an
-   * appointment's operational status moves, appointment.updated carries
-   * previous_status, the status it moved off, in the form
-   * operational_status.status takes.
+   * Context of the change that is not a field of the resource, on the event
+   * types that document it. No event type documents any yet.
    * </pre>
    *
-   * <code>.google.protobuf.Struct event_data = 22 [json_name = "eventData"];</code>
+   * <code>.google.protobuf.Struct event_data = 7 [json_name = "eventData"];</code>
    */
   com.google.protobuf.StructOrBuilder getEventDataOrBuilder();
 }

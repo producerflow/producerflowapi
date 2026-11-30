@@ -224,7 +224,8 @@ self-service onboarding.
 
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-- INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+- INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+  agency is an internal agency
 
 #### Request: `CreateProducerOnboardingURLRequest`
 
@@ -2113,7 +2114,8 @@ Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
 - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
   underlying producer instead), is retired or in a legal entity change,
-  or an NPN change is in progress
+  an NPN change is in progress, or an earlier sync of the agency is still
+  running (sync again once it finishes)
 
 #### Request: `SyncAgencyWithNIPRRequest`
 
@@ -2772,13 +2774,13 @@ Request to retrieve an appointment by ID.
 Retrieves the total fees associated with requesting an appointment for the given license.
 Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
 
-The quote is the state filing fee for this license, charged when the
-request is filed with NIPR. A registry state is quoted 0; so is a
-synthetic producer appointment when synthetic producer appointments are
-enabled for your tenant, and a synthetic agency appointment gets an empty
-response when synthetic agency appointments are enabled; otherwise the
-state fee is quoted. A carrier without NIPR integration is still quoted the fee,
-because this call takes no carrier, although nothing is charged for it.
+The quote is the state filing fee plus the NIPR transaction fee, charged
+when the request is filed with NIPR. A request that is not filed is quoted
+0: a registry state, a synthetic producer appointment when synthetic
+producer appointments are enabled for your tenant, and a synthetic agency
+appointment when synthetic agency appointments are enabled. A carrier
+without NIPR integration is still quoted the fees, because this call takes
+no carrier, although nothing is charged for it.
 Fails with FAILED_PRECONDITION when the license has no resident license
 or no fee is configured for it.
 
@@ -2831,6 +2833,12 @@ Response containing carriers that are available to be appointed.
 
 Retrieves the total fees associated with terminating an appointment for the given license.
 Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+
+The quote is the state filing fee plus the NIPR transaction fee of an
+appointed appointment of the license. It is 0 when the termination is not
+filed with NIPR (see TerminateAppointment).
+Fails with FAILED_PRECONDITION when the license has no appointed
+appointment or no resident license.
 
 #### Request: `GetTerminationFeesRequest`
 
@@ -3092,8 +3100,8 @@ voluntary termination, inadequate production, company merger, etc.).
 ## EventService
 
 EventService reads the log of changes to the account of the tenant the API
-key belongs to: which entity changed, which of its fields, and what each one
-changed to. Current state comes from the resource APIs; the log says what to
+key belongs to: which resource changed, which of its fields, and what each
+one changed to. Current state comes from the resource APIs; the log says what to
 read again.
 
 A consumer deduplicates on the event id, applies events in the order they
@@ -3109,8 +3117,10 @@ checkpoint it returns no events and the present position: take it before
 reading current state through the resource APIs, then read forward from
 it.
 
-An update whose every change is to a field the entity's resource does not
-carry says nothing to apply, and is not returned.
+The log returns the events of the kinds of resource the API reads, so an
+event never names a resource that cannot be read. An update whose every
+change is to a field the resource does not carry says nothing to apply,
+and is not returned.
 
 The log can be read 30 days back. A checkpoint older than that is
 OUT_OF_RANGE: read current state again and take a new checkpoint. A
@@ -4838,6 +4848,7 @@ Use Cases:
 | `onboarding_status_updated_at` | [google.protobuf.Timestamp](#googleprotobuftimestamp) |  | Timestamp when the onboarding status was last updated. This field is only populated when the tenant has enabled the onboarding status feature. |
 | `role` | [string](#string) |  | Tenant-defined role label for the producer (e.g. "Licensed Producer", "CSR", "Agency Principal").  Reflects the role assigned during NewProducer / onboarding or via UpdateProducer. Empty when the producer has no role assigned, or when the tenant has not configured any role labels. |
 | `organization` | [Organization](#organization) |  | Organization that the producer's agency belongs to. This field contains the full organization details including id, name, and contact information. Unset when the producer's agency does not belong to any organization. |
+| `created_at` | [google.protobuf.Timestamp](#googleprotobuftimestamp) |  | Time the producer was created in Producerflow. Output only. |
 
 #### Producer.Address
 
@@ -5699,54 +5710,29 @@ Request to terminate an appointment.
 
 #### Event
 
-Event records that an entity changed. Its identifiers name the entity and
-the entities it belonged to when the change happened; changes say what is
-now true of it. Each *_id is the last segment of the entity's resource name,
-for example agency_id in "agencies/{agency_id}". Which identifiers an event
-carries depends on its object, and one it does not carry is empty.
+Event records that a resource changed: its name, the fields that changed
+and the value each one now holds. It names no other resource; a resource
+the changed one refers to appears as the value of the field that refers to
+it.
 
 | Field | Type | Label | Description |
 |-------|------|-------|-------------|
 | `id` | [string](#string) |  | A UUID, unique and stable: the key to deduplicate on. |
-| `event_type` | [string](#string) |  | "<object>.<action>", for example "license.updated". Both halves can grow: ignore a type you do not handle. The object names the entity the event is about, whose id is the field "<object>_id". |
+| `event_type` | [string](#string) |  | "<object>.<action>", for example "agency.updated". The object is the kind of resource the event is about, the singular of the resource in snake case, so read the kind here and never from the resource name. Both halves can grow: ignore a type you do not handle. |
 | `origin` | [string](#string) |  | Where the change came from: ProducerFlowAPI, ProducerFlowPortal, ProducerFlowSupport, ProducerPass, NIPR, Salesforce or BindHQ. More can be added. Empty when the change recorded none. |
 | `create_time` | [google.protobuf.Timestamp](#googleprotobuftimestamp) |  | Time the change was committed. Events committed together share it, so it orders the log but does not name a position in it: the checkpoint does. |
-| `agency_id` | [string](#string) |  | ID of the agency the event is about or belongs to. |
-| `producer_id` | [string](#string) |  | ID of the producer the event is about or belongs to. |
-| `contact_id` | [string](#string) |  | ID of the contact the event is about. |
-| `organization_id` | [string](#string) |  | ID of the organization the event is about. |
-| `appointment_id` | [string](#string) |  | ID of the appointment the event is about. |
-| `license_id` | [string](#string) |  | ID of the license the event is about. |
-| `location_id` | [string](#string) |  | ID of the location the event is about. |
-| `external_id` | [string](#string) |  | Identifier the tenant assigned, in its own systems, to the entity the event is about. |
-| `external_agency_id` | [string](#string) |  | Identifier the tenant assigned to the agency. |
-| `external_producer_id` | [string](#string) |  | Identifier the tenant assigned to the producer. |
-| `npn` | [string](#string) |  | National Producer Number of the entity the event is about. |
-| `license_state` | [string](#string) |  | USPS two-letter code of the state that issued the license. |
-| `carrier_cocode` | [string](#string) |  | NAIC company code of the appointment's carrier. |
-| `appointment_state` | [string](#string) |  | USPS two-letter code of the state the appointment is in. |
-| `parent_appointment_id` | [string](#string) |  | ID of the agency appointment a producer's appointment was derived from. |
-| `organization` | [EventOrganization](#eventorganization) |  | Organization of the event's agency, on agency, producer, contact and license events. Absent when that agency belongs to none, and on the other events. |
-| `changes` | [FieldChange](#fieldchange) | repeated | Fields of the entity that changed, each with the value it now holds. Empty on an event whose identifiers and event_data say all that changed. |
-| `event_data` | [google.protobuf.Struct](#googleprotobufstruct) |  | Context of the transition, on the events that document it. When a producer moves to another agency, the producer.updated, license.updated and appointment.updated events of the move carry transfer_id and source_agency_id, and their agency_id is the agency moved to; the appointment.deleted events of the move carry transfer_id. When an appointment's operational status moves, appointment.updated carries previous_status, the status it moved off, in the form operational_status.status takes. |
-
-#### EventOrganization
-
-EventOrganization is an organization reduced to its identifiers.
-
-| Field | Type | Label | Description |
-|-------|------|-------|-------------|
-| `organization_id` | [string](#string) |  | ID of the organization. |
-| `external_id` | [string](#string) |  | Identifier the tenant assigned to the organization. Empty when it has none. |
+| `resource` | [string](#string) |  | Resource name of the resource the event is about, for example "agencies/5b2f8d1c". |
+| `changes` | [FieldChange](#fieldchange) | repeated | Fields of the resource that changed, each with the value it now holds. It can be empty, as on an event that says the resource was deleted. |
+| `event_data` | [google.protobuf.Struct](#googleprotobufstruct) |  | Context of the change that is not a field of the resource, on the event types that document it. No event type documents any yet. |
 
 #### FieldChange
 
-FieldChange is one field of the entity and the value it now holds.
+FieldChange is one field of the resource and the value it now holds.
 
 | Field | Type | Label | Description |
 |-------|------|-------|-------------|
-| `field` | [string](#string) |  | Path of the field on the entity's resource, dotted for nested messages, for example "operational_status.status". On an entity whose resource the API does not serve yet, the path can change when it does. |
-| `value` | [google.protobuf.Value](#googleprotobufvalue) |  | Value the field now holds. A null value means the field was cleared. A sensitive value is a string of asterisks ending in its last four characters, or only asterisks when it has four or fewer. |
+| `field` | [string](#string) |  | Name of the field on the resource, in snake case, for example "display_name". |
+| `value` | [google.protobuf.Value](#googleprotobufvalue) |  | Value the field now holds, as a read of the resource returns it. A null value means the field was cleared. No value at all means the value is withheld: read the resource to get it. |
 
 #### GetEventRequest
 
@@ -6001,6 +5987,7 @@ This field is only populated when the tenant has enabled the onboarding status f
 | `ONBOARDING_STATUS_APPROVED` | 2 | Producer has been approved and verified. |
 | `ONBOARDING_STATUS_READY_TO_QUOTE` | 3 | Producer is fully ready to quote and sell insurance products. |
 | `ONBOARDING_STATUS_TERMINATED` | 4 | Producer has been terminated and is no longer active. |
+| `ONBOARDING_STATUS_WITHDRAWN` | 5 | Producer left the onboarding process before finishing it. |
 
 
 #### Producer.NIPR.License.LicenseStatus

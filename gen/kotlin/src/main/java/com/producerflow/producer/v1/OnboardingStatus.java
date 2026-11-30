@@ -58,6 +58,14 @@ public enum OnboardingStatus
    * <code>ONBOARDING_STATUS_TERMINATED = 4;</code>
    */
   ONBOARDING_STATUS_TERMINATED(4),
+  /**
+   * <pre>
+   * Producer left the onboarding process before finishing it.
+   * </pre>
+   *
+   * <code>ONBOARDING_STATUS_WITHDRAWN = 5;</code>
+   */
+  ONBOARDING_STATUS_WITHDRAWN(5),
   UNRECOGNIZED(-1),
   ;
 
@@ -110,6 +118,14 @@ public enum OnboardingStatus
    * <code>ONBOARDING_STATUS_TERMINATED = 4;</code>
    */
   public static final int ONBOARDING_STATUS_TERMINATED_VALUE = 4;
+  /**
+   * <pre>
+   * Producer left the onboarding process before finishing it.
+   * </pre>
+   *
+   * <code>ONBOARDING_STATUS_WITHDRAWN = 5;</code>
+   */
+  public static final int ONBOARDING_STATUS_WITHDRAWN_VALUE = 5;
 
 
   public final int getNumber() {
@@ -141,6 +157,7 @@ public enum OnboardingStatus
       case 2: return ONBOARDING_STATUS_APPROVED;
       case 3: return ONBOARDING_STATUS_READY_TO_QUOTE;
       case 4: return ONBOARDING_STATUS_TERMINATED;
+      case 5: return ONBOARDING_STATUS_WITHDRAWN;
       default: return null;
     }
   }

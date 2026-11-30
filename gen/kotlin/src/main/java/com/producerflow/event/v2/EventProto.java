@@ -31,11 +31,6 @@ public final class EventProto {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_producerflow_event_v2_Event_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
-    internal_static_producerflow_event_v2_EventOrganization_descriptor;
-  static final 
-    com.google.protobuf.GeneratedMessage.FieldAccessorTable
-      internal_static_producerflow_event_v2_EventOrganization_fieldAccessorTable;
-  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_producerflow_event_v2_FieldChange_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -72,61 +67,46 @@ public final class EventProto {
       "\n!producerflow/event/v2/event.proto\022\025pro" +
       "ducerflow.event.v2\032\033buf/validate/validat" +
       "e.proto\032\037google/api/field_behavior.proto" +
-      "\032\034google/protobuf/struct.proto\032\037google/p" +
-      "rotobuf/timestamp.proto\"\374\006\n\005Event\022\016\n\002id\030" +
-      "\001 \001(\tR\002id\022\035\n\nevent_type\030\002 \001(\tR\teventType" +
-      "\022\026\n\006origin\030\003 \001(\tR\006origin\022;\n\013create_time\030" +
-      "\004 \001(\0132\032.google.protobuf.TimestampR\ncreat" +
-      "eTime\022\033\n\tagency_id\030\005 \001(\tR\010agencyId\022\037\n\013pr" +
-      "oducer_id\030\006 \001(\tR\nproducerId\022\035\n\ncontact_i" +
-      "d\030\007 \001(\tR\tcontactId\022\'\n\017organization_id\030\010 " +
-      "\001(\tR\016organizationId\022%\n\016appointment_id\030\t " +
-      "\001(\tR\rappointmentId\022\035\n\nlicense_id\030\n \001(\tR\t" +
-      "licenseId\022\037\n\013location_id\030\013 \001(\tR\nlocation" +
-      "Id\022\037\n\013external_id\030\014 \001(\tR\nexternalId\022,\n\022e" +
-      "xternal_agency_id\030\r \001(\tR\020externalAgencyI" +
-      "d\0220\n\024external_producer_id\030\016 \001(\tR\022externa" +
-      "lProducerId\022\020\n\003npn\030\017 \001(\tR\003npn\022#\n\rlicense" +
-      "_state\030\020 \001(\tR\014licenseState\022%\n\016carrier_co" +
-      "code\030\021 \001(\tR\rcarrierCocode\022+\n\021appointment" +
-      "_state\030\022 \001(\tR\020appointmentState\0222\n\025parent" +
-      "_appointment_id\030\023 \001(\tR\023parentAppointment" +
-      "Id\022L\n\014organization\030\024 \001(\0132(.producerflow." +
-      "event.v2.EventOrganizationR\014organization" +
-      "\022<\n\007changes\030\025 \003(\0132\".producerflow.event.v" +
-      "2.FieldChangeR\007changes\0226\n\nevent_data\030\026 \001" +
-      "(\0132\027.google.protobuf.StructR\teventData\"]" +
-      "\n\021EventOrganization\022\'\n\017organization_id\030\001" +
-      " \001(\tR\016organizationId\022\037\n\013external_id\030\002 \001(" +
-      "\tR\nexternalId\"Q\n\013FieldChange\022\024\n\005field\030\001 " +
-      "\001(\tR\005field\022,\n\005value\030\002 \001(\0132\026.google.proto" +
-      "buf.ValueR\005value\"d\n\021ListEventsRequest\022#\n" +
-      "\ncheckpoint\030\001 \001(\tB\003\340A\001R\ncheckpoint\022*\n\tpa" +
-      "ge_size\030\002 \001(\005B\r\340A\001\272H\007\032\005\030\350\007(\000R\010pageSize\"\205" +
-      "\001\n\022ListEventsResponse\0224\n\006events\030\001 \003(\0132\034." +
-      "producerflow.event.v2.EventR\006events\022\036\n\nc" +
-      "heckpoint\030\002 \001(\tR\ncheckpoint\022\031\n\010has_more\030" +
-      "\003 \001(\010R\007hasMore\".\n\017GetEventRequest\022\033\n\002id\030" +
-      "\001 \001(\tB\013\340A\002\272H\005r\003\260\001\001R\002id\"F\n\020GetEventRespon" +
-      "se\0222\n\005event\030\001 \001(\0132\034.producerflow.event.v" +
-      "2.EventR\005event2\322\001\n\014EventService\022c\n\nListE" +
-      "vents\022(.producerflow.event.v2.ListEvents" +
-      "Request\032).producerflow.event.v2.ListEven" +
-      "tsResponse\"\000\022]\n\010GetEvent\022&.producerflow." +
-      "event.v2.GetEventRequest\032\'.producerflow." +
-      "event.v2.GetEventResponse\"\000B\353\001\n\031com.prod" +
-      "ucerflow.event.v2B\nEventProtoP\001ZLgithub." +
-      "com/producerflow/producerflowapi/gen/go/" +
-      "producerflow/event/v2;eventv2\242\002\003PEX\252\002\025Pr" +
-      "oducerflow.Event.V2\312\002\025Producerflow\\Event" +
-      "\\V2\342\002!Producerflow\\Event\\V2\\GPBMetadata\352" +
-      "\002\027Producerflow::Event::V2b\006proto3"
+      "\032\031google/api/resource.proto\032\034google/prot" +
+      "obuf/struct.proto\032\037google/protobuf/times" +
+      "tamp.proto\"\245\002\n\005Event\022\016\n\002id\030\001 \001(\tR\002id\022\035\n\n" +
+      "event_type\030\002 \001(\tR\teventType\022\026\n\006origin\030\003 " +
+      "\001(\tR\006origin\022;\n\013create_time\030\004 \001(\0132\032.googl" +
+      "e.protobuf.TimestampR\ncreateTime\022\"\n\010reso" +
+      "urce\030\005 \001(\tB\006\372A\003\n\001*R\010resource\022<\n\007changes\030" +
+      "\006 \003(\0132\".producerflow.event.v2.FieldChang" +
+      "eR\007changes\0226\n\nevent_data\030\007 \001(\0132\027.google." +
+      "protobuf.StructR\teventData\"Q\n\013FieldChang" +
+      "e\022\024\n\005field\030\001 \001(\tR\005field\022,\n\005value\030\002 \001(\0132\026" +
+      ".google.protobuf.ValueR\005value\"d\n\021ListEve" +
+      "ntsRequest\022#\n\ncheckpoint\030\001 \001(\tB\003\340A\001R\nche" +
+      "ckpoint\022*\n\tpage_size\030\002 \001(\005B\r\340A\001\272H\007\032\005\030\350\007(" +
+      "\000R\010pageSize\"\205\001\n\022ListEventsResponse\0224\n\006ev" +
+      "ents\030\001 \003(\0132\034.producerflow.event.v2.Event" +
+      "R\006events\022\036\n\ncheckpoint\030\002 \001(\tR\ncheckpoint" +
+      "\022\031\n\010has_more\030\003 \001(\010R\007hasMore\".\n\017GetEventR" +
+      "equest\022\033\n\002id\030\001 \001(\tB\013\340A\002\272H\005r\003\260\001\001R\002id\"F\n\020G" +
+      "etEventResponse\0222\n\005event\030\001 \001(\0132\034.produce" +
+      "rflow.event.v2.EventR\005event2\322\001\n\014EventSer" +
+      "vice\022c\n\nListEvents\022(.producerflow.event." +
+      "v2.ListEventsRequest\032).producerflow.even" +
+      "t.v2.ListEventsResponse\"\000\022]\n\010GetEvent\022&." +
+      "producerflow.event.v2.GetEventRequest\032\'." +
+      "producerflow.event.v2.GetEventResponse\"\000" +
+      "B\353\001\n\031com.producerflow.event.v2B\nEventPro" +
+      "toP\001ZLgithub.com/producerflow/producerfl" +
+      "owapi/gen/go/producerflow/event/v2;event" +
+      "v2\242\002\003PEX\252\002\025Producerflow.Event.V2\312\002\025Produ" +
+      "cerflow\\Event\\V2\342\002!Producerflow\\Event\\V2" +
+      "\\GPBMetadata\352\002\027Producerflow::Event::V2b\006" +
+      "proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           com.buf.validate.ValidateProto.getDescriptor(),
           com.google.api.FieldBehaviorProto.getDescriptor(),
+          com.google.api.ResourceProto.getDescriptor(),
           com.google.protobuf.StructProto.getDescriptor(),
           com.google.protobuf.TimestampProto.getDescriptor(),
         });
@@ -135,39 +115,33 @@ public final class EventProto {
     internal_static_producerflow_event_v2_Event_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_Event_descriptor,
-        new java.lang.String[] { "Id", "EventType", "Origin", "CreateTime", "AgencyId", "ProducerId", "ContactId", "OrganizationId", "AppointmentId", "LicenseId", "LocationId", "ExternalId", "ExternalAgencyId", "ExternalProducerId", "Npn", "LicenseState", "CarrierCocode", "AppointmentState", "ParentAppointmentId", "Organization", "Changes", "EventData", });
-    internal_static_producerflow_event_v2_EventOrganization_descriptor =
-      getDescriptor().getMessageTypes().get(1);
-    internal_static_producerflow_event_v2_EventOrganization_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_producerflow_event_v2_EventOrganization_descriptor,
-        new java.lang.String[] { "OrganizationId", "ExternalId", });
+        new java.lang.String[] { "Id", "EventType", "Origin", "CreateTime", "Resource", "Changes", "EventData", });
     internal_static_producerflow_event_v2_FieldChange_descriptor =
-      getDescriptor().getMessageTypes().get(2);
+      getDescriptor().getMessageTypes().get(1);
     internal_static_producerflow_event_v2_FieldChange_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_FieldChange_descriptor,
         new java.lang.String[] { "Field", "Value", });
     internal_static_producerflow_event_v2_ListEventsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(3);
+      getDescriptor().getMessageTypes().get(2);
     internal_static_producerflow_event_v2_ListEventsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_ListEventsRequest_descriptor,
         new java.lang.String[] { "Checkpoint", "PageSize", });
     internal_static_producerflow_event_v2_ListEventsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(4);
+      getDescriptor().getMessageTypes().get(3);
     internal_static_producerflow_event_v2_ListEventsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_ListEventsResponse_descriptor,
         new java.lang.String[] { "Events", "Checkpoint", "HasMore", });
     internal_static_producerflow_event_v2_GetEventRequest_descriptor =
-      getDescriptor().getMessageTypes().get(5);
+      getDescriptor().getMessageTypes().get(4);
     internal_static_producerflow_event_v2_GetEventRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_GetEventRequest_descriptor,
         new java.lang.String[] { "Id", });
     internal_static_producerflow_event_v2_GetEventResponse_descriptor =
-      getDescriptor().getMessageTypes().get(6);
+      getDescriptor().getMessageTypes().get(5);
     internal_static_producerflow_event_v2_GetEventResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_GetEventResponse_descriptor,
@@ -175,12 +149,14 @@ public final class EventProto {
     descriptor.resolveAllFeaturesImmutable();
     com.buf.validate.ValidateProto.getDescriptor();
     com.google.api.FieldBehaviorProto.getDescriptor();
+    com.google.api.ResourceProto.getDescriptor();
     com.google.protobuf.StructProto.getDescriptor();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.google.protobuf.ExtensionRegistry registry =
         com.google.protobuf.ExtensionRegistry.newInstance();
     registry.add(com.buf.validate.ValidateProto.field);
     registry.add(com.google.api.FieldBehaviorProto.fieldBehavior);
+    registry.add(com.google.api.ResourceProto.resourceReference);
     com.google.protobuf.Descriptors.FileDescriptor
         .internalUpdateFileDescriptor(descriptor, registry);
   }

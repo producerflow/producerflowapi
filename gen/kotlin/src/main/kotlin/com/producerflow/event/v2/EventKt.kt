@@ -11,11 +11,10 @@ public inline fun event(block: com.producerflow.event.v2.EventKt.Dsl.() -> kotli
   com.producerflow.event.v2.EventKt.Dsl._create(com.producerflow.event.v2.Event.newBuilder()).apply { block() }._build()
 /**
  * ```
- * Event records that an entity changed. Its identifiers name the entity and
- * the entities it belonged to when the change happened; changes say what is
- * now true of it. Each *_id is the last segment of the entity's resource name,
- * for example agency_id in "agencies/{agency_id}". Which identifiers an event
- * carries depends on its object, and one it does not carry is empty.
+ * Event records that a resource changed: its name, the fields that changed
+ * and the value each one now holds. It names no other resource; a resource
+ * the changed one refers to appears as the value of the field that refers to
+ * it.
  * ```
  *
  * Protobuf type `producerflow.event.v2.Event`
@@ -63,9 +62,10 @@ public object EventKt {
 
     /**
      * ```
-     * "<object>.<action>", for example "license.updated". Both halves can grow:
-     * ignore a type you do not handle. The object names the entity the event is
-     * about, whose id is the field "<object>_id".
+     * "<object>.<action>", for example "agency.updated". The object is the kind
+     * of resource the event is about, the singular of the resource in snake
+     * case, so read the kind here and never from the resource name. Both halves
+     * can grow: ignore a type you do not handle.
      * ```
      *
      * `string event_type = 2 [json_name = "eventType"];`
@@ -79,9 +79,10 @@ public object EventKt {
       }
     /**
      * ```
-     * "<object>.<action>", for example "license.updated". Both halves can grow:
-     * ignore a type you do not handle. The object names the entity the event is
-     * about, whose id is the field "<object>_id".
+     * "<object>.<action>", for example "agency.updated". The object is the kind
+     * of resource the event is about, the singular of the resource in snake
+     * case, so read the kind here and never from the resource name. Both halves
+     * can grow: ignore a type you do not handle.
      * ```
      *
      * `string event_type = 2 [json_name = "eventType"];`
@@ -162,424 +163,30 @@ public object EventKt {
 
     /**
      * ```
-     * ID of the agency the event is about or belongs to.
+     * Resource name of the resource the event is about, for example
+     * "agencies/5b2f8d1c".
      * ```
      *
-     * `string agency_id = 5 [json_name = "agencyId"];`
+     * `string resource = 5 [json_name = "resource", (.google.api.resource_reference) = { ... }`
      */
-    public var agencyId: kotlin.String
-      @JvmName("getAgencyId")
-      get() = _builder.agencyId
-      @JvmName("setAgencyId")
+    public var resource: kotlin.String
+      @JvmName("getResource")
+      get() = _builder.resource
+      @JvmName("setResource")
       set(value) {
-        _builder.agencyId = value
+        _builder.resource = value
       }
     /**
      * ```
-     * ID of the agency the event is about or belongs to.
+     * Resource name of the resource the event is about, for example
+     * "agencies/5b2f8d1c".
      * ```
      *
-     * `string agency_id = 5 [json_name = "agencyId"];`
+     * `string resource = 5 [json_name = "resource", (.google.api.resource_reference) = { ... }`
      */
-    public fun clearAgencyId() {
-      _builder.clearAgencyId()
+    public fun clearResource() {
+      _builder.clearResource()
     }
-
-    /**
-     * ```
-     * ID of the producer the event is about or belongs to.
-     * ```
-     *
-     * `string producer_id = 6 [json_name = "producerId"];`
-     */
-    public var producerId: kotlin.String
-      @JvmName("getProducerId")
-      get() = _builder.producerId
-      @JvmName("setProducerId")
-      set(value) {
-        _builder.producerId = value
-      }
-    /**
-     * ```
-     * ID of the producer the event is about or belongs to.
-     * ```
-     *
-     * `string producer_id = 6 [json_name = "producerId"];`
-     */
-    public fun clearProducerId() {
-      _builder.clearProducerId()
-    }
-
-    /**
-     * ```
-     * ID of the contact the event is about.
-     * ```
-     *
-     * `string contact_id = 7 [json_name = "contactId"];`
-     */
-    public var contactId: kotlin.String
-      @JvmName("getContactId")
-      get() = _builder.contactId
-      @JvmName("setContactId")
-      set(value) {
-        _builder.contactId = value
-      }
-    /**
-     * ```
-     * ID of the contact the event is about.
-     * ```
-     *
-     * `string contact_id = 7 [json_name = "contactId"];`
-     */
-    public fun clearContactId() {
-      _builder.clearContactId()
-    }
-
-    /**
-     * ```
-     * ID of the organization the event is about.
-     * ```
-     *
-     * `string organization_id = 8 [json_name = "organizationId"];`
-     */
-    public var organizationId: kotlin.String
-      @JvmName("getOrganizationId")
-      get() = _builder.organizationId
-      @JvmName("setOrganizationId")
-      set(value) {
-        _builder.organizationId = value
-      }
-    /**
-     * ```
-     * ID of the organization the event is about.
-     * ```
-     *
-     * `string organization_id = 8 [json_name = "organizationId"];`
-     */
-    public fun clearOrganizationId() {
-      _builder.clearOrganizationId()
-    }
-
-    /**
-     * ```
-     * ID of the appointment the event is about.
-     * ```
-     *
-     * `string appointment_id = 9 [json_name = "appointmentId"];`
-     */
-    public var appointmentId: kotlin.String
-      @JvmName("getAppointmentId")
-      get() = _builder.appointmentId
-      @JvmName("setAppointmentId")
-      set(value) {
-        _builder.appointmentId = value
-      }
-    /**
-     * ```
-     * ID of the appointment the event is about.
-     * ```
-     *
-     * `string appointment_id = 9 [json_name = "appointmentId"];`
-     */
-    public fun clearAppointmentId() {
-      _builder.clearAppointmentId()
-    }
-
-    /**
-     * ```
-     * ID of the license the event is about.
-     * ```
-     *
-     * `string license_id = 10 [json_name = "licenseId"];`
-     */
-    public var licenseId: kotlin.String
-      @JvmName("getLicenseId")
-      get() = _builder.licenseId
-      @JvmName("setLicenseId")
-      set(value) {
-        _builder.licenseId = value
-      }
-    /**
-     * ```
-     * ID of the license the event is about.
-     * ```
-     *
-     * `string license_id = 10 [json_name = "licenseId"];`
-     */
-    public fun clearLicenseId() {
-      _builder.clearLicenseId()
-    }
-
-    /**
-     * ```
-     * ID of the location the event is about.
-     * ```
-     *
-     * `string location_id = 11 [json_name = "locationId"];`
-     */
-    public var locationId: kotlin.String
-      @JvmName("getLocationId")
-      get() = _builder.locationId
-      @JvmName("setLocationId")
-      set(value) {
-        _builder.locationId = value
-      }
-    /**
-     * ```
-     * ID of the location the event is about.
-     * ```
-     *
-     * `string location_id = 11 [json_name = "locationId"];`
-     */
-    public fun clearLocationId() {
-      _builder.clearLocationId()
-    }
-
-    /**
-     * ```
-     * Identifier the tenant assigned, in its own systems, to the entity the
-     * event is about.
-     * ```
-     *
-     * `string external_id = 12 [json_name = "externalId"];`
-     */
-    public var externalId: kotlin.String
-      @JvmName("getExternalId")
-      get() = _builder.externalId
-      @JvmName("setExternalId")
-      set(value) {
-        _builder.externalId = value
-      }
-    /**
-     * ```
-     * Identifier the tenant assigned, in its own systems, to the entity the
-     * event is about.
-     * ```
-     *
-     * `string external_id = 12 [json_name = "externalId"];`
-     */
-    public fun clearExternalId() {
-      _builder.clearExternalId()
-    }
-
-    /**
-     * ```
-     * Identifier the tenant assigned to the agency.
-     * ```
-     *
-     * `string external_agency_id = 13 [json_name = "externalAgencyId"];`
-     */
-    public var externalAgencyId: kotlin.String
-      @JvmName("getExternalAgencyId")
-      get() = _builder.externalAgencyId
-      @JvmName("setExternalAgencyId")
-      set(value) {
-        _builder.externalAgencyId = value
-      }
-    /**
-     * ```
-     * Identifier the tenant assigned to the agency.
-     * ```
-     *
-     * `string external_agency_id = 13 [json_name = "externalAgencyId"];`
-     */
-    public fun clearExternalAgencyId() {
-      _builder.clearExternalAgencyId()
-    }
-
-    /**
-     * ```
-     * Identifier the tenant assigned to the producer.
-     * ```
-     *
-     * `string external_producer_id = 14 [json_name = "externalProducerId"];`
-     */
-    public var externalProducerId: kotlin.String
-      @JvmName("getExternalProducerId")
-      get() = _builder.externalProducerId
-      @JvmName("setExternalProducerId")
-      set(value) {
-        _builder.externalProducerId = value
-      }
-    /**
-     * ```
-     * Identifier the tenant assigned to the producer.
-     * ```
-     *
-     * `string external_producer_id = 14 [json_name = "externalProducerId"];`
-     */
-    public fun clearExternalProducerId() {
-      _builder.clearExternalProducerId()
-    }
-
-    /**
-     * ```
-     * National Producer Number of the entity the event is about.
-     * ```
-     *
-     * `string npn = 15 [json_name = "npn"];`
-     */
-    public var npn: kotlin.String
-      @JvmName("getNpn")
-      get() = _builder.npn
-      @JvmName("setNpn")
-      set(value) {
-        _builder.npn = value
-      }
-    /**
-     * ```
-     * National Producer Number of the entity the event is about.
-     * ```
-     *
-     * `string npn = 15 [json_name = "npn"];`
-     */
-    public fun clearNpn() {
-      _builder.clearNpn()
-    }
-
-    /**
-     * ```
-     * USPS two-letter code of the state that issued the license.
-     * ```
-     *
-     * `string license_state = 16 [json_name = "licenseState"];`
-     */
-    public var licenseState: kotlin.String
-      @JvmName("getLicenseState")
-      get() = _builder.licenseState
-      @JvmName("setLicenseState")
-      set(value) {
-        _builder.licenseState = value
-      }
-    /**
-     * ```
-     * USPS two-letter code of the state that issued the license.
-     * ```
-     *
-     * `string license_state = 16 [json_name = "licenseState"];`
-     */
-    public fun clearLicenseState() {
-      _builder.clearLicenseState()
-    }
-
-    /**
-     * ```
-     * NAIC company code of the appointment's carrier.
-     * ```
-     *
-     * `string carrier_cocode = 17 [json_name = "carrierCocode"];`
-     */
-    public var carrierCocode: kotlin.String
-      @JvmName("getCarrierCocode")
-      get() = _builder.carrierCocode
-      @JvmName("setCarrierCocode")
-      set(value) {
-        _builder.carrierCocode = value
-      }
-    /**
-     * ```
-     * NAIC company code of the appointment's carrier.
-     * ```
-     *
-     * `string carrier_cocode = 17 [json_name = "carrierCocode"];`
-     */
-    public fun clearCarrierCocode() {
-      _builder.clearCarrierCocode()
-    }
-
-    /**
-     * ```
-     * USPS two-letter code of the state the appointment is in.
-     * ```
-     *
-     * `string appointment_state = 18 [json_name = "appointmentState"];`
-     */
-    public var appointmentState: kotlin.String
-      @JvmName("getAppointmentState")
-      get() = _builder.appointmentState
-      @JvmName("setAppointmentState")
-      set(value) {
-        _builder.appointmentState = value
-      }
-    /**
-     * ```
-     * USPS two-letter code of the state the appointment is in.
-     * ```
-     *
-     * `string appointment_state = 18 [json_name = "appointmentState"];`
-     */
-    public fun clearAppointmentState() {
-      _builder.clearAppointmentState()
-    }
-
-    /**
-     * ```
-     * ID of the agency appointment a producer's appointment was derived from.
-     * ```
-     *
-     * `string parent_appointment_id = 19 [json_name = "parentAppointmentId"];`
-     */
-    public var parentAppointmentId: kotlin.String
-      @JvmName("getParentAppointmentId")
-      get() = _builder.parentAppointmentId
-      @JvmName("setParentAppointmentId")
-      set(value) {
-        _builder.parentAppointmentId = value
-      }
-    /**
-     * ```
-     * ID of the agency appointment a producer's appointment was derived from.
-     * ```
-     *
-     * `string parent_appointment_id = 19 [json_name = "parentAppointmentId"];`
-     */
-    public fun clearParentAppointmentId() {
-      _builder.clearParentAppointmentId()
-    }
-
-    /**
-     * ```
-     * Organization of the event's agency, on agency, producer, contact and
-     * license events. Absent when that agency belongs to none, and on the other
-     * events.
-     * ```
-     *
-     * `.producerflow.event.v2.EventOrganization organization = 20 [json_name = "organization"];`
-     */
-    public var organization: com.producerflow.event.v2.EventOrganization
-      @JvmName("getOrganization")
-      get() = _builder.organization
-      @JvmName("setOrganization")
-      set(value) {
-        _builder.organization = value
-      }
-    /**
-     * ```
-     * Organization of the event's agency, on agency, producer, contact and
-     * license events. Absent when that agency belongs to none, and on the other
-     * events.
-     * ```
-     *
-     * `.producerflow.event.v2.EventOrganization organization = 20 [json_name = "organization"];`
-     */
-    public fun clearOrganization() {
-      _builder.clearOrganization()
-    }
-    /**
-     * ```
-     * Organization of the event's agency, on agency, producer, contact and
-     * license events. Absent when that agency belongs to none, and on the other
-     * events.
-     * ```
-     *
-     * `.producerflow.event.v2.EventOrganization organization = 20 [json_name = "organization"];`
-     * @return Whether the organization field is set.
-     */
-    public fun hasOrganization(): kotlin.Boolean {
-      return _builder.hasOrganization()
-    }
-    public val EventKt.Dsl.organizationOrNull: com.producerflow.event.v2.EventOrganization?
-      get() = _builder.organizationOrNull
 
     /**
      * An uninstantiable, behaviorless type to represent the field in
@@ -589,11 +196,11 @@ public object EventKt {
     public class ChangesProxy private constructor() : com.google.protobuf.kotlin.DslProxy()
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      */
      public val changes: com.google.protobuf.kotlin.DslList<com.producerflow.event.v2.FieldChange, ChangesProxy>
       @kotlin.jvm.JvmSynthetic
@@ -602,11 +209,11 @@ public object EventKt {
       )
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      * @param value The changes to add.
      */
     @kotlin.jvm.JvmSynthetic
@@ -616,11 +223,11 @@ public object EventKt {
     }
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      * @param value The changes to add.
      */
     @kotlin.jvm.JvmSynthetic
@@ -631,11 +238,11 @@ public object EventKt {
     }
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      * @param values The changes to add.
      */
     @kotlin.jvm.JvmSynthetic
@@ -645,11 +252,11 @@ public object EventKt {
     }
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      * @param values The changes to add.
      */
     @kotlin.jvm.JvmSynthetic
@@ -660,11 +267,11 @@ public object EventKt {
     }
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      * @param index The index to set the value at.
      * @param value The changes to set.
      */
@@ -675,11 +282,11 @@ public object EventKt {
     }
     /**
      * ```
-     * Fields of the entity that changed, each with the value it now holds.
-     * Empty on an event whose identifiers and event_data say all that changed.
+     * Fields of the resource that changed, each with the value it now holds.
+     * It can be empty, as on an event that says the resource was deleted.
      * ```
      *
-     * `repeated .producerflow.event.v2.FieldChange changes = 21 [json_name = "changes"];`
+     * `repeated .producerflow.event.v2.FieldChange changes = 6 [json_name = "changes"];`
      */
     @kotlin.jvm.JvmSynthetic
     @kotlin.jvm.JvmName("clearChanges")
@@ -690,17 +297,11 @@ public object EventKt {
 
     /**
      * ```
-     * Context of the transition, on the events that document it. When a
-     * producer moves to another agency, the producer.updated, license.updated
-     * and appointment.updated events of the move carry transfer_id and
-     * source_agency_id, and their agency_id is the agency moved to; the
-     * appointment.deleted events of the move carry transfer_id. When an
-     * appointment's operational status moves, appointment.updated carries
-     * previous_status, the status it moved off, in the form
-     * operational_status.status takes.
+     * Context of the change that is not a field of the resource, on the event
+     * types that document it. No event type documents any yet.
      * ```
      *
-     * `.google.protobuf.Struct event_data = 22 [json_name = "eventData"];`
+     * `.google.protobuf.Struct event_data = 7 [json_name = "eventData"];`
      */
     public var eventData: com.google.protobuf.Struct
       @JvmName("getEventData")
@@ -711,34 +312,22 @@ public object EventKt {
       }
     /**
      * ```
-     * Context of the transition, on the events that document it. When a
-     * producer moves to another agency, the producer.updated, license.updated
-     * and appointment.updated events of the move carry transfer_id and
-     * source_agency_id, and their agency_id is the agency moved to; the
-     * appointment.deleted events of the move carry transfer_id. When an
-     * appointment's operational status moves, appointment.updated carries
-     * previous_status, the status it moved off, in the form
-     * operational_status.status takes.
+     * Context of the change that is not a field of the resource, on the event
+     * types that document it. No event type documents any yet.
      * ```
      *
-     * `.google.protobuf.Struct event_data = 22 [json_name = "eventData"];`
+     * `.google.protobuf.Struct event_data = 7 [json_name = "eventData"];`
      */
     public fun clearEventData() {
       _builder.clearEventData()
     }
     /**
      * ```
-     * Context of the transition, on the events that document it. When a
-     * producer moves to another agency, the producer.updated, license.updated
-     * and appointment.updated events of the move carry transfer_id and
-     * source_agency_id, and their agency_id is the agency moved to; the
-     * appointment.deleted events of the move carry transfer_id. When an
-     * appointment's operational status moves, appointment.updated carries
-     * previous_status, the status it moved off, in the form
-     * operational_status.status takes.
+     * Context of the change that is not a field of the resource, on the event
+     * types that document it. No event type documents any yet.
      * ```
      *
-     * `.google.protobuf.Struct event_data = 22 [json_name = "eventData"];`
+     * `.google.protobuf.Struct event_data = 7 [json_name = "eventData"];`
      * @return Whether the eventData field is set.
      */
     public fun hasEventData(): kotlin.Boolean {
@@ -754,9 +343,6 @@ public inline fun com.producerflow.event.v2.Event.copy(block: `com.producerflow.
 
 public val com.producerflow.event.v2.EventOrBuilder.createTimeOrNull: com.google.protobuf.Timestamp?
   get() = if (hasCreateTime()) getCreateTime() else null
-
-public val com.producerflow.event.v2.EventOrBuilder.organizationOrNull: com.producerflow.event.v2.EventOrganization?
-  get() = if (hasOrganization()) getOrganization() else null
 
 public val com.producerflow.event.v2.EventOrBuilder.eventDataOrNull: com.google.protobuf.Struct?
   get() = if (hasEventData()) getEventData() else null

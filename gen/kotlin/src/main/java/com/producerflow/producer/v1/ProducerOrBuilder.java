@@ -734,4 +734,31 @@ java.lang.String defaultValue);
    * <code>.producerflow.producer.v1.Organization organization = 47 [json_name = "organization"];</code>
    */
   com.producerflow.producer.v1.OrganizationOrBuilder getOrganizationOrBuilder();
+
+  /**
+   * <pre>
+   * Time the producer was created in Producerflow. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];</code>
+   * @return Whether the createdAt field is set.
+   */
+  boolean hasCreatedAt();
+  /**
+   * <pre>
+   * Time the producer was created in Producerflow. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];</code>
+   * @return The createdAt.
+   */
+  com.google.protobuf.Timestamp getCreatedAt();
+  /**
+   * <pre>
+   * Time the producer was created in Producerflow. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getCreatedAtOrBuilder();
 }

@@ -412,7 +412,7 @@ private static final long serialVersionUID = 0L;
    *
    * <code>bool is_registry_state = 7 [json_name = "isRegistryState", deprecated = true];</code>
    * @deprecated producerflow.appointment.v1.License.is_registry_state is deprecated.
-   *     See producerflow/appointment/v1/appointment.proto;l=650
+   *     See producerflow/appointment/v1/appointment.proto;l=656
    * @return The isRegistryState.
    */
   @java.lang.Override
@@ -1742,7 +1742,7 @@ private static final long serialVersionUID = 0L;
      *
      * <code>bool is_registry_state = 7 [json_name = "isRegistryState", deprecated = true];</code>
      * @deprecated producerflow.appointment.v1.License.is_registry_state is deprecated.
-     *     See producerflow/appointment/v1/appointment.proto;l=650
+     *     See producerflow/appointment/v1/appointment.proto;l=656
      * @return The isRegistryState.
      */
     @java.lang.Override
@@ -1757,7 +1757,7 @@ private static final long serialVersionUID = 0L;
      *
      * <code>bool is_registry_state = 7 [json_name = "isRegistryState", deprecated = true];</code>
      * @deprecated producerflow.appointment.v1.License.is_registry_state is deprecated.
-     *     See producerflow/appointment/v1/appointment.proto;l=650
+     *     See producerflow/appointment/v1/appointment.proto;l=656
      * @param value The isRegistryState to set.
      * @return This builder for chaining.
      */
@@ -1776,7 +1776,7 @@ private static final long serialVersionUID = 0L;
      *
      * <code>bool is_registry_state = 7 [json_name = "isRegistryState", deprecated = true];</code>
      * @deprecated producerflow.appointment.v1.License.is_registry_state is deprecated.
-     *     See producerflow/appointment/v1/appointment.proto;l=650
+     *     See producerflow/appointment/v1/appointment.proto;l=656
      * @return This builder for chaining.
      */
     @java.lang.Deprecated public Builder clearIsRegistryState() {

@@ -1415,7 +1415,8 @@ public final class ProducerServiceGrpc {
      * self-service onboarding.
      * Common Error Codes:
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+     *   agency is an internal agency
      * </pre>
      */
     default void createProducerOnboardingURL(com.producerflow.producer.v1.CreateProducerOnboardingURLRequest request,
@@ -2517,7 +2518,8 @@ public final class ProducerServiceGrpc {
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
      * - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
      *   underlying producer instead), is retired or in a legal entity change,
-     *   or an NPN change is in progress
+     *   an NPN change is in progress, or an earlier sync of the agency is still
+     *   running (sync again once it finishes)
      * </pre>
      */
     default void syncAgencyWithNIPR(com.producerflow.producer.v1.SyncAgencyWithNIPRRequest request,
@@ -3008,7 +3010,8 @@ public final class ProducerServiceGrpc {
      * self-service onboarding.
      * Common Error Codes:
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+     *   agency is an internal agency
      * </pre>
      */
     public void createProducerOnboardingURL(com.producerflow.producer.v1.CreateProducerOnboardingURLRequest request,
@@ -4139,7 +4142,8 @@ public final class ProducerServiceGrpc {
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
      * - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
      *   underlying producer instead), is retired or in a legal entity change,
-     *   or an NPN change is in progress
+     *   an NPN change is in progress, or an earlier sync of the agency is still
+     *   running (sync again once it finishes)
      * </pre>
      */
     public void syncAgencyWithNIPR(com.producerflow.producer.v1.SyncAgencyWithNIPRRequest request,
@@ -4608,7 +4612,8 @@ public final class ProducerServiceGrpc {
      * self-service onboarding.
      * Common Error Codes:
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+     *   agency is an internal agency
      * </pre>
      */
     public com.producerflow.producer.v1.CreateProducerOnboardingURLResponse createProducerOnboardingURL(com.producerflow.producer.v1.CreateProducerOnboardingURLRequest request) {
@@ -5710,7 +5715,8 @@ public final class ProducerServiceGrpc {
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
      * - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
      *   underlying producer instead), is retired or in a legal entity change,
-     *   or an NPN change is in progress
+     *   an NPN change is in progress, or an earlier sync of the agency is still
+     *   running (sync again once it finishes)
      * </pre>
      */
     public com.producerflow.producer.v1.SyncAgencyWithNIPRResponse syncAgencyWithNIPR(com.producerflow.producer.v1.SyncAgencyWithNIPRRequest request) {
@@ -6170,7 +6176,8 @@ public final class ProducerServiceGrpc {
      * self-service onboarding.
      * Common Error Codes:
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+     * - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+     *   agency is an internal agency
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.producerflow.producer.v1.CreateProducerOnboardingURLResponse> createProducerOnboardingURL(
@@ -7301,7 +7308,8 @@ public final class ProducerServiceGrpc {
      * - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
      * - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
      *   underlying producer instead), is retired or in a legal entity change,
-     *   or an NPN change is in progress
+     *   an NPN change is in progress, or an earlier sync of the agency is still
+     *   running (sync again once it finishes)
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.producerflow.producer.v1.SyncAgencyWithNIPRResponse> syncAgencyWithNIPR(

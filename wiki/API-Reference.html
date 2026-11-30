@@ -1467,7 +1467,8 @@ self-service onboarding.
 
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-- INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)</p>
+- INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+  agency is an internal agency</p>
 
                 
                 <div class="message-section">
@@ -24874,7 +24875,8 @@ Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
 - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
   underlying producer instead), is retired or in a legal entity change,
-  or an NPN change is in progress</p>
+  an NPN change is in progress, or an earlier sync of the agency is still
+  running (sync again once it finishes)</p>
 
                 
                 <div class="message-section">
@@ -33012,13 +33014,13 @@ the request.
                 <p class="method-description">Retrieves the total fees associated with requesting an appointment for the given license.
 Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
 
-The quote is the state filing fee for this license, charged when the
-request is filed with NIPR. A registry state is quoted 0; so is a
-synthetic producer appointment when synthetic producer appointments are
-enabled for your tenant, and a synthetic agency appointment gets an empty
-response when synthetic agency appointments are enabled; otherwise the
-state fee is quoted. A carrier without NIPR integration is still quoted the fee,
-because this call takes no carrier, although nothing is charged for it.
+The quote is the state filing fee plus the NIPR transaction fee, charged
+when the request is filed with NIPR. A request that is not filed is quoted
+0: a registry state, a synthetic producer appointment when synthetic
+producer appointments are enabled for your tenant, and a synthetic agency
+appointment when synthetic agency appointments are enabled. A carrier
+without NIPR integration is still quoted the fees, because this call takes
+no carrier, although nothing is charged for it.
 Fails with FAILED_PRECONDITION when the license has no resident license
 or no fee is configured for it.</p>
 
@@ -33317,7 +33319,13 @@ or no fee is configured for it.</p>
               </summary>
               <div class="details-content">
                 <p class="method-description">Retrieves the total fees associated with terminating an appointment for the given license.
-Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.</p>
+Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+
+The quote is the state filing fee plus the NIPR transaction fee of an
+appointed appointment of the license. It is 0 when the termination is not
+filed with NIPR (see TerminateAppointment).
+Fails with FAILED_PRECONDITION when the license has no appointed
+appointment or no resident license.</p>
 
                 
                 <div class="message-section">
@@ -34463,8 +34471,8 @@ in this state. </td>
 
           <div class="description-content">
             EventService reads the log of changes to the account of the tenant the API
-key belongs to: which entity changed, which of its fields, and what each one
-changed to. Current state comes from the resource APIs; the log says what to
+key belongs to: which resource changed, which of its fields, and what each
+one changed to. Current state comes from the resource APIs; the log says what to
 read again.
 
 A consumer deduplicates on the event id, applies events in the order they
@@ -34484,8 +34492,10 @@ checkpoint it returns no events and the present position: take it before
 reading current state through the resource APIs, then read forward from
 it.
 
-An update whose every change is to a field the entity's resource does not
-carry says nothing to apply, and is not returned.
+The log returns the events of the kinds of resource the API reads, so an
+event never names a resource that cannot be read. An update whose every
+change is to a field the resource does not carry says nothing to apply,
+and is not returned.
 
 The log can be read 30 days back. A checkpoint older than that is
 OUT_OF_RANGE: read current state again and take a new checkpoint. A
@@ -34498,8 +34508,6 @@ INVALID_ARGUMENT.</p>
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.event.v2.ListEventsRequest">ListEventsRequest</span>
                   </h4>
-                  
-                    
                   
                     
                   
@@ -34551,8 +34559,6 @@ response can hold more when a single commit does. </td>
                     <span class="message-type-name" id="producerflow.event.v2.ListEventsResponse">ListEventsResponse</span>
                     
                   </h4>
-                  
-                    
                   
                     
                   
@@ -34631,8 +34637,6 @@ event in the last 30 days that ListEvents returns.</p>
                     
                   
                     
-                  
-                    
                       <p class="message-description">Request message for GetEvent.</p>
                       
                         <table class="field-table">
@@ -34668,8 +34672,6 @@ event in the last 30 days that ListEvents returns.</p>
                     <span class="message-type-name" id="producerflow.event.v2.GetEventResponse">GetEventResponse</span>
                     
                   </h4>
-                  
-                    
                   
                     
                   
@@ -41361,6 +41363,13 @@ This field contains the full organization details including id, name, and contac
 Unset when the producer's agency does not belong to any organization. </td>
                         </tr>
                       
+                        <tr>
+                          <td><code>created_at</code></td>
+                          <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                          <td></td>
+                          <td>Time the producer was created in Producerflow. Output only. </td>
+                        </tr>
+                      
                     </tbody>
                   </table>
                 
@@ -44922,11 +44931,10 @@ For registry states or non-NIPR carriers:
               
               
                 <h3 id="producerflow.event.v2.Event">Event</h3>
-                <div class="description-content">Event records that an entity changed. Its identifiers name the entity and
-the entities it belonged to when the change happened; changes say what is
-now true of it. Each *_id is the last segment of the entity's resource name,
-for example agency_id in "agencies/{agency_id}". Which identifiers an event
-carries depends on its object, and one it does not carry is empty.</div>
+                <div class="description-content">Event records that a resource changed: its name, the fields that changed
+and the value each one now holds. It names no other resource; a resource
+the changed one refers to appears as the value of the field that refers to
+it.</div>
 
                 
                   <table class="field-table">
@@ -44946,9 +44954,10 @@ carries depends on its object, and one it does not carry is empty.</div>
                           <td><code>event_type</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>"<object>.<action>", for example "license.updated". Both halves can grow:
-ignore a type you do not handle. The object names the entity the event is
-about, whose id is the field "<object>_id". </td>
+                          <td>"<object>.<action>", for example "agency.updated". The object is the kind
+of resource the event is about, the singular of the resource in snake
+case, so read the kind here and never from the resource name. Both halves
+can grow: ignore a type you do not handle. </td>
                         </tr>
                       
                         <tr>
@@ -44969,174 +44978,27 @@ orders the log but does not name a position in it: the checkpoint does. </td>
                         </tr>
                       
                         <tr>
-                          <td><code>agency_id</code></td>
+                          <td><code>resource</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>ID of the agency the event is about or belongs to. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>producer_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the producer the event is about or belongs to. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>contact_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the contact the event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>organization_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the organization the event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>appointment_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the appointment the event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>license_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the license the event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>location_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the location the event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>external_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>Identifier the tenant assigned, in its own systems, to the entity the
-event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>external_agency_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>Identifier the tenant assigned to the agency. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>external_producer_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>Identifier the tenant assigned to the producer. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>npn</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>National Producer Number of the entity the event is about. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>license_state</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>USPS two-letter code of the state that issued the license. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>carrier_cocode</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>NAIC company code of the appointment's carrier. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>appointment_state</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>USPS two-letter code of the state the appointment is in. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>parent_appointment_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the agency appointment a producer's appointment was derived from. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>organization</code></td>
-                          <td><a href="#producerflow.event.v2.EventOrganization">EventOrganization</a></td>
-                          <td></td>
-                          <td>Organization of the event's agency, on agency, producer, contact and
-license events. Absent when that agency belongs to none, and on the other
-events. </td>
+                          <td>Resource name of the resource the event is about, for example
+"agencies/5b2f8d1c". </td>
                         </tr>
                       
                         <tr>
                           <td><code>changes</code></td>
                           <td><a href="#producerflow.event.v2.FieldChange">FieldChange</a></td>
                           <td>repeated</td>
-                          <td>Fields of the entity that changed, each with the value it now holds.
-Empty on an event whose identifiers and event_data say all that changed. </td>
+                          <td>Fields of the resource that changed, each with the value it now holds.
+It can be empty, as on an event that says the resource was deleted. </td>
                         </tr>
                       
                         <tr>
                           <td><code>event_data</code></td>
                           <td><a href="#google.protobuf.Struct">google.protobuf.Struct</a></td>
                           <td></td>
-                          <td>Context of the transition, on the events that document it. When a
-producer moves to another agency, the producer.updated, license.updated
-and appointment.updated events of the move carry transfer_id and
-source_agency_id, and their agency_id is the agency moved to; the
-appointment.deleted events of the move carry transfer_id. When an
-appointment's operational status moves, appointment.updated carries
-previous_status, the status it moved off, in the form
-operational_status.status takes. </td>
-                        </tr>
-                      
-                    </tbody>
-                  </table>
-                
-
-                
-              
-            
-              
-              
-                <h3 id="producerflow.event.v2.EventOrganization">EventOrganization</h3>
-                <div class="description-content">EventOrganization is an organization reduced to its identifiers.</div>
-
-                
-                  <table class="field-table">
-                    <thead>
-                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
-                    </thead>
-                    <tbody>
-                      
-                        <tr>
-                          <td><code>organization_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>ID of the organization. </td>
-                        </tr>
-                      
-                        <tr>
-                          <td><code>external_id</code></td>
-                          <td><a href="#string">string</a></td>
-                          <td></td>
-                          <td>Identifier the tenant assigned to the organization. Empty when it has
-none. </td>
+                          <td>Context of the change that is not a field of the resource, on the event
+types that document it. No event type documents any yet. </td>
                         </tr>
                       
                     </tbody>
@@ -45149,7 +45011,7 @@ none. </td>
               
               
                 <h3 id="producerflow.event.v2.FieldChange">FieldChange</h3>
-                <div class="description-content">FieldChange is one field of the entity and the value it now holds.</div>
+                <div class="description-content">FieldChange is one field of the resource and the value it now holds.</div>
 
                 
                   <table class="field-table">
@@ -45162,18 +45024,17 @@ none. </td>
                           <td><code>field</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>Path of the field on the entity's resource, dotted for nested messages,
-for example "operational_status.status". On an entity whose resource the
-API does not serve yet, the path can change when it does. </td>
+                          <td>Name of the field on the resource, in snake case, for example
+"display_name". </td>
                         </tr>
                       
                         <tr>
                           <td><code>value</code></td>
                           <td><a href="#google.protobuf.Value">google.protobuf.Value</a></td>
                           <td></td>
-                          <td>Value the field now holds. A null value means the field was cleared. A
-sensitive value is a string of asterisks ending in its last four
-characters, or only asterisks when it has four or fewer. </td>
+                          <td>Value the field now holds, as a read of the resource returns it. A null
+value means the field was cleared. No value at all means the value is
+withheld: read the resource to get it. </td>
                         </tr>
                       
                     </tbody>
@@ -45984,6 +45845,12 @@ This field is only populated when the tenant has enabled the onboarding status f
                       <td>ONBOARDING_STATUS_TERMINATED</td>
                       <td>4</td>
                       <td><p>Producer has been terminated and is no longer active.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>ONBOARDING_STATUS_WITHDRAWN</td>
+                      <td>5</td>
+                      <td><p>Producer left the onboarding process before finishing it.</p></td>
                     </tr>
                   
                 </tbody>

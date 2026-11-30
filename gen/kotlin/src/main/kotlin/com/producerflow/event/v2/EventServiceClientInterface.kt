@@ -10,8 +10,8 @@ import com.connectrpc.UnaryBlockingCall
 
 /**
  *  EventService reads the log of changes to the account of the tenant the API
- *  key belongs to: which entity changed, which of its fields, and what each one
- *  changed to. Current state comes from the resource APIs; the log says what to
+ *  key belongs to: which resource changed, which of its fields, and what each
+ *  one changed to. Current state comes from the resource APIs; the log says what to
  *  read again.
  *
  *  A consumer deduplicates on the event id, applies events in the order they
@@ -25,8 +25,10 @@ public interface EventServiceClientInterface {
    *  reading current state through the resource APIs, then read forward from
    *  it.
    *
-   *  An update whose every change is to a field the entity's resource does not
-   *  carry says nothing to apply, and is not returned.
+   *  The log returns the events of the kinds of resource the API reads, so an
+   *  event never names a resource that cannot be read. An update whose every
+   *  change is to a field the resource does not carry says nothing to apply,
+   *  and is not returned.
    *
    *  The log can be read 30 days back. A checkpoint older than that is
    *  OUT_OF_RANGE: read current state again and take a new checkpoint. A
@@ -41,8 +43,10 @@ public interface EventServiceClientInterface {
    *  reading current state through the resource APIs, then read forward from
    *  it.
    *
-   *  An update whose every change is to a field the entity's resource does not
-   *  carry says nothing to apply, and is not returned.
+   *  The log returns the events of the kinds of resource the API reads, so an
+   *  event never names a resource that cannot be read. An update whose every
+   *  change is to a field the resource does not carry says nothing to apply,
+   *  and is not returned.
    *
    *  The log can be read 30 days back. A checkpoint older than that is
    *  OUT_OF_RANGE: read current state again and take a new checkpoint. A

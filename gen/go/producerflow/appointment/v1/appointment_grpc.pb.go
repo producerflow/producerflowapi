@@ -78,13 +78,13 @@ type AppointmentServiceClient interface {
 	// Retrieves the total fees associated with requesting an appointment for the given license.
 	// Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
 	//
-	// The quote is the state filing fee for this license, charged when the
-	// request is filed with NIPR. A registry state is quoted 0; so is a
-	// synthetic producer appointment when synthetic producer appointments are
-	// enabled for your tenant, and a synthetic agency appointment gets an empty
-	// response when synthetic agency appointments are enabled; otherwise the
-	// state fee is quoted. A carrier without NIPR integration is still quoted the fee,
-	// because this call takes no carrier, although nothing is charged for it.
+	// The quote is the state filing fee plus the NIPR transaction fee, charged
+	// when the request is filed with NIPR. A request that is not filed is quoted
+	// 0: a registry state, a synthetic producer appointment when synthetic
+	// producer appointments are enabled for your tenant, and a synthetic agency
+	// appointment when synthetic agency appointments are enabled. A carrier
+	// without NIPR integration is still quoted the fees, because this call takes
+	// no carrier, although nothing is charged for it.
 	// Fails with FAILED_PRECONDITION when the license has no resident license
 	// or no fee is configured for it.
 	GetAppointmentFees(ctx context.Context, in *GetAppointmentFeesRequest, opts ...grpc.CallOption) (*GetAppointmentFeesResponse, error)
@@ -92,6 +92,12 @@ type AppointmentServiceClient interface {
 	GetAppointableCarriers(ctx context.Context, in *GetAppointableCarriersRequest, opts ...grpc.CallOption) (*GetAppointableCarriersResponse, error)
 	// Retrieves the total fees associated with terminating an appointment for the given license.
 	// Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+	//
+	// The quote is the state filing fee plus the NIPR transaction fee of an
+	// appointed appointment of the license. It is 0 when the termination is not
+	// filed with NIPR (see TerminateAppointment).
+	// Fails with FAILED_PRECONDITION when the license has no appointed
+	// appointment or no resident license.
 	GetTerminationFees(ctx context.Context, in *GetTerminationFeesRequest, opts ...grpc.CallOption) (*GetTerminationFeesResponse, error)
 	// Lists appointments for the tenant, optionally filtered by processing status.
 	ListAppointments(ctx context.Context, in *ListAppointmentsRequest, opts ...grpc.CallOption) (*ListAppointmentsResponse, error)
@@ -362,13 +368,13 @@ type AppointmentServiceServer interface {
 	// Retrieves the total fees associated with requesting an appointment for the given license.
 	// Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
 	//
-	// The quote is the state filing fee for this license, charged when the
-	// request is filed with NIPR. A registry state is quoted 0; so is a
-	// synthetic producer appointment when synthetic producer appointments are
-	// enabled for your tenant, and a synthetic agency appointment gets an empty
-	// response when synthetic agency appointments are enabled; otherwise the
-	// state fee is quoted. A carrier without NIPR integration is still quoted the fee,
-	// because this call takes no carrier, although nothing is charged for it.
+	// The quote is the state filing fee plus the NIPR transaction fee, charged
+	// when the request is filed with NIPR. A request that is not filed is quoted
+	// 0: a registry state, a synthetic producer appointment when synthetic
+	// producer appointments are enabled for your tenant, and a synthetic agency
+	// appointment when synthetic agency appointments are enabled. A carrier
+	// without NIPR integration is still quoted the fees, because this call takes
+	// no carrier, although nothing is charged for it.
 	// Fails with FAILED_PRECONDITION when the license has no resident license
 	// or no fee is configured for it.
 	GetAppointmentFees(context.Context, *GetAppointmentFeesRequest) (*GetAppointmentFeesResponse, error)
@@ -376,6 +382,12 @@ type AppointmentServiceServer interface {
 	GetAppointableCarriers(context.Context, *GetAppointableCarriersRequest) (*GetAppointableCarriersResponse, error)
 	// Retrieves the total fees associated with terminating an appointment for the given license.
 	// Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+	//
+	// The quote is the state filing fee plus the NIPR transaction fee of an
+	// appointed appointment of the license. It is 0 when the termination is not
+	// filed with NIPR (see TerminateAppointment).
+	// Fails with FAILED_PRECONDITION when the license has no appointed
+	// appointment or no resident license.
 	GetTerminationFees(context.Context, *GetTerminationFeesRequest) (*GetTerminationFeesResponse, error)
 	// Lists appointments for the tenant, optionally filtered by processing status.
 	ListAppointments(context.Context, *ListAppointmentsRequest) (*ListAppointmentsResponse, error)

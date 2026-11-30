@@ -65,7 +65,7 @@ public interface RequestAppointmentResponseOrBuilder extends
    *
    * <code>repeated string not_eligible_reasons = 3 [json_name = "notEligibleReasons", deprecated = true];</code>
    * @deprecated producerflow.appointment.v1.RequestAppointmentResponse.not_eligible_reasons is deprecated.
-   *     See producerflow/appointment/v1/appointment.proto;l=227
+   *     See producerflow/appointment/v1/appointment.proto;l=233
    * @return A list containing the notEligibleReasons.
    */
   @java.lang.Deprecated java.util.List<java.lang.String>
@@ -79,7 +79,7 @@ public interface RequestAppointmentResponseOrBuilder extends
    *
    * <code>repeated string not_eligible_reasons = 3 [json_name = "notEligibleReasons", deprecated = true];</code>
    * @deprecated producerflow.appointment.v1.RequestAppointmentResponse.not_eligible_reasons is deprecated.
-   *     See producerflow/appointment/v1/appointment.proto;l=227
+   *     See producerflow/appointment/v1/appointment.proto;l=233
    * @return The count of notEligibleReasons.
    */
   @java.lang.Deprecated int getNotEligibleReasonsCount();
@@ -92,7 +92,7 @@ public interface RequestAppointmentResponseOrBuilder extends
    *
    * <code>repeated string not_eligible_reasons = 3 [json_name = "notEligibleReasons", deprecated = true];</code>
    * @deprecated producerflow.appointment.v1.RequestAppointmentResponse.not_eligible_reasons is deprecated.
-   *     See producerflow/appointment/v1/appointment.proto;l=227
+   *     See producerflow/appointment/v1/appointment.proto;l=233
    * @param index The index of the element to return.
    * @return The notEligibleReasons at the given index.
    */
@@ -106,7 +106,7 @@ public interface RequestAppointmentResponseOrBuilder extends
    *
    * <code>repeated string not_eligible_reasons = 3 [json_name = "notEligibleReasons", deprecated = true];</code>
    * @deprecated producerflow.appointment.v1.RequestAppointmentResponse.not_eligible_reasons is deprecated.
-   *     See producerflow/appointment/v1/appointment.proto;l=227
+   *     See producerflow/appointment/v1/appointment.proto;l=233
    * @param index The index of the value to return.
    * @return The bytes of the notEligibleReasons at the given index.
    */

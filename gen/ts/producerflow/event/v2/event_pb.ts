@@ -6,6 +6,7 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../../buf/validate/validate_pb";
 import { file_google_api_field_behavior } from "../../../google/api/field_behavior_pb";
+import { file_google_api_resource } from "../../../google/api/resource_pb";
 import type { Timestamp, Value } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_struct, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { JsonObject, Message } from "@bufbuild/protobuf";
@@ -14,14 +15,13 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file producerflow/event/v2/event.proto.
  */
 export const file_producerflow_event_v2_event: GenFile = /*@__PURE__*/
-  fileDesc("CiFwcm9kdWNlcmZsb3cvZXZlbnQvdjIvZXZlbnQucHJvdG8SFXByb2R1Y2VyZmxvdy5ldmVudC52MiLlBAoFRXZlbnQSCgoCaWQYASABKAkSEgoKZXZlbnRfdHlwZRgCIAEoCRIOCgZvcmlnaW4YAyABKAkSLwoLY3JlYXRlX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWFnZW5jeV9pZBgFIAEoCRITCgtwcm9kdWNlcl9pZBgGIAEoCRISCgpjb250YWN0X2lkGAcgASgJEhcKD29yZ2FuaXphdGlvbl9pZBgIIAEoCRIWCg5hcHBvaW50bWVudF9pZBgJIAEoCRISCgpsaWNlbnNlX2lkGAogASgJEhMKC2xvY2F0aW9uX2lkGAsgASgJEhMKC2V4dGVybmFsX2lkGAwgASgJEhoKEmV4dGVybmFsX2FnZW5jeV9pZBgNIAEoCRIcChRleHRlcm5hbF9wcm9kdWNlcl9pZBgOIAEoCRILCgNucG4YDyABKAkSFQoNbGljZW5zZV9zdGF0ZRgQIAEoCRIWCg5jYXJyaWVyX2NvY29kZRgRIAEoCRIZChFhcHBvaW50bWVudF9zdGF0ZRgSIAEoCRIdChVwYXJlbnRfYXBwb2ludG1lbnRfaWQYEyABKAkSPgoMb3JnYW5pemF0aW9uGBQgASgLMigucHJvZHVjZXJmbG93LmV2ZW50LnYyLkV2ZW50T3JnYW5pemF0aW9uEjMKB2NoYW5nZXMYFSADKAsyIi5wcm9kdWNlcmZsb3cuZXZlbnQudjIuRmllbGRDaGFuZ2USKwoKZXZlbnRfZGF0YRgWIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QiQQoRRXZlbnRPcmdhbml6YXRpb24SFwoPb3JnYW5pemF0aW9uX2lkGAEgASgJEhMKC2V4dGVybmFsX2lkGAIgASgJIkMKC0ZpZWxkQ2hhbmdlEg0KBWZpZWxkGAEgASgJEiUKBXZhbHVlGAIgASgLMhYuZ29vZ2xlLnByb3RvYnVmLlZhbHVlIk4KEUxpc3RFdmVudHNSZXF1ZXN0EhcKCmNoZWNrcG9pbnQYASABKAlCA+BBARIgCglwYWdlX3NpemUYAiABKAVCDeBBAbpIBxoFGOgHKAAiaAoSTGlzdEV2ZW50c1Jlc3BvbnNlEiwKBmV2ZW50cxgBIAMoCzIcLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5FdmVudBISCgpjaGVja3BvaW50GAIgASgJEhAKCGhhc19tb3JlGAMgASgIIioKD0dldEV2ZW50UmVxdWVzdBIXCgJpZBgBIAEoCUIL4EECukgFcgOwAQEiPwoQR2V0RXZlbnRSZXNwb25zZRIrCgVldmVudBgBIAEoCzIcLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5FdmVudDLSAQoMRXZlbnRTZXJ2aWNlEmMKCkxpc3RFdmVudHMSKC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuTGlzdEV2ZW50c1JlcXVlc3QaKS5wcm9kdWNlcmZsb3cuZXZlbnQudjIuTGlzdEV2ZW50c1Jlc3BvbnNlIgASXQoIR2V0RXZlbnQSJi5wcm9kdWNlcmZsb3cuZXZlbnQudjIuR2V0RXZlbnRSZXF1ZXN0GicucHJvZHVjZXJmbG93LmV2ZW50LnYyLkdldEV2ZW50UmVzcG9uc2UiAELrAQoZY29tLnByb2R1Y2VyZmxvdy5ldmVudC52MkIKRXZlbnRQcm90b1ABWkxnaXRodWIuY29tL3Byb2R1Y2VyZmxvdy9wcm9kdWNlcmZsb3dhcGkvZ2VuL2dvL3Byb2R1Y2VyZmxvdy9ldmVudC92MjtldmVudHYyogIDUEVYqgIVUHJvZHVjZXJmbG93LkV2ZW50LlYyygIVUHJvZHVjZXJmbG93XEV2ZW50XFYy4gIhUHJvZHVjZXJmbG93XEV2ZW50XFYyXEdQQk1ldGFkYXRh6gIXUHJvZHVjZXJmbG93OjpFdmVudDo6VjJiBnByb3RvMw", [file_buf_validate_validate, file_google_api_field_behavior, file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("CiFwcm9kdWNlcmZsb3cvZXZlbnQvdjIvZXZlbnQucHJvdG8SFXByb2R1Y2VyZmxvdy5ldmVudC52MiLkAQoFRXZlbnQSCgoCaWQYASABKAkSEgoKZXZlbnRfdHlwZRgCIAEoCRIOCgZvcmlnaW4YAyABKAkSLwoLY3JlYXRlX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKCHJlc291cmNlGAUgASgJQgb6QQMKASoSMwoHY2hhbmdlcxgGIAMoCzIiLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5GaWVsZENoYW5nZRIrCgpldmVudF9kYXRhGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCJDCgtGaWVsZENoYW5nZRINCgVmaWVsZBgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSJOChFMaXN0RXZlbnRzUmVxdWVzdBIXCgpjaGVja3BvaW50GAEgASgJQgPgQQESIAoJcGFnZV9zaXplGAIgASgFQg3gQQG6SAcaBRjoBygAImgKEkxpc3RFdmVudHNSZXNwb25zZRIsCgZldmVudHMYASADKAsyHC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuRXZlbnQSEgoKY2hlY2twb2ludBgCIAEoCRIQCghoYXNfbW9yZRgDIAEoCCIqCg9HZXRFdmVudFJlcXVlc3QSFwoCaWQYASABKAlCC+BBArpIBXIDsAEBIj8KEEdldEV2ZW50UmVzcG9uc2USKwoFZXZlbnQYASABKAsyHC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuRXZlbnQy0gEKDEV2ZW50U2VydmljZRJjCgpMaXN0RXZlbnRzEigucHJvZHVjZXJmbG93LmV2ZW50LnYyLkxpc3RFdmVudHNSZXF1ZXN0GikucHJvZHVjZXJmbG93LmV2ZW50LnYyLkxpc3RFdmVudHNSZXNwb25zZSIAEl0KCEdldEV2ZW50EiYucHJvZHVjZXJmbG93LmV2ZW50LnYyLkdldEV2ZW50UmVxdWVzdBonLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5HZXRFdmVudFJlc3BvbnNlIgBC6wEKGWNvbS5wcm9kdWNlcmZsb3cuZXZlbnQudjJCCkV2ZW50UHJvdG9QAVpMZ2l0aHViLmNvbS9wcm9kdWNlcmZsb3cvcHJvZHVjZXJmbG93YXBpL2dlbi9nby9wcm9kdWNlcmZsb3cvZXZlbnQvdjI7ZXZlbnR2MqICA1BFWKoCFVByb2R1Y2VyZmxvdy5FdmVudC5WMsoCFVByb2R1Y2VyZmxvd1xFdmVudFxWMuICIVByb2R1Y2VyZmxvd1xFdmVudFxWMlxHUEJNZXRhZGF0YeoCF1Byb2R1Y2VyZmxvdzo6RXZlbnQ6OlYyYgZwcm90bzM", [file_buf_validate_validate, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
- * Event records that an entity changed. Its identifiers name the entity and
- * the entities it belonged to when the change happened; changes say what is
- * now true of it. Each *_id is the last segment of the entity's resource name,
- * for example agency_id in "agencies/{agency_id}". Which identifiers an event
- * carries depends on its object, and one it does not carry is empty.
+ * Event records that a resource changed: its name, the fields that changed
+ * and the value each one now holds. It names no other resource; a resource
+ * the changed one refers to appears as the value of the field that refers to
+ * it.
  *
  * @generated from message producerflow.event.v2.Event
  */
@@ -34,9 +34,10 @@ export type Event = Message<"producerflow.event.v2.Event"> & {
   id: string;
 
   /**
-   * "<object>.<action>", for example "license.updated". Both halves can grow:
-   * ignore a type you do not handle. The object names the entity the event is
-   * about, whose id is the field "<object>_id".
+   * "<object>.<action>", for example "agency.updated". The object is the kind
+   * of resource the event is about, the singular of the resource in snake
+   * case, so read the kind here and never from the resource name. Both halves
+   * can grow: ignore a type you do not handle.
    *
    * @generated from field: string event_type = 2;
    */
@@ -60,139 +61,26 @@ export type Event = Message<"producerflow.event.v2.Event"> & {
   createTime?: Timestamp;
 
   /**
-   * ID of the agency the event is about or belongs to.
+   * Resource name of the resource the event is about, for example
+   * "agencies/5b2f8d1c".
    *
-   * @generated from field: string agency_id = 5;
+   * @generated from field: string resource = 5;
    */
-  agencyId: string;
+  resource: string;
 
   /**
-   * ID of the producer the event is about or belongs to.
+   * Fields of the resource that changed, each with the value it now holds.
+   * It can be empty, as on an event that says the resource was deleted.
    *
-   * @generated from field: string producer_id = 6;
-   */
-  producerId: string;
-
-  /**
-   * ID of the contact the event is about.
-   *
-   * @generated from field: string contact_id = 7;
-   */
-  contactId: string;
-
-  /**
-   * ID of the organization the event is about.
-   *
-   * @generated from field: string organization_id = 8;
-   */
-  organizationId: string;
-
-  /**
-   * ID of the appointment the event is about.
-   *
-   * @generated from field: string appointment_id = 9;
-   */
-  appointmentId: string;
-
-  /**
-   * ID of the license the event is about.
-   *
-   * @generated from field: string license_id = 10;
-   */
-  licenseId: string;
-
-  /**
-   * ID of the location the event is about.
-   *
-   * @generated from field: string location_id = 11;
-   */
-  locationId: string;
-
-  /**
-   * Identifier the tenant assigned, in its own systems, to the entity the
-   * event is about.
-   *
-   * @generated from field: string external_id = 12;
-   */
-  externalId: string;
-
-  /**
-   * Identifier the tenant assigned to the agency.
-   *
-   * @generated from field: string external_agency_id = 13;
-   */
-  externalAgencyId: string;
-
-  /**
-   * Identifier the tenant assigned to the producer.
-   *
-   * @generated from field: string external_producer_id = 14;
-   */
-  externalProducerId: string;
-
-  /**
-   * National Producer Number of the entity the event is about.
-   *
-   * @generated from field: string npn = 15;
-   */
-  npn: string;
-
-  /**
-   * USPS two-letter code of the state that issued the license.
-   *
-   * @generated from field: string license_state = 16;
-   */
-  licenseState: string;
-
-  /**
-   * NAIC company code of the appointment's carrier.
-   *
-   * @generated from field: string carrier_cocode = 17;
-   */
-  carrierCocode: string;
-
-  /**
-   * USPS two-letter code of the state the appointment is in.
-   *
-   * @generated from field: string appointment_state = 18;
-   */
-  appointmentState: string;
-
-  /**
-   * ID of the agency appointment a producer's appointment was derived from.
-   *
-   * @generated from field: string parent_appointment_id = 19;
-   */
-  parentAppointmentId: string;
-
-  /**
-   * Organization of the event's agency, on agency, producer, contact and
-   * license events. Absent when that agency belongs to none, and on the other
-   * events.
-   *
-   * @generated from field: producerflow.event.v2.EventOrganization organization = 20;
-   */
-  organization?: EventOrganization;
-
-  /**
-   * Fields of the entity that changed, each with the value it now holds.
-   * Empty on an event whose identifiers and event_data say all that changed.
-   *
-   * @generated from field: repeated producerflow.event.v2.FieldChange changes = 21;
+   * @generated from field: repeated producerflow.event.v2.FieldChange changes = 6;
    */
   changes: FieldChange[];
 
   /**
-   * Context of the transition, on the events that document it. When a
-   * producer moves to another agency, the producer.updated, license.updated
-   * and appointment.updated events of the move carry transfer_id and
-   * source_agency_id, and their agency_id is the agency moved to; the
-   * appointment.deleted events of the move carry transfer_id. When an
-   * appointment's operational status moves, appointment.updated carries
-   * previous_status, the status it moved off, in the form
-   * operational_status.status takes.
+   * Context of the change that is not a field of the resource, on the event
+   * types that document it. No event type documents any yet.
    *
-   * @generated from field: google.protobuf.Struct event_data = 22;
+   * @generated from field: google.protobuf.Struct event_data = 7;
    */
   eventData?: JsonObject;
 };
@@ -205,53 +93,23 @@ export const EventSchema: GenMessage<Event> = /*@__PURE__*/
   messageDesc(file_producerflow_event_v2_event, 0);
 
 /**
- * EventOrganization is an organization reduced to its identifiers.
- *
- * @generated from message producerflow.event.v2.EventOrganization
- */
-export type EventOrganization = Message<"producerflow.event.v2.EventOrganization"> & {
-  /**
-   * ID of the organization.
-   *
-   * @generated from field: string organization_id = 1;
-   */
-  organizationId: string;
-
-  /**
-   * Identifier the tenant assigned to the organization. Empty when it has
-   * none.
-   *
-   * @generated from field: string external_id = 2;
-   */
-  externalId: string;
-};
-
-/**
- * Describes the message producerflow.event.v2.EventOrganization.
- * Use `create(EventOrganizationSchema)` to create a new message.
- */
-export const EventOrganizationSchema: GenMessage<EventOrganization> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 1);
-
-/**
- * FieldChange is one field of the entity and the value it now holds.
+ * FieldChange is one field of the resource and the value it now holds.
  *
  * @generated from message producerflow.event.v2.FieldChange
  */
 export type FieldChange = Message<"producerflow.event.v2.FieldChange"> & {
   /**
-   * Path of the field on the entity's resource, dotted for nested messages,
-   * for example "operational_status.status". On an entity whose resource the
-   * API does not serve yet, the path can change when it does.
+   * Name of the field on the resource, in snake case, for example
+   * "display_name".
    *
    * @generated from field: string field = 1;
    */
   field: string;
 
   /**
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    *
    * @generated from field: google.protobuf.Value value = 2;
    */
@@ -263,7 +121,7 @@ export type FieldChange = Message<"producerflow.event.v2.FieldChange"> & {
  * Use `create(FieldChangeSchema)` to create a new message.
  */
 export const FieldChangeSchema: GenMessage<FieldChange> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 2);
+  messageDesc(file_producerflow_event_v2_event, 1);
 
 /**
  * Request message for ListEvents.
@@ -294,7 +152,7 @@ export type ListEventsRequest = Message<"producerflow.event.v2.ListEventsRequest
  * Use `create(ListEventsRequestSchema)` to create a new message.
  */
 export const ListEventsRequestSchema: GenMessage<ListEventsRequest> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 3);
+  messageDesc(file_producerflow_event_v2_event, 2);
 
 /**
  * Response message for ListEvents.
@@ -336,7 +194,7 @@ export type ListEventsResponse = Message<"producerflow.event.v2.ListEventsRespon
  * Use `create(ListEventsResponseSchema)` to create a new message.
  */
 export const ListEventsResponseSchema: GenMessage<ListEventsResponse> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 4);
+  messageDesc(file_producerflow_event_v2_event, 3);
 
 /**
  * Request message for GetEvent.
@@ -357,7 +215,7 @@ export type GetEventRequest = Message<"producerflow.event.v2.GetEventRequest"> &
  * Use `create(GetEventRequestSchema)` to create a new message.
  */
 export const GetEventRequestSchema: GenMessage<GetEventRequest> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 5);
+  messageDesc(file_producerflow_event_v2_event, 4);
 
 /**
  * Response message for GetEvent.
@@ -378,12 +236,12 @@ export type GetEventResponse = Message<"producerflow.event.v2.GetEventResponse">
  * Use `create(GetEventResponseSchema)` to create a new message.
  */
 export const GetEventResponseSchema: GenMessage<GetEventResponse> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 6);
+  messageDesc(file_producerflow_event_v2_event, 5);
 
 /**
  * EventService reads the log of changes to the account of the tenant the API
- * key belongs to: which entity changed, which of its fields, and what each one
- * changed to. Current state comes from the resource APIs; the log says what to
+ * key belongs to: which resource changed, which of its fields, and what each
+ * one changed to. Current state comes from the resource APIs; the log says what to
  * read again.
  *
  * A consumer deduplicates on the event id, applies events in the order they
@@ -399,8 +257,10 @@ export const EventService: GenService<{
    * reading current state through the resource APIs, then read forward from
    * it.
    *
-   * An update whose every change is to a field the entity's resource does not
-   * carry says nothing to apply, and is not returned.
+   * The log returns the events of the kinds of resource the API reads, so an
+   * event never names a resource that cannot be read. An update whose every
+   * change is to a field the resource does not carry says nothing to apply,
+   * and is not returned.
    *
    * The log can be read 30 days back. A checkpoint older than that is
    * OUT_OF_RANGE: read current state again and take a new checkpoint. A

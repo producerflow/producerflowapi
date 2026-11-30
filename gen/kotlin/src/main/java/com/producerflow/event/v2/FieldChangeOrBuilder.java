@@ -11,9 +11,8 @@ public interface FieldChangeOrBuilder extends
 
   /**
    * <pre>
-   * Path of the field on the entity's resource, dotted for nested messages,
-   * for example "operational_status.status". On an entity whose resource the
-   * API does not serve yet, the path can change when it does.
+   * Name of the field on the resource, in snake case, for example
+   * "display_name".
    * </pre>
    *
    * <code>string field = 1 [json_name = "field"];</code>
@@ -22,9 +21,8 @@ public interface FieldChangeOrBuilder extends
   java.lang.String getField();
   /**
    * <pre>
-   * Path of the field on the entity's resource, dotted for nested messages,
-   * for example "operational_status.status". On an entity whose resource the
-   * API does not serve yet, the path can change when it does.
+   * Name of the field on the resource, in snake case, for example
+   * "display_name".
    * </pre>
    *
    * <code>string field = 1 [json_name = "field"];</code>
@@ -35,9 +33,9 @@ public interface FieldChangeOrBuilder extends
 
   /**
    * <pre>
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    * </pre>
    *
    * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -46,9 +44,9 @@ public interface FieldChangeOrBuilder extends
   boolean hasValue();
   /**
    * <pre>
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    * </pre>
    *
    * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -57,9 +55,9 @@ public interface FieldChangeOrBuilder extends
   com.google.protobuf.Value getValue();
   /**
    * <pre>
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    * </pre>
    *
    * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>

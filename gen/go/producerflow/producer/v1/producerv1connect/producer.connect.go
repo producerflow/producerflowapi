@@ -229,8 +229,9 @@ type ProducerServiceClient interface {
 	// self-service onboarding.
 	//
 	// Common Error Codes:
-	// - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-	// - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+	//   - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
+	//   - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+	//     agency is an internal agency
 	CreateProducerOnboardingURL(context.Context, *connect.Request[v1.CreateProducerOnboardingURLRequest]) (*connect.Response[v1.CreateProducerOnboardingURLResponse], error)
 	// NewAgency creates a new agency with principal and optional additional producers.
 	//
@@ -1269,7 +1270,8 @@ type ProducerServiceClient interface {
 	//   - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
 	//   - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
 	//     underlying producer instead), is retired or in a legal entity change,
-	//     or an NPN change is in progress
+	//     an NPN change is in progress, or an earlier sync of the agency is still
+	//     running (sync again once it finishes)
 	SyncAgencyWithNIPR(context.Context, *connect.Request[v1.SyncAgencyWithNIPRRequest]) (*connect.Response[v1.SyncAgencyWithNIPRResponse], error)
 	// StopSyncProducerWithNIPR disables automatic NIPR synchronization for a producer.
 	//
@@ -2191,8 +2193,9 @@ type ProducerServiceHandler interface {
 	// self-service onboarding.
 	//
 	// Common Error Codes:
-	// - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-	// - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+	//   - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
+	//   - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+	//     agency is an internal agency
 	CreateProducerOnboardingURL(context.Context, *connect.Request[v1.CreateProducerOnboardingURLRequest]) (*connect.Response[v1.CreateProducerOnboardingURLResponse], error)
 	// NewAgency creates a new agency with principal and optional additional producers.
 	//
@@ -3231,7 +3234,8 @@ type ProducerServiceHandler interface {
 	//   - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
 	//   - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
 	//     underlying producer instead), is retired or in a legal entity change,
-	//     or an NPN change is in progress
+	//     an NPN change is in progress, or an earlier sync of the agency is still
+	//     running (sync again once it finishes)
 	SyncAgencyWithNIPR(context.Context, *connect.Request[v1.SyncAgencyWithNIPRRequest]) (*connect.Response[v1.SyncAgencyWithNIPRResponse], error)
 	// StopSyncProducerWithNIPR disables automatic NIPR synchronization for a producer.
 	//

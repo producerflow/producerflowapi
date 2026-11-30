@@ -1143,6 +1143,44 @@ public object ProducerKt {
     }
     public val ProducerKt.Dsl.organizationOrNull: com.producerflow.producer.v1.Organization?
       get() = _builder.organizationOrNull
+
+    /**
+     * ```
+     * Time the producer was created in Producerflow. Output only.
+     * ```
+     *
+     * `.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];`
+     */
+    public var createdAt: com.google.protobuf.Timestamp
+      @JvmName("getCreatedAt")
+      get() = _builder.createdAt
+      @JvmName("setCreatedAt")
+      set(value) {
+        _builder.createdAt = value
+      }
+    /**
+     * ```
+     * Time the producer was created in Producerflow. Output only.
+     * ```
+     *
+     * `.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];`
+     */
+    public fun clearCreatedAt() {
+      _builder.clearCreatedAt()
+    }
+    /**
+     * ```
+     * Time the producer was created in Producerflow. Output only.
+     * ```
+     *
+     * `.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];`
+     * @return Whether the createdAt field is set.
+     */
+    public fun hasCreatedAt(): kotlin.Boolean {
+      return _builder.hasCreatedAt()
+    }
+    public val ProducerKt.Dsl.createdAtOrNull: com.google.protobuf.Timestamp?
+      get() = _builder.createdAtOrNull
   }
   @kotlin.jvm.JvmName("-initializeagency")
   public inline fun agency(block: com.producerflow.producer.v1.ProducerKt.AgencyKt.Dsl.() -> kotlin.Unit): com.producerflow.producer.v1.Producer.Agency =
@@ -4264,4 +4302,7 @@ public val com.producerflow.producer.v1.ProducerOrBuilder.onboardingStatusUpdate
 
 public val com.producerflow.producer.v1.ProducerOrBuilder.organizationOrNull: com.producerflow.producer.v1.Organization?
   get() = if (hasOrganization()) getOrganization() else null
+
+public val com.producerflow.producer.v1.ProducerOrBuilder.createdAtOrNull: com.google.protobuf.Timestamp?
+  get() = if (hasCreatedAt()) getCreatedAt() else null
 

@@ -7,7 +7,7 @@ package com.producerflow.event.v2;
 
 /**
  * <pre>
- * FieldChange is one field of the entity and the value it now holds.
+ * FieldChange is one field of the resource and the value it now holds.
  * </pre>
  *
  * Protobuf type {@code producerflow.event.v2.FieldChange}
@@ -53,9 +53,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object field_ = "";
   /**
    * <pre>
-   * Path of the field on the entity's resource, dotted for nested messages,
-   * for example "operational_status.status". On an entity whose resource the
-   * API does not serve yet, the path can change when it does.
+   * Name of the field on the resource, in snake case, for example
+   * "display_name".
    * </pre>
    *
    * <code>string field = 1 [json_name = "field"];</code>
@@ -76,9 +75,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Path of the field on the entity's resource, dotted for nested messages,
-   * for example "operational_status.status". On an entity whose resource the
-   * API does not serve yet, the path can change when it does.
+   * Name of the field on the resource, in snake case, for example
+   * "display_name".
    * </pre>
    *
    * <code>string field = 1 [json_name = "field"];</code>
@@ -103,9 +101,9 @@ private static final long serialVersionUID = 0L;
   private com.google.protobuf.Value value_;
   /**
    * <pre>
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    * </pre>
    *
    * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -117,9 +115,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    * </pre>
    *
    * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -131,9 +129,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Value the field now holds. A null value means the field was cleared. A
-   * sensitive value is a string of asterisks ending in its last four
-   * characters, or only asterisks when it has four or fewer.
+   * Value the field now holds, as a read of the resource returns it. A null
+   * value means the field was cleared. No value at all means the value is
+   * withheld: read the resource to get it.
    * </pre>
    *
    * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -317,7 +315,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * FieldChange is one field of the entity and the value it now holds.
+   * FieldChange is one field of the resource and the value it now holds.
    * </pre>
    *
    * Protobuf type {@code producerflow.event.v2.FieldChange}
@@ -489,9 +487,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object field_ = "";
     /**
      * <pre>
-     * Path of the field on the entity's resource, dotted for nested messages,
-     * for example "operational_status.status". On an entity whose resource the
-     * API does not serve yet, the path can change when it does.
+     * Name of the field on the resource, in snake case, for example
+     * "display_name".
      * </pre>
      *
      * <code>string field = 1 [json_name = "field"];</code>
@@ -511,9 +508,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Path of the field on the entity's resource, dotted for nested messages,
-     * for example "operational_status.status". On an entity whose resource the
-     * API does not serve yet, the path can change when it does.
+     * Name of the field on the resource, in snake case, for example
+     * "display_name".
      * </pre>
      *
      * <code>string field = 1 [json_name = "field"];</code>
@@ -534,9 +530,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Path of the field on the entity's resource, dotted for nested messages,
-     * for example "operational_status.status". On an entity whose resource the
-     * API does not serve yet, the path can change when it does.
+     * Name of the field on the resource, in snake case, for example
+     * "display_name".
      * </pre>
      *
      * <code>string field = 1 [json_name = "field"];</code>
@@ -553,9 +548,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Path of the field on the entity's resource, dotted for nested messages,
-     * for example "operational_status.status". On an entity whose resource the
-     * API does not serve yet, the path can change when it does.
+     * Name of the field on the resource, in snake case, for example
+     * "display_name".
      * </pre>
      *
      * <code>string field = 1 [json_name = "field"];</code>
@@ -569,9 +563,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Path of the field on the entity's resource, dotted for nested messages,
-     * for example "operational_status.status". On an entity whose resource the
-     * API does not serve yet, the path can change when it does.
+     * Name of the field on the resource, in snake case, for example
+     * "display_name".
      * </pre>
      *
      * <code>string field = 1 [json_name = "field"];</code>
@@ -593,9 +586,9 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.Value, com.google.protobuf.Value.Builder, com.google.protobuf.ValueOrBuilder> valueBuilder_;
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -606,9 +599,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -623,9 +616,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -645,9 +638,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -665,9 +658,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -692,9 +685,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -711,9 +704,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -725,9 +718,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>
@@ -742,9 +735,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Value the field now holds. A null value means the field was cleared. A
-     * sensitive value is a string of asterisks ending in its last four
-     * characters, or only asterisks when it has four or fewer.
+     * Value the field now holds, as a read of the resource returns it. A null
+     * value means the field was cleared. No value at all means the value is
+     * withheld: read the resource to get it.
      * </pre>
      *
      * <code>.google.protobuf.Value value = 2 [json_name = "value"];</code>

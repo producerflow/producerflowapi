@@ -46,8 +46,10 @@ type EventServiceClient interface {
 	// reading current state through the resource APIs, then read forward from
 	// it.
 	//
-	// An update whose every change is to a field the entity's resource does not
-	// carry says nothing to apply, and is not returned.
+	// The log returns the events of the kinds of resource the API reads, so an
+	// event never names a resource that cannot be read. An update whose every
+	// change is to a field the resource does not carry says nothing to apply,
+	// and is not returned.
 	//
 	// The log can be read 30 days back. A checkpoint older than that is
 	// OUT_OF_RANGE: read current state again and take a new checkpoint. A
@@ -108,8 +110,10 @@ type EventServiceHandler interface {
 	// reading current state through the resource APIs, then read forward from
 	// it.
 	//
-	// An update whose every change is to a field the entity's resource does not
-	// carry says nothing to apply, and is not returned.
+	// The log returns the events of the kinds of resource the API reads, so an
+	// event never names a resource that cannot be read. An update whose every
+	// change is to a field the resource does not carry says nothing to apply,
+	// and is not returned.
 	//
 	// The log can be read 30 days back. A checkpoint older than that is
 	// OUT_OF_RANGE: read current state again and take a new checkpoint. A

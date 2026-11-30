@@ -179,7 +179,8 @@ public class ProducerServiceClient(
    *
    *  Common Error Codes:
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+   *    agency is an internal agency
    */
   override suspend fun createProducerOnboardingURL(request: CreateProducerOnboardingURLRequest, headers: Headers): ResponseMessage<CreateProducerOnboardingURLResponse> = client.unary(
     request,
@@ -229,7 +230,8 @@ public class ProducerServiceClient(
    *
    *  Common Error Codes:
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+   *    agency is an internal agency
    */
   override fun createProducerOnboardingURLBlocking(request: CreateProducerOnboardingURLRequest, headers: Headers): UnaryBlockingCall<CreateProducerOnboardingURLResponse> = client.unaryBlocking(
     request,
@@ -2994,7 +2996,8 @@ public class ProducerServiceClient(
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
    *  - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
    *    underlying producer instead), is retired or in a legal entity change,
-   *    or an NPN change is in progress
+   *    an NPN change is in progress, or an earlier sync of the agency is still
+   *    running (sync again once it finishes)
    */
   override suspend fun syncAgencyWithNIPR(request: SyncAgencyWithNIPRRequest, headers: Headers): ResponseMessage<SyncAgencyWithNIPRResponse> = client.unary(
     request,
@@ -3054,7 +3057,8 @@ public class ProducerServiceClient(
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
    *  - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
    *    underlying producer instead), is retired or in a legal entity change,
-   *    or an NPN change is in progress
+   *    an NPN change is in progress, or an earlier sync of the agency is still
+   *    running (sync again once it finishes)
    */
   override fun syncAgencyWithNIPRBlocking(request: SyncAgencyWithNIPRRequest, headers: Headers): UnaryBlockingCall<SyncAgencyWithNIPRResponse> = client.unaryBlocking(
     request,

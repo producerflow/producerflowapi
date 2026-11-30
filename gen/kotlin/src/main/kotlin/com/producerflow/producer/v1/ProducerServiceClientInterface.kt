@@ -154,7 +154,8 @@ public interface ProducerServiceClientInterface {
    *
    *  Common Error Codes:
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+   *    agency is an internal agency
    */
   public suspend fun createProducerOnboardingURL(request: CreateProducerOnboardingURLRequest, headers: Headers = emptyMap()): ResponseMessage<CreateProducerOnboardingURLResponse>
 
@@ -194,7 +195,8 @@ public interface ProducerServiceClientInterface {
    *
    *  Common Error Codes:
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+   *  - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+   *    agency is an internal agency
    */
   public fun createProducerOnboardingURLBlocking(request: CreateProducerOnboardingURLRequest, headers: Headers = emptyMap()): UnaryBlockingCall<CreateProducerOnboardingURLResponse>
 
@@ -2389,7 +2391,8 @@ public interface ProducerServiceClientInterface {
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
    *  - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
    *    underlying producer instead), is retired or in a legal entity change,
-   *    or an NPN change is in progress
+   *    an NPN change is in progress, or an earlier sync of the agency is still
+   *    running (sync again once it finishes)
    */
   public suspend fun syncAgencyWithNIPR(request: SyncAgencyWithNIPRRequest, headers: Headers = emptyMap()): ResponseMessage<SyncAgencyWithNIPRResponse>
 
@@ -2439,7 +2442,8 @@ public interface ProducerServiceClientInterface {
    *  - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
    *  - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
    *    underlying producer instead), is retired or in a legal entity change,
-   *    or an NPN change is in progress
+   *    an NPN change is in progress, or an earlier sync of the agency is still
+   *    running (sync again once it finishes)
    */
   public fun syncAgencyWithNIPRBlocking(request: SyncAgencyWithNIPRRequest, headers: Headers = emptyMap()): UnaryBlockingCall<SyncAgencyWithNIPRResponse>
 

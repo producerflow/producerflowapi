@@ -1438,7 +1438,7 @@ public final class ProducerProto {
       "uf.TimestampR\026appointmentRenewalDate\022/\n\023" +
       "agency_affiliations\030\013 \001(\tR\022agencyAffilia" +
       "tions\022\024\n\005state\030\014 \001(\tR\005stateB\034\n\032_organiza" +
-      "tion_relationship\"\370)\n\010Producer\022\016\n\002id\030\001 \001" +
+      "tion_relationship\"\263*\n\010Producer\022\016\n\002id\030\001 \001" +
       "(\tR\002id\022\035\n\nfirst_name\030\017 \001(\tR\tfirstName\022\037\n" +
       "\013middle_name\030\020 \001(\tR\nmiddleName\022\033\n\tlast_n" +
       "ame\030\021 \001(\tR\010lastName\022\024\n\005email\030\003 \001(\tR\005emai" +
@@ -1469,562 +1469,564 @@ public final class ProducerProto {
       "ogle.protobuf.TimestampR\031onboardingStatu" +
       "sUpdatedAt\022\022\n\004role\030. \001(\tR\004role\022J\n\014organi" +
       "zation\030/ \001(\0132&.producerflow.producer.v1." +
-      "OrganizationR\014organization\032\215\002\n\006Agency\022\033\n" +
-      "\tagency_id\030\001 \001(\tR\010agencyId\022\022\n\004name\030\002 \001(\t" +
-      "R\004name\022\037\n\013external_id\030\003 \001(\tR\nexternalId\022" +
-      "l\n\021external_metadata\030\004 \003(\0132?.producerflo" +
-      "w.producer.v1.Producer.Agency.ExternalMe" +
-      "tadataEntryR\020externalMetadata\032C\n\025Externa" +
-      "lMetadataEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005valu" +
-      "e\030\002 \001(\tR\005value:\0028\001\032\335\032\n\004NIPR\022K\n\010licenses\030" +
-      "\006 \003(\0132/.producerflow.producer.v1.Produce" +
-      "r.NIPR.LicenseR\010licenses\022R\n\nbiographic\030\010" +
-      " \001(\01322.producerflow.producer.v1.Producer" +
-      ".NIPR.BiographicR\nbiographic\022g\n\017regulato" +
-      "ry_info\030\t \001(\0132>.producerflow.producer.v1" +
-      ".Producer.NIPR.ProducerRegulatoryInfoR\016r" +
-      "egulatoryInfo\022W\n\014appointments\030\n \003(\01323.pr" +
-      "oducerflow.producer.v1.Producer.NIPR.App" +
-      "ointmentR\014appointments\022Q\n\020nipr_sync_stat" +
-      "us\030\013 \001(\0162\'.producerflow.producer.v1.NIPR" +
-      "SyncStateR\016niprSyncStatus\022X\n\033nipr_sync_s" +
-      "tatus_updated_at\030\014 \001(\0132\032.google.protobuf" +
-      ".TimestampR\027niprSyncStatusUpdatedAt\032\356\007\n\007" +
-      "License\022%\n\016license_number\030\001 \001(\tR\rlicense" +
-      "Number\022#\n\rlicense_state\030\002 \001(\tR\014licenseSt" +
-      "ate\022)\n\020residency_status\030\003 \001(\tR\017residency" +
-      "Status\022\026\n\006active\030\004 \001(\010R\006active\022U\n\006status" +
-      "\030\005 \001(\0162=.producerflow.producer.v1.Produc" +
-      "er.NIPR.License.LicenseStatusR\006status\022G\n" +
-      "\017expiration_date\030\006 \001(\0132\032.google.protobuf" +
-      ".TimestampB\002\030\001R\016expirationDate\0220\n\nexpire" +
-      "s_on\030\n \001(\0132\021.google.type.DateR\texpiresOn" +
-      "\0229\n\nupdated_at\030\007 \001(\0132\032.google.protobuf.T" +
-      "imestampR\tupdatedAt\022m\n\022lines_of_authorit" +
-      "y\030\010 \003(\0132?.producerflow.producer.v1.Produ" +
-      "cer.NIPR.License.LineOfAuthorityR\020linesO" +
-      "fAuthority\022\035\n\nlicense_id\030\t \001(\tR\tlicenseI" +
-      "d\0222\n\025designated_home_state\030\013 \001(\tR\023design" +
-      "atedHomeState\022#\n\rlicense_class\030\014 \001(\tR\014li" +
-      "censeClass\022,\n\022license_class_code\030\r \001(\005R\020" +
-      "licenseClassCode\032\252\001\n\017LineOfAuthority\022\020\n\003" +
-      "loa\030\001 \001(\tR\003loa\022\026\n\006active\030\002 \001(\010R\006active\022=" +
-      "\n\nissue_date\030\003 \001(\0132\032.google.protobuf.Tim" +
-      "estampB\002\030\001R\tissueDate\022.\n\tissued_on\030\004 \001(\013" +
-      "2\021.google.type.DateR\010issuedOn\"\204\001\n\rLicens" +
-      "eStatus\022\036\n\032LICENSE_STATUS_UNSPECIFIED\020\000\022" +
-      "\032\n\026LICENSE_STATUS_EXPIRED\020\001\022\030\n\024LICENSE_S" +
-      "TATUS_VALID\020\002\022\035\n\031LICENSE_STATUS_NOT_ACTI" +
-      "VE\020\003\032\223\002\n\nBiographic\022\033\n\tlast_name\030\001 \001(\tR\010" +
-      "lastName\022\035\n\nfirst_name\030\002 \001(\tR\tfirstName\022" +
-      "\037\n\013middle_name\030\003 \001(\tR\nmiddleName\022>\n\rdate" +
-      "_of_birth\030\004 \001(\0132\032.google.protobuf.Timest" +
-      "ampR\013dateOfBirth\022\026\n\004fein\030\007 \001(\tB\002\030\001R\004fein" +
-      "\022%\n\014company_name\030\010 \001(\tB\002\030\001R\013companyName\022" +
-      ")\n\016state_domicile\030\t \001(\tB\002\030\001R\rstateDomici" +
-      "le\032\313\010\n\026ProducerRegulatoryInfo\022\237\001\n\033regula" +
-      "tory_actions_by_state\030\001 \003(\0132\\.producerfl" +
-      "ow.producer.v1.Producer.NIPR.ProducerReg" +
-      "ulatoryInfo.RegulatoryActionsByStateEntr" +
-      "yB\002\030\001R\030regulatoryActionsByState\022@\n\034clear" +
-      "ance_certification_info\030\002 \001(\tR\032clearance" +
-      "CertificationInfo\022*\n\021nasd_exam_details\030\003" +
-      " \001(\tR\017nasdExamDetails\022~\n\022regulatory_acti" +
-      "ons\030\004 \003(\0132O.producerflow.producer.v1.Pro" +
-      "ducer.NIPR.ProducerRegulatoryInfo.Regula" +
-      "toryActionR\021regulatoryActions\032\201\004\n\020Regula" +
-      "toryAction\022\033\n\taction_id\030\001 \001(\tR\010actionId\022" +
-      "(\n\020origin_of_action\030\002 \001(\tR\016originOfActio" +
-      "n\022*\n\021reason_for_action\030\003 \001(\tR\017reasonForA" +
-      "ction\022 \n\013disposition\030\004 \001(\tR\013disposition\022" +
-      "@\n\016date_of_action\030\005 \001(\0132\032.google.protobu" +
-      "f.TimestampR\014dateOfAction\022A\n\016effective_d" +
-      "ate\030\006 \001(\0132\032.google.protobuf.TimestampR\re" +
-      "ffectiveDate\0229\n\nenter_date\030\007 \001(\0132\032.googl" +
-      "e.protobuf.TimestampR\tenterDate\022\031\n\010file_" +
-      "ref\030\010 \001(\tR\007fileRef\0226\n\027penalty_fine_forfe" +
-      "iture\030\t \001(\tR\025penaltyFineForfeiture\022&\n\017le" +
-      "ngth_of_order\030\n \001(\tR\rlengthOfOrder\022\035\n\nst" +
-      "ate_code\030\013 \001(\tR\tstateCode\032\234\001\n\035Regulatory" +
-      "ActionsByStateEntry\022\020\n\003key\030\001 \001(\tR\003key\022e\n" +
-      "\005value\030\002 \001(\0132O.producerflow.producer.v1." +
-      "Producer.NIPR.ProducerRegulatoryInfo.Reg" +
-      "ulatoryActionR\005value:\0028\001\032\357\003\n\013Appointment" +
-      "\022\033\n\tbranch_id\030\001 \001(\tR\010branchId\022!\n\014company" +
-      "_name\030\002 \001(\tR\013companyName\022\022\n\004fein\030\003 \001(\tR\004" +
-      "fein\022\027\n\007co_code\030\004 \001(\tR\006coCode\022*\n\021line_of" +
-      "_authority\030\005 \001(\tR\017lineOfAuthority\022\031\n\010loa" +
-      "_code\030\006 \001(\tR\007loaCode\022\026\n\006status\030\007 \001(\tR\006st" +
-      "atus\022-\n\022termination_reason\030\010 \001(\tR\021termin" +
-      "ationReason\022H\n\022status_reason_date\030\t \001(\0132" +
-      "\032.google.protobuf.TimestampR\020statusReaso" +
-      "nDate\022T\n\030appointment_renewal_date\030\n \001(\0132" +
-      "\032.google.protobuf.TimestampR\026appointment" +
-      "RenewalDate\022/\n\023agency_affiliations\030\013 \001(\t" +
-      "R\022agencyAffiliations\022\024\n\005state\030\014 \001(\tR\005sta" +
-      "te\032\316\001\n\007Address\022\032\n\006street\030\001 \001(\tB\002\030\001R\006stre" +
-      "et\022\022\n\004city\030\002 \001(\tR\004city\022\024\n\005state\030\003 \001(\tR\005s" +
-      "tate\022\020\n\003zip\030\004 \001(\tR\003zip\0222\n\016address_line_2" +
-      "\030\r \001(\tB\007\272H\004r\002\020\001H\000R\014addressLine2\210\001\001\022$\n\016ad" +
-      "dress_line_1\030\016 \001(\tR\014addressLine1B\021\n\017_add" +
-      "ress_line_2\032D\n\026MetadataQuestionsEntry\022\020\n" +
-      "\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028" +
-      "\001\032C\n\025ExternalMetadataEntry\022\020\n\003key\030\001 \001(\tR" +
-      "\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\032L\n\036Tenant" +
-      "AdditionalQuestionsEntry\022\020\n\003key\030\001 \001(\tR\003k" +
-      "ey\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\376\t\n\013NewProd" +
-      "ucer\022&\n\nfirst_name\030\001 \001(\tB\007\272H\004r\002\020\001R\tfirst" +
-      "Name\022$\n\tlast_name\030\002 \001(\tB\007\272H\004r\002\020\001R\010lastNa" +
-      "me\022\037\n\013middle_name\030\007 \001(\tR\nmiddleName\022\035\n\005e" +
-      "mail\030\003 \001(\tB\007\272H\004r\002`\001R\005email\022\020\n\003npn\030\004 \001(\tR" +
-      "\003npn\0227\n\005phone\030\005 \001(\tB\034\272H\031r\0242\022^\\+?[1-9]\\d{" +
-      "1,14}$\330\001\002H\000R\005phone\210\001\001\022V\n\017mailing_address" +
-      "\030\006 \001(\0132-.producerflow.producer.v1.NewPro" +
-      "ducer.AddressR\016mailingAddress\022(\n\ttenant_" +
-      "id\030\010 \001(\tB\013\272H\010r\003\030\377\001\330\001\002R\010tenantId\0222\n\014locat" +
-      "ion_ids\030\n \003(\tB\017\272H\014\222\001\t\020d\"\005r\003\260\001\001R\013location" +
-      "Ids\022o\n\022metadata_questions\030\013 \003(\0132<.produc" +
-      "erflow.producer.v1.NewProducer.MetadataQ" +
-      "uestionsEntryB\002\030\001R\021metadataQuestions\022\204\001\n" +
-      "\033tenant_additional_questions\030\014 \003(\0132D.pro" +
-      "ducerflow.producer.v1.NewProducer.Tenant" +
-      "AdditionalQuestionsEntryR\031tenantAddition" +
-      "alQuestions\022#\n\004role\030\r \001(\tB\n\272H\007r\002\020\001\330\001\002H\001R" +
-      "\004role\210\001\001\022h\n\021external_metadata\030\016 \003(\0132;.pr" +
-      "oducerflow.producer.v1.NewProducer.Exter" +
-      "nalMetadataEntryR\020externalMetadata\032\354\001\n\007A" +
-      "ddress\022\032\n\006street\030\001 \001(\tB\002\030\001R\006street\022\033\n\004ci" +
-      "ty\030\002 \001(\tB\007\272H\004r\002\020\001R\004city\022\036\n\005state\030\003 \001(\tB\010" +
-      "\272H\005r\003\230\001\002R\005state\022\033\n\003zip\030\004 \001(\tB\t\272H\006r\004\020\001\030\nR" +
-      "\003zip\0222\n\016address_line_2\030\005 \001(\tB\007\272H\004r\002\020\001H\000R" +
-      "\014addressLine2\210\001\001\022$\n\016address_line_1\030\006 \001(\t" +
-      "R\014addressLine1B\021\n\017_address_line_2\032D\n\026Met" +
-      "adataQuestionsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n" +
-      "\005value\030\002 \001(\tR\005value:\0028\001\032L\n\036TenantAdditio" +
-      "nalQuestionsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005v" +
-      "alue\030\002 \001(\tR\005value:\0028\001\032C\n\025ExternalMetadat" +
-      "aEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR" +
-      "\005value:\0028\001B\010\n\006_phoneB\007\n\005_role\"\304\001\n\022NewPro" +
-      "ducerRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001" +
-      "\001R\010agencyId\022I\n\010producer\030\002 \001(\0132%.producer" +
-      "flow.producer.v1.NewProducerB\006\272H\003\310\001\001R\010pr" +
-      "oducer\022)\n\016sync_with_nipr\030\003 \001(\010H\000R\014syncWi" +
-      "thNipr\210\001\001B\021\n\017_sync_with_nipr\"\201\001\n\023NewProd" +
-      "ucerResponse\022)\n\013producer_id\030\001 \001(\tB\010\272H\005r\003" +
-      "\260\001\001R\nproducerId\022?\n\005state\030\002 \001(\0162).produce" +
-      "rflow.producer.v1.OnboardingStateR\005state" +
-      "\"\311\001\n\023NewProducersRequest\022%\n\tagency_id\030\001 " +
-      "\001(\tB\010\272H\005r\003\260\001\001R\010agencyId\022M\n\tproducers\030\002 \003" +
-      "(\0132%.producerflow.producer.v1.NewProduce" +
-      "rB\010\272H\005\222\001\002\010\001R\tproducers\022)\n\016sync_with_nipr" +
-      "\030\003 \001(\010H\000R\014syncWithNipr\210\001\001B\021\n\017_sync_with_" +
-      "nipr\"\201\001\n\024NewProducersResponse\022!\n\014produce" +
-      "r_ids\030\001 \003(\tR\013producerIds\022F\n\007results\030\002 \003(" +
-      "\0132,.producerflow.producer.v1.NewProducer" +
-      "sResultR\007results\"v\n\022NewProducersResult\022\037" +
-      "\n\013producer_id\030\001 \001(\tR\nproducerId\022?\n\005state" +
-      "\030\002 \001(\0162).producerflow.producer.v1.Onboar" +
-      "dingStateR\005state\"\222\001\n%NewProducersPartial" +
-      "FailureErrorDetail\022F\n\007results\030\001 \003(\0132,.pr" +
-      "oducerflow.producer.v1.NewProducersResul" +
-      "tR\007results\022!\n\014failed_index\030\002 \001(\005R\013failed" +
-      "Index\"\252\003\n\nNewContact\022&\n\nfirst_name\030\001 \001(\t" +
-      "B\007\272H\004r\002\020\001R\tfirstName\022$\n\tlast_name\030\002 \001(\tB" +
-      "\007\272H\004r\002\020\001R\010lastName\022\037\n\013middle_name\030\003 \001(\tR" +
-      "\nmiddleName\022\035\n\005email\030\004 \001(\tB\007\272H\004r\002`\001R\005ema" +
-      "il\0227\n\005phone\030\005 \001(\tB\034\272H\031r\0242\022^\\+?[1-9]\\d{1," +
-      "14}$\330\001\002H\000R\005phone\210\001\001\022;\n\007address\030\006 \001(\0132!.p" +
-      "roducerflow.producer.v1.AddressR\007address" +
-      "\022E\n\004role\030\007 \001(\0162%.producerflow.producer.v" +
-      "1.ContactRoleB\n\272H\007\202\001\004\020\001 \000R\004role\022(\n\ttenan" +
-      "t_id\030\010 \001(\tB\013\272H\010r\003\030\377\001\330\001\002R\010tenantId\022\025\n\003npn" +
-      "\030\t \001(\tH\001R\003npn\210\001\001B\010\n\006_phoneB\006\n\004_npn\"\202\001\n\021N" +
-      "ewContactRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005" +
-      "r\003\260\001\001R\010agencyId\022F\n\007contact\030\002 \001(\0132$.produ" +
-      "cerflow.producer.v1.NewContactB\006\272H\003\310\001\001R\007" +
-      "contact\"=\n\022NewContactResponse\022\'\n\ncontact" +
-      "_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\tcontactId\"\207\001\n\022NewCo" +
-      "ntactsRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260" +
-      "\001\001R\010agencyId\022J\n\010contacts\030\002 \003(\0132$.produce" +
-      "rflow.producer.v1.NewContactB\010\272H\005\222\001\002\010\001R\010" +
-      "contacts\"6\n\023NewContactsResponse\022\037\n\013conta" +
-      "ct_ids\030\001 \003(\tR\ncontactIds\"\276\006\n\007Contact\022\016\n\002" +
-      "id\030\001 \001(\tR\002id\022\035\n\nfirst_name\030\002 \001(\tR\tfirstN" +
-      "ame\022\037\n\013middle_name\030\003 \001(\tR\nmiddleName\022\033\n\t" +
-      "last_name\030\004 \001(\tR\010lastName\022\024\n\005email\030\005 \001(\t" +
-      "R\005email\022\024\n\005phone\030\006 \001(\tR\005phone\022\026\n\004role\030\007 " +
-      "\001(\tB\002\030\001R\004role\022;\n\007address\030\010 \001(\0132!.produce" +
-      "rflow.producer.v1.AddressR\007address\022\020\n\003np" +
-      "n\030\t \001(\tR\003npn\0229\n\ncreated_at\030\n \001(\0132\032.googl" +
-      "e.protobuf.TimestampR\tcreatedAt\022B\n\trole_" +
-      "type\030\013 \001(\0162%.producerflow.producer.v1.Co" +
-      "ntactRoleR\010roleType\022d\n\021external_metadata" +
-      "\030\014 \003(\01327.producerflow.producer.v1.Contac" +
-      "t.ExternalMetadataEntryR\020externalMetadat" +
-      "a\022\037\n\013external_id\030\r \001(\tR\nexternalId\022@\n\006ag" +
-      "ency\030\016 \001(\0132(.producerflow.producer.v1.Co" +
-      "ntact.AgencyR\006agency\022J\n\014organization\030\017 \001" +
-      "(\0132&.producerflow.producer.v1.Organizati" +
-      "onR\014organization\032C\n\025ExternalMetadataEntr" +
-      "y\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005valu" +
-      "e:\0028\001\032Z\n\006Agency\022\033\n\tagency_id\030\001 \001(\tR\010agen" +
-      "cyId\022\022\n\004name\030\002 \001(\tR\004name\022\037\n\013external_id\030" +
-      "\003 \001(\tR\nexternalId\"B\n\031ListAgencyContactsR" +
-      "equest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010age" +
-      "ncyId\"[\n\032ListAgencyContactsResponse\022=\n\010c" +
-      "ontacts\030\001 \003(\0132!.producerflow.producer.v1" +
-      ".ContactR\010contacts\"\201\003\n\021GetContactRequest" +
-      "\022i\n\021contact_id_lookup\030\001 \001(\0132;.producerfl" +
-      "ow.producer.v1.GetContactRequest.Contact" +
-      "IDLookupH\000R\017contactIdLookup\022l\n\022external_" +
-      "id_lookup\030\002 \001(\0132<.producerflow.producer." +
-      "v1.GetContactRequest.ExternalIDLookupH\000R" +
-      "\020externalIdLookup\032:\n\017ContactIDLookup\022\'\n\n" +
-      "contact_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\tcontactId\032?\n" +
-      "\020ExternalIDLookup\022+\n\013external_id\030\001 \001(\tB\n" +
-      "\272H\007r\005\020\001\030\377\001R\nexternalIdB\026\n\rlookup_method\022" +
-      "\005\272H\002\010\001\"Q\n\022GetContactResponse\022;\n\007contact\030" +
-      "\001 \001(\0132!.producerflow.producer.v1.Contact" +
-      "R\007contact\"\255\006\n\024UpdateContactRequest\022\'\n\nco" +
-      "ntact_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\tcontactId\022X\n\007c" +
-      "ontact\030\002 \001(\01326.producerflow.producer.v1." +
-      "UpdateContactRequest.ContactB\006\272H\003\310\001\001R\007co" +
-      "ntact\032\221\005\n\007Contact\022+\n\nfirst_name\030\001 \001(\tB\007\272" +
-      "H\004r\002\020\001H\000R\tfirstName\210\001\001\022)\n\tlast_name\030\002 \001(" +
-      "\tB\007\272H\004r\002\020\001H\001R\010lastName\210\001\001\022-\n\013middle_name" +
-      "\030\003 \001(\tB\007\272H\004r\002\020\001H\002R\nmiddleName\210\001\001\022\"\n\005emai" +
-      "l\030\004 \001(\tB\007\272H\004r\002`\001H\003R\005email\210\001\001\0227\n\005phone\030\005 ",
-      "\001(\tB\034\272H\031r\0242\022^\\+?[1-9]\\d{1,14}$\330\001\002H\004R\005pho" +
-      "ne\210\001\001\022J\n\004role\030\006 \001(\0162%.producerflow.produ" +
-      "cer.v1.ContactRoleB\n\272H\007\202\001\004\020\001 \000H\005R\004role\210\001" +
-      "\001\022@\n\007address\030\007 \001(\0132!.producerflow.produc" +
-      "er.v1.AddressH\006R\007address\210\001\001\022y\n\021external_" +
-      "metadata\030\010 \003(\0132L.producerflow.producer.v" +
-      "1.UpdateContactRequest.Contact.ExternalM" +
-      "etadataEntryR\020externalMetadata\032C\n\025Extern" +
-      "alMetadataEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005val" +
-      "ue\030\002 \001(\tR\005value:\0028\001B\r\n\013_first_nameB\014\n\n_l" +
-      "ast_nameB\016\n\014_middle_nameB\010\n\006_emailB\010\n\006_p" +
-      "honeB\007\n\005_roleB\n\n\010_address\"\027\n\025UpdateConta" +
-      "ctResponse\"\211\002\n\024SetExternalIDRequest\022+\n\013p" +
-      "roducer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001H\000R\nproducerId" +
-      "\022\'\n\tagency_id\030\002 \001(\tB\010\272H\005r\003\260\001\001H\000R\010agencyI" +
-      "d\022)\n\ncontact_id\030\003 \001(\tB\010\272H\005r\003\260\001\001H\000R\tconta" +
-      "ctId\0223\n\017organization_id\030\005 \001(\tB\010\272H\005r\003\260\001\001H" +
-      "\000R\016organizationId\022\'\n\ttenant_id\030\004 \001(\tB\n\272H" +
-      "\007r\005\020\001\030\377\001R\010tenantIdB\022\n\tentity_id\022\005\272H\002\010\001\"\027" +
-      "\n\025SetExternalIDResponse\"Y\n\032ValidateProdu" +
-      "cerNPNRequest\022\031\n\003npn\030\001 \001(\tB\007\272H\004r\002\020\001R\003npn" +
-      "\022\027\n\004name\030\002 \001(\tH\000R\004name\210\001\001B\007\n\005_name\"B\n\033Va" +
-      "lidateProducerNPNResponse\022\031\n\005valid\030\001 \001(\010" +
-      "H\000R\005valid\210\001\001B\010\n\006_valid\"5\n\030ValidateAgency" +
-      "NPNRequest\022\031\n\003npn\030\001 \001(\tB\007\272H\004r\002\020\001R\003npn\"a\n" +
-      "\031ValidateAgencyNPNResponse\022\031\n\005valid\030\001 \001(" +
-      "\010H\000R\005valid\210\001\001\022\037\n\013agency_name\030\002 \001(\tR\nagen" +
-      "cyNameB\010\n\006_valid\"6\n\026LookupNPNByFEINReque" +
-      "st\022\034\n\004fein\030\001 \001(\tB\010\272H\005r\003\230\001\tR\004fein\"+\n\027Look" +
-      "upNPNByFEINResponse\022\020\n\003npn\030\001 \001(\tR\003npn\"k\n" +
-      "\031LookupNPNByLicenseRequest\022.\n\016license_nu" +
-      "mber\030\001 \001(\tB\007\272H\004r\002\020\001R\rlicenseNumber\022\036\n\005st" +
-      "ate\030\002 \001(\tB\010\272H\005r\003\230\001\002R\005state\"\321\002\n\032LookupNPN" +
-      "ByLicenseResponse\022\\\n\007holders\030\001 \003(\0132B.pro" +
-      "ducerflow.producer.v1.LookupNPNByLicense" +
-      "Response.LicenseHolderR\007holders\032\324\001\n\rLice" +
-      "nseHolder\022\020\n\003npn\030\001 \001(\tR\003npn\022\022\n\004name\030\002 \001(" +
-      "\tR\004name\022[\n\004type\030\003 \001(\0162G.producerflow.pro" +
-      "ducer.v1.LookupNPNByLicenseResponse.Lice" +
-      "nseHolder.TypeR\004type\"@\n\004Type\022\024\n\020TYPE_UNS" +
-      "PECIFIED\020\000\022\021\n\rTYPE_PRODUCER\020\001\022\017\n\013TYPE_AG" +
-      "ENCY\020\002\"<\n\023ResyncAgencyRequest\022%\n\tagency_" +
-      "id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\"\026\n\024ResyncAg" +
-      "encyResponse\"B\n\025ResyncProducerRequest\022)\n" +
-      "\013producer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\nproducerId" +
-      "\"\030\n\026ResyncProducerResponse\"H\n\033SyncProduc" +
-      "erWithNIPRRequest\022)\n\013producer_id\030\001 \001(\tB\010" +
-      "\272H\005r\003\260\001\001R\nproducerId\"\036\n\034SyncProducerWith" +
-      "NIPRResponse\"p\n\031SyncAgencyWithNIPRReques" +
-      "t\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId" +
-      "\022,\n\022sync_all_producers\030\002 \001(\010R\020syncAllPro" +
-      "ducers\"\034\n\032SyncAgencyWithNIPRResponse\"L\n\037" +
-      "StopSyncProducerWithNIPRRequest\022)\n\013produ" +
-      "cer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\nproducerId\"\"\n St" +
-      "opSyncProducerWithNIPRResponse\"t\n\035StopSy" +
-      "ncAgencyWithNIPRRequest\022%\n\tagency_id\030\001 \001" +
-      "(\tB\010\272H\005r\003\260\001\001R\010agencyId\022,\n\022stop_all_produ" +
-      "cers\030\002 \001(\010R\020stopAllProducers\" \n\036StopSync" +
-      "AgencyWithNIPRResponse\"\242\004\n\rAgencySummary" +
-      "\022\033\n\tagency_id\030\001 \001(\tR\010agencyId\022\022\n\004name\030\002 " +
-      "\001(\tR\004name\022\024\n\005email\030\003 \001(\tR\005email\022\024\n\005phone" +
-      "\030\004 \001(\tR\005phone\022\020\n\003npn\030\005 \001(\tR\003npn\022\022\n\004fein\030" +
-      "\006 \001(\tR\004fein\022,\n\017organization_id\030\007 \001(\tH\000R\016" +
-      "organizationId\210\001\001\022(\n\020is_tenant_agency\030\010 " +
-      "\001(\010R\016isTenantAgency\022,\n\022is_sole_proprieto" +
-      "r\030\t \001(\010R\020isSoleProprietor\0229\n\ncreated_at\030" +
-      "\n \001(\0132\032.google.protobuf.TimestampR\tcreat" +
-      "edAt\022\037\n\013external_id\030\013 \001(\tR\nexternalId\022z\n" +
-      "\031organization_relationship\030\014 \001(\01628.produ" +
-      "cerflow.producer.v1.AgencyOrganizationRe" +
-      "lationshipH\001R\030organizationRelationship\210\001" +
-      "\001B\022\n\020_organization_idB\034\n\032_organization_r" +
-      "elationship\"\301\004\n\023ListAgenciesRequest\0226\n\017o" +
-      "rganization_id\030\001 \001(\tB\010\272H\005r\003\260\001\001H\000R\016organi" +
-      "zationId\210\001\001\022&\n\014search_query\030\002 \001(\tH\001R\013sea" +
-      "rchQuery\210\001\001\022D\n\npagination\030\003 \001(\0132$.produc" +
-      "erflow.producer.v1.PaginationR\npaginatio" +
-      "n\022J\n\013agency_type\030\004 \001(\0162$.producerflow.pr" +
-      "oducer.v1.AgencyTypeH\002R\nagencyType\210\001\001\022J\n" +
-      "\013entity_type\030\005 \001(\0162$.producerflow.produc" +
-      "er.v1.EntityTypeH\003R\nentityType\210\001\001\022U\n\022nip" +
-      "r_sync_statuses\030\006 \003(\0162\'.producerflow.pro" +
-      "ducer.v1.NIPRSyncStateR\020niprSyncStatuses" +
-      "\022\'\n\017resident_states\030\007 \003(\tR\016residentState" +
-      "s\022\'\n\017licensed_states\030\010 \003(\tR\016licensedStat" +
-      "esB\022\n\020_organization_idB\017\n\r_search_queryB" +
-      "\016\n\014_agency_typeB\016\n\014_entity_type\"\244\001\n\024List" +
-      "AgenciesResponse\022C\n\010agencies\030\001 \003(\0132\'.pro" +
-      "ducerflow.producer.v1.AgencySummaryR\010age" +
-      "ncies\022&\n\017next_page_token\030\002 \001(\tR\rnextPage" +
-      "Token\022\037\n\013total_count\030\003 \001(\005R\ntotalCount\"`" +
-      "\n\030ListOrganizationsRequest\022D\n\npagination" +
-      "\030\001 \001(\0132$.producerflow.producer.v1.Pagina" +
-      "tionR\npagination\"i\n\014Organization\022\016\n\002id\030\001" +
-      " \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022\037\n\013external" +
-      "_id\030\003 \001(\tR\nexternalId\022\024\n\005email\030\004 \001(\tR\005em" +
-      "ail\"\262\001\n\031ListOrganizationsResponse\022L\n\rorg" +
-      "anizations\030\001 \003(\0132&.producerflow.producer" +
-      ".v1.OrganizationR\rorganizations\022&\n\017next_" +
-      "page_token\030\002 \001(\tR\rnextPageToken\022\037\n\013total" +
-      "_count\030\003 \001(\005R\ntotalCount\"K\n\026GetOrganizat" +
-      "ionRequest\0221\n\017organization_id\030\001 \001(\tB\010\272H\005" +
-      "r\003\260\001\001R\016organizationId\"e\n\027GetOrganization" +
-      "Response\022J\n\014organization\030\001 \001(\0132&.produce" +
-      "rflow.producer.v1.OrganizationR\014organiza" +
-      "tion\"o\n\031CreateOrganizationRequest\022\033\n\004nam" +
-      "e\030\001 \001(\tB\007\272H\004r\002\020\001R\004name\022\037\n\013external_id\030\002 " +
-      "\001(\tR\nexternalId\022\024\n\005email\030\003 \001(\tR\005email\"E\n" +
-      "\032CreateOrganizationResponse\022\'\n\017organizat" +
-      "ion_id\030\001 \001(\tR\016organizationId\"T\n\036CreatePr" +
-      "oducerUploadURLRequest\0222\n\nagency_npn\030\001 \001" +
-      "(\tB\023\272H\020r\016\020\002\030\n2\010^[0-9]+$R\tagencyNpn\"3\n\037Cr" +
-      "eateProducerUploadURLResponse\022\020\n\003url\030\001 \001" +
-      "(\tR\003url\"\350\001\n\010Location\022\016\n\002id\030\001 \001(\tR\002id\022\033\n\004" +
-      "name\030\002 \001(\tB\007\272H\004r\002\020\001R\004name\022C\n\007address\030\003 \001" +
-      "(\0132!.producerflow.producer.v1.AddressB\006\272" +
-      "H\003\310\001\001R\007address\022\024\n\005phone\030\004 \001(\tR\005phone\022\024\n\005" +
-      "email\030\005 \001(\tR\005email\022\035\n\nis_primary\030\006 \001(\010R\t" +
-      "isPrimary\022\037\n\013external_id\030\007 \001(\tR\nexternal" +
-      "Id\"\225\001\n\031AddAgencyLocationsRequest\022%\n\tagen" +
-      "cy_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\022Q\n\tlocat" +
-      "ions\030\002 \003(\0132\'.producerflow.producer.v1.Lo" +
-      "cationInputB\n\272H\007\222\001\004\010\001\020dR\tlocations\"\340\001\n\rL" +
-      "ocationInput\022\033\n\004name\030\001 \001(\tB\007\272H\004r\002\020\001R\004nam" +
-      "e\022C\n\007address\030\002 \001(\0132!.producerflow.produc" +
-      "er.v1.AddressB\006\272H\003\310\001\001R\007address\022/\n\005phone\030" +
-      "\003 \001(\tB\031\272H\026r\0242\022^\\+?[1-9]\\d{1,14}$R\005phone\022" +
-      "\035\n\005email\030\004 \001(\tB\007\272H\004r\002`\001R\005email\022\035\n\nis_pri" +
-      "mary\030\005 \001(\010R\tisPrimary\"?\n\032AddAgencyLocati" +
-      "onsResponse\022!\n\014location_ids\030\001 \003(\tR\013locat" +
-      "ionIds\"{\n\034RemoveAgencyLocationsRequest\022%" +
-      "\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\0224\n" +
-      "\014location_ids\030\002 \003(\tB\021\272H\016\222\001\013\010\001\020d\"\005r\003\260\001\001R\013" +
-      "locationIds\"Q\n\035RemoveAgencyLocationsResp" +
-      "onse\0220\n\024removed_location_ids\030\001 \003(\tR\022remo" +
-      "vedLocationIds\"C\n\032ListAgencyLocationsReq" +
-      "uest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agenc" +
-      "yId\"_\n\033ListAgencyLocationsResponse\022@\n\tlo" +
-      "cations\030\001 \003(\0132\".producerflow.producer.v1" +
-      ".LocationR\tlocations\"\302\003\n\033UpdateAgencyLoc" +
-      "ationRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001" +
-      "\001R\010agencyId\022)\n\013location_id\030\002 \001(\tB\010\272H\005r\003\260" +
-      "\001\001R\nlocationId\022 \n\004name\030\003 \001(\tB\007\272H\004r\002\020\001H\000R" +
-      "\004name\210\001\001\022@\n\007address\030\004 \001(\0132!.producerflow" +
-      ".producer.v1.AddressH\001R\007address\210\001\001\0227\n\005ph" +
-      "one\030\005 \001(\tB\034\272H\031r\0242\022^\\+?[1-9]\\d{1,14}$\330\001\002H" +
-      "\002R\005phone\210\001\001\022\"\n\005email\030\006 \001(\tB\007\272H\004r\002`\001H\003R\005e" +
-      "mail\210\001\001\022\"\n\nis_primary\030\007 \001(\010H\004R\tisPrimary" +
-      "\210\001\001\022$\n\013external_id\030\010 \001(\tH\005R\nexternalId\210\001" +
-      "\001B\007\n\005_nameB\n\n\010_addressB\010\n\006_phoneB\010\n\006_ema" +
-      "ilB\r\n\013_is_primaryB\016\n\014_external_id\"^\n\034Upd" +
-      "ateAgencyLocationResponse\022>\n\010location\030\001 " +
-      "\001(\0132\".producerflow.producer.v1.LocationR" +
-      "\010location\"\203\001\n AssignProducerToLocationsR" +
-      "equest\022)\n\013producer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\np" +
-      "roducerId\0224\n\014location_ids\030\002 \003(\tB\021\272H\016\222\001\013\010" +
-      "\001\020d\"\005r\003\260\001\001R\013locationIds\"W\n!AssignProduce" +
-      "rToLocationsResponse\0222\n\025assigned_locatio" +
-      "n_ids\030\001 \003(\tR\023assignedLocationIds\"\207\001\n$Una" +
-      "ssignProducerFromLocationsRequest\022)\n\013pro" +
-      "ducer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\nproducerId\0224\n\014" +
-      "location_ids\030\002 \003(\tB\021\272H\016\222\001\013\010\001\020d\"\005r\003\260\001\001R\013l" +
-      "ocationIds\"_\n%UnassignProducerFromLocati" +
-      "onsResponse\0226\n\027unassigned_location_ids\030\001" +
-      " \003(\tR\025unassignedLocationIds*\353\001\n\013ContactR" +
-      "ole\022\034\n\030CONTACT_ROLE_UNSPECIFIED\020\000\022%\n!CON" +
-      "TACT_ROLE_AGENCY_ADMINISTRATOR\020\001\022\026\n\022CONT" +
-      "ACT_ROLE_OTHER\020\002\022\024\n\020CONTACT_ROLE_CSR\020\003\022(" +
-      "\n CONTACT_ROLE_UNLICENSED_PRODUCER\020\004\032\002\010\001" +
-      "\022#\n\037CONTACT_ROLE_UNLICENSED_SERVICE\020\005\022\032\n" +
-      "\026CONTACT_ROLE_PRINCIPAL\020\006*\211\001\n\nEntityType" +
-      "\022\033\n\027ENTITY_TYPE_UNSPECIFIED\020\000\022\037\n\033ENTITY_" +
-      "TYPE_SOLE_PROPRIETOR\020\001\022\026\n\022ENTITY_TYPE_AG" +
-      "ENCY\020\002\022%\n!ENTITY_TYPE_ASK_DURING_ONBOARD" +
-      "ING\020\003*]\n\nAgencyType\022\033\n\027AGENCY_TYPE_UNSPE" +
-      "CIFIED\020\000\022\030\n\024AGENCY_TYPE_INTERNAL\020\001\022\030\n\024AG" +
-      "ENCY_TYPE_EXTERNAL\020\002*\253\001\n\036AgencyOrganizat" +
-      "ionRelationship\0220\n,AGENCY_ORGANIZATION_R" +
-      "ELATIONSHIP_UNSPECIFIED\020\000\022)\n%AGENCY_ORGA" +
-      "NIZATION_RELATIONSHIP_MAIN\020\001\022,\n(AGENCY_O" +
-      "RGANIZATION_RELATIONSHIP_RELATED\020\002*\211\002\n\rN" +
-      "IPRSyncState\022\037\n\033NIPR_SYNC_STATE_UNSPECIF" +
-      "IED\020\000\022\032\n\026NIPR_SYNC_STATE_ACTIVE\020\001\022\033\n\027NIP" +
-      "R_SYNC_STATE_FAILING\020\002\022\033\n\027NIPR_SYNC_STAT" +
-      "E_PENDING\020\003\022\034\n\030NIPR_SYNC_STATE_DISABLED\020" +
-      "\004\022\037\n\033NIPR_SYNC_STATE_IN_PROGRESS\020\005\022\034\n\030NI" +
-      "PR_SYNC_STATE_STOPPING\020\006\022$\n NIPR_SYNC_ST" +
-      "ATE_NO_LICENSE_FOUND\020\007*\276\001\n\020OnboardingSta" +
-      "tus\022!\n\035ONBOARDING_STATUS_UNSPECIFIED\020\000\022\037" +
-      "\n\033ONBOARDING_STATUS_ONBOARDED\020\001\022\036\n\032ONBOA" +
-      "RDING_STATUS_APPROVED\020\002\022$\n ONBOARDING_ST" +
-      "ATUS_READY_TO_QUOTE\020\003\022 \n\034ONBOARDING_STAT" +
-      "US_TERMINATED\020\004*t\n\017OnboardingState\022 \n\034ON" +
-      "BOARDING_STATE_UNSPECIFIED\020\000\022\037\n\033ONBOARDI" +
-      "NG_STATE_PROCESSING\020\001\022\036\n\032ONBOARDING_STAT" +
-      "E_COMPLETED\020\0022\211(\n\017ProducerService\022\226\001\n\031Cr" +
-      "eateAgencyOnboardingURL\022:.producerflow.p" +
-      "roducer.v1.CreateAgencyOnboardingURLRequ" +
-      "est\032;.producerflow.producer.v1.CreateAge" +
-      "ncyOnboardingURLResponse\"\000\022\234\001\n\033CreatePro" +
-      "ducerOnboardingURL\022<.producerflow.produc" +
-      "er.v1.CreateProducerOnboardingURLRequest" +
-      "\032=.producerflow.producer.v1.CreateProduc" +
-      "erOnboardingURLResponse\"\000\022f\n\tNewAgency\022*" +
-      ".producerflow.producer.v1.NewAgencyReque" +
-      "st\032+.producerflow.producer.v1.NewAgencyR" +
-      "esponse\"\000\022o\n\014ListAgencies\022-.producerflow" +
-      ".producer.v1.ListAgenciesRequest\032..produ" +
-      "cerflow.producer.v1.ListAgenciesResponse" +
-      "\"\000\022~\n\021ListOrganizations\0222.producerflow.p" +
-      "roducer.v1.ListOrganizationsRequest\0323.pr" +
+      "OrganizationR\014organization\0229\n\ncreated_at" +
+      "\0300 \001(\0132\032.google.protobuf.TimestampR\tcrea" +
+      "tedAt\032\215\002\n\006Agency\022\033\n\tagency_id\030\001 \001(\tR\010age" +
+      "ncyId\022\022\n\004name\030\002 \001(\tR\004name\022\037\n\013external_id" +
+      "\030\003 \001(\tR\nexternalId\022l\n\021external_metadata\030" +
+      "\004 \003(\0132?.producerflow.producer.v1.Produce" +
+      "r.Agency.ExternalMetadataEntryR\020external" +
+      "Metadata\032C\n\025ExternalMetadataEntry\022\020\n\003key" +
+      "\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\032\335\032" +
+      "\n\004NIPR\022K\n\010licenses\030\006 \003(\0132/.producerflow." +
+      "producer.v1.Producer.NIPR.LicenseR\010licen" +
+      "ses\022R\n\nbiographic\030\010 \001(\01322.producerflow.p" +
+      "roducer.v1.Producer.NIPR.BiographicR\nbio" +
+      "graphic\022g\n\017regulatory_info\030\t \001(\0132>.produ" +
+      "cerflow.producer.v1.Producer.NIPR.Produc" +
+      "erRegulatoryInfoR\016regulatoryInfo\022W\n\014appo" +
+      "intments\030\n \003(\01323.producerflow.producer.v" +
+      "1.Producer.NIPR.AppointmentR\014appointment" +
+      "s\022Q\n\020nipr_sync_status\030\013 \001(\0162\'.producerfl" +
+      "ow.producer.v1.NIPRSyncStateR\016niprSyncSt" +
+      "atus\022X\n\033nipr_sync_status_updated_at\030\014 \001(" +
+      "\0132\032.google.protobuf.TimestampR\027niprSyncS" +
+      "tatusUpdatedAt\032\356\007\n\007License\022%\n\016license_nu" +
+      "mber\030\001 \001(\tR\rlicenseNumber\022#\n\rlicense_sta" +
+      "te\030\002 \001(\tR\014licenseState\022)\n\020residency_stat" +
+      "us\030\003 \001(\tR\017residencyStatus\022\026\n\006active\030\004 \001(" +
+      "\010R\006active\022U\n\006status\030\005 \001(\0162=.producerflow" +
+      ".producer.v1.Producer.NIPR.License.Licen" +
+      "seStatusR\006status\022G\n\017expiration_date\030\006 \001(" +
+      "\0132\032.google.protobuf.TimestampB\002\030\001R\016expir" +
+      "ationDate\0220\n\nexpires_on\030\n \001(\0132\021.google.t" +
+      "ype.DateR\texpiresOn\0229\n\nupdated_at\030\007 \001(\0132" +
+      "\032.google.protobuf.TimestampR\tupdatedAt\022m" +
+      "\n\022lines_of_authority\030\010 \003(\0132?.producerflo" +
+      "w.producer.v1.Producer.NIPR.License.Line" +
+      "OfAuthorityR\020linesOfAuthority\022\035\n\nlicense" +
+      "_id\030\t \001(\tR\tlicenseId\0222\n\025designated_home_" +
+      "state\030\013 \001(\tR\023designatedHomeState\022#\n\rlice" +
+      "nse_class\030\014 \001(\tR\014licenseClass\022,\n\022license" +
+      "_class_code\030\r \001(\005R\020licenseClassCode\032\252\001\n\017" +
+      "LineOfAuthority\022\020\n\003loa\030\001 \001(\tR\003loa\022\026\n\006act" +
+      "ive\030\002 \001(\010R\006active\022=\n\nissue_date\030\003 \001(\0132\032." +
+      "google.protobuf.TimestampB\002\030\001R\tissueDate" +
+      "\022.\n\tissued_on\030\004 \001(\0132\021.google.type.DateR\010" +
+      "issuedOn\"\204\001\n\rLicenseStatus\022\036\n\032LICENSE_ST" +
+      "ATUS_UNSPECIFIED\020\000\022\032\n\026LICENSE_STATUS_EXP" +
+      "IRED\020\001\022\030\n\024LICENSE_STATUS_VALID\020\002\022\035\n\031LICE" +
+      "NSE_STATUS_NOT_ACTIVE\020\003\032\223\002\n\nBiographic\022\033" +
+      "\n\tlast_name\030\001 \001(\tR\010lastName\022\035\n\nfirst_nam" +
+      "e\030\002 \001(\tR\tfirstName\022\037\n\013middle_name\030\003 \001(\tR" +
+      "\nmiddleName\022>\n\rdate_of_birth\030\004 \001(\0132\032.goo" +
+      "gle.protobuf.TimestampR\013dateOfBirth\022\026\n\004f" +
+      "ein\030\007 \001(\tB\002\030\001R\004fein\022%\n\014company_name\030\010 \001(" +
+      "\tB\002\030\001R\013companyName\022)\n\016state_domicile\030\t \001" +
+      "(\tB\002\030\001R\rstateDomicile\032\313\010\n\026ProducerRegula" +
+      "toryInfo\022\237\001\n\033regulatory_actions_by_state" +
+      "\030\001 \003(\0132\\.producerflow.producer.v1.Produc" +
+      "er.NIPR.ProducerRegulatoryInfo.Regulator" +
+      "yActionsByStateEntryB\002\030\001R\030regulatoryActi" +
+      "onsByState\022@\n\034clearance_certification_in" +
+      "fo\030\002 \001(\tR\032clearanceCertificationInfo\022*\n\021" +
+      "nasd_exam_details\030\003 \001(\tR\017nasdExamDetails" +
+      "\022~\n\022regulatory_actions\030\004 \003(\0132O.producerf" +
+      "low.producer.v1.Producer.NIPR.ProducerRe" +
+      "gulatoryInfo.RegulatoryActionR\021regulator" +
+      "yActions\032\201\004\n\020RegulatoryAction\022\033\n\taction_" +
+      "id\030\001 \001(\tR\010actionId\022(\n\020origin_of_action\030\002" +
+      " \001(\tR\016originOfAction\022*\n\021reason_for_actio" +
+      "n\030\003 \001(\tR\017reasonForAction\022 \n\013disposition\030" +
+      "\004 \001(\tR\013disposition\022@\n\016date_of_action\030\005 \001" +
+      "(\0132\032.google.protobuf.TimestampR\014dateOfAc" +
+      "tion\022A\n\016effective_date\030\006 \001(\0132\032.google.pr" +
+      "otobuf.TimestampR\reffectiveDate\0229\n\nenter" +
+      "_date\030\007 \001(\0132\032.google.protobuf.TimestampR" +
+      "\tenterDate\022\031\n\010file_ref\030\010 \001(\tR\007fileRef\0226\n" +
+      "\027penalty_fine_forfeiture\030\t \001(\tR\025penaltyF" +
+      "ineForfeiture\022&\n\017length_of_order\030\n \001(\tR\r" +
+      "lengthOfOrder\022\035\n\nstate_code\030\013 \001(\tR\tstate" +
+      "Code\032\234\001\n\035RegulatoryActionsByStateEntry\022\020" +
+      "\n\003key\030\001 \001(\tR\003key\022e\n\005value\030\002 \001(\0132O.produc" +
+      "erflow.producer.v1.Producer.NIPR.Produce" +
+      "rRegulatoryInfo.RegulatoryActionR\005value:" +
+      "\0028\001\032\357\003\n\013Appointment\022\033\n\tbranch_id\030\001 \001(\tR\010" +
+      "branchId\022!\n\014company_name\030\002 \001(\tR\013companyN" +
+      "ame\022\022\n\004fein\030\003 \001(\tR\004fein\022\027\n\007co_code\030\004 \001(\t" +
+      "R\006coCode\022*\n\021line_of_authority\030\005 \001(\tR\017lin" +
+      "eOfAuthority\022\031\n\010loa_code\030\006 \001(\tR\007loaCode\022" +
+      "\026\n\006status\030\007 \001(\tR\006status\022-\n\022termination_r" +
+      "eason\030\010 \001(\tR\021terminationReason\022H\n\022status" +
+      "_reason_date\030\t \001(\0132\032.google.protobuf.Tim" +
+      "estampR\020statusReasonDate\022T\n\030appointment_" +
+      "renewal_date\030\n \001(\0132\032.google.protobuf.Tim" +
+      "estampR\026appointmentRenewalDate\022/\n\023agency" +
+      "_affiliations\030\013 \001(\tR\022agencyAffiliations\022" +
+      "\024\n\005state\030\014 \001(\tR\005state\032\316\001\n\007Address\022\032\n\006str" +
+      "eet\030\001 \001(\tB\002\030\001R\006street\022\022\n\004city\030\002 \001(\tR\004cit" +
+      "y\022\024\n\005state\030\003 \001(\tR\005state\022\020\n\003zip\030\004 \001(\tR\003zi" +
+      "p\0222\n\016address_line_2\030\r \001(\tB\007\272H\004r\002\020\001H\000R\014ad" +
+      "dressLine2\210\001\001\022$\n\016address_line_1\030\016 \001(\tR\014a" +
+      "ddressLine1B\021\n\017_address_line_2\032D\n\026Metada" +
+      "taQuestionsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005va" +
+      "lue\030\002 \001(\tR\005value:\0028\001\032C\n\025ExternalMetadata" +
+      "Entry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005" +
+      "value:\0028\001\032L\n\036TenantAdditionalQuestionsEn" +
+      "try\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005va" +
+      "lue:\0028\001\"\376\t\n\013NewProducer\022&\n\nfirst_name\030\001 " +
+      "\001(\tB\007\272H\004r\002\020\001R\tfirstName\022$\n\tlast_name\030\002 \001" +
+      "(\tB\007\272H\004r\002\020\001R\010lastName\022\037\n\013middle_name\030\007 \001" +
+      "(\tR\nmiddleName\022\035\n\005email\030\003 \001(\tB\007\272H\004r\002`\001R\005" +
+      "email\022\020\n\003npn\030\004 \001(\tR\003npn\0227\n\005phone\030\005 \001(\tB\034" +
+      "\272H\031r\0242\022^\\+?[1-9]\\d{1,14}$\330\001\002H\000R\005phone\210\001\001" +
+      "\022V\n\017mailing_address\030\006 \001(\0132-.producerflow" +
+      ".producer.v1.NewProducer.AddressR\016mailin" +
+      "gAddress\022(\n\ttenant_id\030\010 \001(\tB\013\272H\010r\003\030\377\001\330\001\002" +
+      "R\010tenantId\0222\n\014location_ids\030\n \003(\tB\017\272H\014\222\001\t" +
+      "\020d\"\005r\003\260\001\001R\013locationIds\022o\n\022metadata_quest" +
+      "ions\030\013 \003(\0132<.producerflow.producer.v1.Ne" +
+      "wProducer.MetadataQuestionsEntryB\002\030\001R\021me" +
+      "tadataQuestions\022\204\001\n\033tenant_additional_qu" +
+      "estions\030\014 \003(\0132D.producerflow.producer.v1" +
+      ".NewProducer.TenantAdditionalQuestionsEn" +
+      "tryR\031tenantAdditionalQuestions\022#\n\004role\030\r" +
+      " \001(\tB\n\272H\007r\002\020\001\330\001\002H\001R\004role\210\001\001\022h\n\021external_" +
+      "metadata\030\016 \003(\0132;.producerflow.producer.v" +
+      "1.NewProducer.ExternalMetadataEntryR\020ext" +
+      "ernalMetadata\032\354\001\n\007Address\022\032\n\006street\030\001 \001(" +
+      "\tB\002\030\001R\006street\022\033\n\004city\030\002 \001(\tB\007\272H\004r\002\020\001R\004ci" +
+      "ty\022\036\n\005state\030\003 \001(\tB\010\272H\005r\003\230\001\002R\005state\022\033\n\003zi" +
+      "p\030\004 \001(\tB\t\272H\006r\004\020\001\030\nR\003zip\0222\n\016address_line_" +
+      "2\030\005 \001(\tB\007\272H\004r\002\020\001H\000R\014addressLine2\210\001\001\022$\n\016a" +
+      "ddress_line_1\030\006 \001(\tR\014addressLine1B\021\n\017_ad" +
+      "dress_line_2\032D\n\026MetadataQuestionsEntry\022\020" +
+      "\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\002" +
+      "8\001\032L\n\036TenantAdditionalQuestionsEntry\022\020\n\003" +
+      "key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001" +
+      "\032C\n\025ExternalMetadataEntry\022\020\n\003key\030\001 \001(\tR\003" +
+      "key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001B\010\n\006_phoneB" +
+      "\007\n\005_role\"\304\001\n\022NewProducerRequest\022%\n\tagenc" +
+      "y_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\022I\n\010produc" +
+      "er\030\002 \001(\0132%.producerflow.producer.v1.NewP" +
+      "roducerB\006\272H\003\310\001\001R\010producer\022)\n\016sync_with_n" +
+      "ipr\030\003 \001(\010H\000R\014syncWithNipr\210\001\001B\021\n\017_sync_wi" +
+      "th_nipr\"\201\001\n\023NewProducerResponse\022)\n\013produ" +
+      "cer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\nproducerId\022?\n\005st" +
+      "ate\030\002 \001(\0162).producerflow.producer.v1.Onb" +
+      "oardingStateR\005state\"\311\001\n\023NewProducersRequ" +
+      "est\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agency" +
+      "Id\022M\n\tproducers\030\002 \003(\0132%.producerflow.pro" +
+      "ducer.v1.NewProducerB\010\272H\005\222\001\002\010\001R\tproducer" +
+      "s\022)\n\016sync_with_nipr\030\003 \001(\010H\000R\014syncWithNip" +
+      "r\210\001\001B\021\n\017_sync_with_nipr\"\201\001\n\024NewProducers" +
+      "Response\022!\n\014producer_ids\030\001 \003(\tR\013producer" +
+      "Ids\022F\n\007results\030\002 \003(\0132,.producerflow.prod" +
+      "ucer.v1.NewProducersResultR\007results\"v\n\022N" +
+      "ewProducersResult\022\037\n\013producer_id\030\001 \001(\tR\n" +
+      "producerId\022?\n\005state\030\002 \001(\0162).producerflow" +
+      ".producer.v1.OnboardingStateR\005state\"\222\001\n%" +
+      "NewProducersPartialFailureErrorDetail\022F\n" +
+      "\007results\030\001 \003(\0132,.producerflow.producer.v" +
+      "1.NewProducersResultR\007results\022!\n\014failed_" +
+      "index\030\002 \001(\005R\013failedIndex\"\252\003\n\nNewContact\022" +
+      "&\n\nfirst_name\030\001 \001(\tB\007\272H\004r\002\020\001R\tfirstName\022" +
+      "$\n\tlast_name\030\002 \001(\tB\007\272H\004r\002\020\001R\010lastName\022\037\n" +
+      "\013middle_name\030\003 \001(\tR\nmiddleName\022\035\n\005email\030" +
+      "\004 \001(\tB\007\272H\004r\002`\001R\005email\0227\n\005phone\030\005 \001(\tB\034\272H" +
+      "\031r\0242\022^\\+?[1-9]\\d{1,14}$\330\001\002H\000R\005phone\210\001\001\022;" +
+      "\n\007address\030\006 \001(\0132!.producerflow.producer." +
+      "v1.AddressR\007address\022E\n\004role\030\007 \001(\0162%.prod" +
+      "ucerflow.producer.v1.ContactRoleB\n\272H\007\202\001\004" +
+      "\020\001 \000R\004role\022(\n\ttenant_id\030\010 \001(\tB\013\272H\010r\003\030\377\001\330" +
+      "\001\002R\010tenantId\022\025\n\003npn\030\t \001(\tH\001R\003npn\210\001\001B\010\n\006_" +
+      "phoneB\006\n\004_npn\"\202\001\n\021NewContactRequest\022%\n\ta" +
+      "gency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\022F\n\007co" +
+      "ntact\030\002 \001(\0132$.producerflow.producer.v1.N" +
+      "ewContactB\006\272H\003\310\001\001R\007contact\"=\n\022NewContact" +
+      "Response\022\'\n\ncontact_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\t" +
+      "contactId\"\207\001\n\022NewContactsRequest\022%\n\tagen" +
+      "cy_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\022J\n\010conta" +
+      "cts\030\002 \003(\0132$.producerflow.producer.v1.New" +
+      "ContactB\010\272H\005\222\001\002\010\001R\010contacts\"6\n\023NewContac" +
+      "tsResponse\022\037\n\013contact_ids\030\001 \003(\tR\ncontact" +
+      "Ids\"\276\006\n\007Contact\022\016\n\002id\030\001 \001(\tR\002id\022\035\n\nfirst" +
+      "_name\030\002 \001(\tR\tfirstName\022\037\n\013middle_name\030\003 " +
+      "\001(\tR\nmiddleName\022\033\n\tlast_name\030\004 \001(\tR\010last" +
+      "Name\022\024\n\005email\030\005 \001(\tR\005email\022\024\n\005phone\030\006 \001(" +
+      "\tR\005phone\022\026\n\004role\030\007 \001(\tB\002\030\001R\004role\022;\n\007addr" +
+      "ess\030\010 \001(\0132!.producerflow.producer.v1.Add" +
+      "ressR\007address\022\020\n\003npn\030\t \001(\tR\003npn\0229\n\ncreat" +
+      "ed_at\030\n \001(\0132\032.google.protobuf.TimestampR" +
+      "\tcreatedAt\022B\n\trole_type\030\013 \001(\0162%.producer" +
+      "flow.producer.v1.ContactRoleR\010roleType\022d" +
+      "\n\021external_metadata\030\014 \003(\01327.producerflow" +
+      ".producer.v1.Contact.ExternalMetadataEnt" +
+      "ryR\020externalMetadata\022\037\n\013external_id\030\r \001(" +
+      "\tR\nexternalId\022@\n\006agency\030\016 \001(\0132(.producer" +
+      "flow.producer.v1.Contact.AgencyR\006agency\022" +
+      "J\n\014organization\030\017 \001(\0132&.producerflow.pro" +
+      "ducer.v1.OrganizationR\014organization\032C\n\025E" +
+      "xternalMetadataEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024" +
+      "\n\005value\030\002 \001(\tR\005value:\0028\001\032Z\n\006Agency\022\033\n\tag" +
+      "ency_id\030\001 \001(\tR\010agencyId\022\022\n\004name\030\002 \001(\tR\004n" +
+      "ame\022\037\n\013external_id\030\003 \001(\tR\nexternalId\"B\n\031" +
+      "ListAgencyContactsRequest\022%\n\tagency_id\030\001" +
+      " \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\"[\n\032ListAgencyCo" +
+      "ntactsResponse\022=\n\010contacts\030\001 \003(\0132!.produ" +
+      "cerflow.producer.v1.ContactR\010contacts\"\201\003" +
+      "\n\021GetContactRequest\022i\n\021contact_id_lookup" +
+      "\030\001 \001(\0132;.producerflow.producer.v1.GetCon" +
+      "tactRequest.ContactIDLookupH\000R\017contactId" +
+      "Lookup\022l\n\022external_id_lookup\030\002 \001(\0132<.pro" +
+      "ducerflow.producer.v1.GetContactRequest." +
+      "ExternalIDLookupH\000R\020externalIdLookup\032:\n\017" +
+      "ContactIDLookup\022\'\n\ncontact_id\030\001 \001(\tB\010\272H\005" +
+      "r\003\260\001\001R\tcontactId\032?\n\020ExternalIDLookup\022+\n\013" +
+      "external_id\030\001 \001(\tB\n\272H\007r\005\020\001\030\377\001R\nexternalI" +
+      "dB\026\n\rlookup_method\022\005\272H\002\010\001\"Q\n\022GetContactR" +
+      "esponse\022;\n\007contact\030\001 \001(\0132!.producerflow." +
+      "producer.v1.ContactR\007contact\"\255\006\n\024UpdateC" +
+      "ontactRequest\022\'\n\ncontact_id\030\001 \001(\tB\010\272H\005r\003" +
+      "\260\001\001R\tcontactId\022X\n\007contact\030\002 \001(\01326.produc" +
+      "erflow.producer.v1.UpdateContactRequest." +
+      "ContactB\006\272H\003\310\001\001R\007contact\032\221\005\n\007Contact\022+\n\n" +
+      "first_name\030\001 \001(\tB\007\272H\004r\002\020\001H\000R\tfirstName\210\001" +
+      "\001\022)\n\tlast_name\030\002 \001(\tB\007\272H\004r\002\020\001H\001R\010lastNam" +
+      "e\210\001\001\022-\n\013middle_name\030\003 \001(\tB\007\272H\004r\002\020\001H\002R\nmi",
+      "ddleName\210\001\001\022\"\n\005email\030\004 \001(\tB\007\272H\004r\002`\001H\003R\005e" +
+      "mail\210\001\001\0227\n\005phone\030\005 \001(\tB\034\272H\031r\0242\022^\\+?[1-9]" +
+      "\\d{1,14}$\330\001\002H\004R\005phone\210\001\001\022J\n\004role\030\006 \001(\0162%" +
+      ".producerflow.producer.v1.ContactRoleB\n\272" +
+      "H\007\202\001\004\020\001 \000H\005R\004role\210\001\001\022@\n\007address\030\007 \001(\0132!." +
+      "producerflow.producer.v1.AddressH\006R\007addr" +
+      "ess\210\001\001\022y\n\021external_metadata\030\010 \003(\0132L.prod" +
+      "ucerflow.producer.v1.UpdateContactReques" +
+      "t.Contact.ExternalMetadataEntryR\020externa" +
+      "lMetadata\032C\n\025ExternalMetadataEntry\022\020\n\003ke" +
+      "y\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001B\r" +
+      "\n\013_first_nameB\014\n\n_last_nameB\016\n\014_middle_n" +
+      "ameB\010\n\006_emailB\010\n\006_phoneB\007\n\005_roleB\n\n\010_add" +
+      "ress\"\027\n\025UpdateContactResponse\"\211\002\n\024SetExt" +
+      "ernalIDRequest\022+\n\013producer_id\030\001 \001(\tB\010\272H\005" +
+      "r\003\260\001\001H\000R\nproducerId\022\'\n\tagency_id\030\002 \001(\tB\010" +
+      "\272H\005r\003\260\001\001H\000R\010agencyId\022)\n\ncontact_id\030\003 \001(\t" +
+      "B\010\272H\005r\003\260\001\001H\000R\tcontactId\0223\n\017organization_" +
+      "id\030\005 \001(\tB\010\272H\005r\003\260\001\001H\000R\016organizationId\022\'\n\t" +
+      "tenant_id\030\004 \001(\tB\n\272H\007r\005\020\001\030\377\001R\010tenantIdB\022\n" +
+      "\tentity_id\022\005\272H\002\010\001\"\027\n\025SetExternalIDRespon" +
+      "se\"Y\n\032ValidateProducerNPNRequest\022\031\n\003npn\030" +
+      "\001 \001(\tB\007\272H\004r\002\020\001R\003npn\022\027\n\004name\030\002 \001(\tH\000R\004nam" +
+      "e\210\001\001B\007\n\005_name\"B\n\033ValidateProducerNPNResp" +
+      "onse\022\031\n\005valid\030\001 \001(\010H\000R\005valid\210\001\001B\010\n\006_vali" +
+      "d\"5\n\030ValidateAgencyNPNRequest\022\031\n\003npn\030\001 \001" +
+      "(\tB\007\272H\004r\002\020\001R\003npn\"a\n\031ValidateAgencyNPNRes" +
+      "ponse\022\031\n\005valid\030\001 \001(\010H\000R\005valid\210\001\001\022\037\n\013agen" +
+      "cy_name\030\002 \001(\tR\nagencyNameB\010\n\006_valid\"6\n\026L" +
+      "ookupNPNByFEINRequest\022\034\n\004fein\030\001 \001(\tB\010\272H\005" +
+      "r\003\230\001\tR\004fein\"+\n\027LookupNPNByFEINResponse\022\020" +
+      "\n\003npn\030\001 \001(\tR\003npn\"k\n\031LookupNPNByLicenseRe" +
+      "quest\022.\n\016license_number\030\001 \001(\tB\007\272H\004r\002\020\001R\r" +
+      "licenseNumber\022\036\n\005state\030\002 \001(\tB\010\272H\005r\003\230\001\002R\005" +
+      "state\"\321\002\n\032LookupNPNByLicenseResponse\022\\\n\007" +
+      "holders\030\001 \003(\0132B.producerflow.producer.v1" +
+      ".LookupNPNByLicenseResponse.LicenseHolde" +
+      "rR\007holders\032\324\001\n\rLicenseHolder\022\020\n\003npn\030\001 \001(" +
+      "\tR\003npn\022\022\n\004name\030\002 \001(\tR\004name\022[\n\004type\030\003 \001(\016" +
+      "2G.producerflow.producer.v1.LookupNPNByL" +
+      "icenseResponse.LicenseHolder.TypeR\004type\"" +
+      "@\n\004Type\022\024\n\020TYPE_UNSPECIFIED\020\000\022\021\n\rTYPE_PR" +
+      "ODUCER\020\001\022\017\n\013TYPE_AGENCY\020\002\"<\n\023ResyncAgenc" +
+      "yRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010a" +
+      "gencyId\"\026\n\024ResyncAgencyResponse\"B\n\025Resyn" +
+      "cProducerRequest\022)\n\013producer_id\030\001 \001(\tB\010\272" +
+      "H\005r\003\260\001\001R\nproducerId\"\030\n\026ResyncProducerRes" +
+      "ponse\"H\n\033SyncProducerWithNIPRRequest\022)\n\013" +
+      "producer_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\nproducerId\"" +
+      "\036\n\034SyncProducerWithNIPRResponse\"p\n\031SyncA" +
+      "gencyWithNIPRRequest\022%\n\tagency_id\030\001 \001(\tB" +
+      "\010\272H\005r\003\260\001\001R\010agencyId\022,\n\022sync_all_producer" +
+      "s\030\002 \001(\010R\020syncAllProducers\"\034\n\032SyncAgencyW" +
+      "ithNIPRResponse\"L\n\037StopSyncProducerWithN" +
+      "IPRRequest\022)\n\013producer_id\030\001 \001(\tB\010\272H\005r\003\260\001" +
+      "\001R\nproducerId\"\"\n StopSyncProducerWithNIP" +
+      "RResponse\"t\n\035StopSyncAgencyWithNIPRReque" +
+      "st\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyI" +
+      "d\022,\n\022stop_all_producers\030\002 \001(\010R\020stopAllPr" +
+      "oducers\" \n\036StopSyncAgencyWithNIPRRespons" +
+      "e\"\242\004\n\rAgencySummary\022\033\n\tagency_id\030\001 \001(\tR\010" +
+      "agencyId\022\022\n\004name\030\002 \001(\tR\004name\022\024\n\005email\030\003 " +
+      "\001(\tR\005email\022\024\n\005phone\030\004 \001(\tR\005phone\022\020\n\003npn\030" +
+      "\005 \001(\tR\003npn\022\022\n\004fein\030\006 \001(\tR\004fein\022,\n\017organi" +
+      "zation_id\030\007 \001(\tH\000R\016organizationId\210\001\001\022(\n\020" +
+      "is_tenant_agency\030\010 \001(\010R\016isTenantAgency\022," +
+      "\n\022is_sole_proprietor\030\t \001(\010R\020isSolePropri" +
+      "etor\0229\n\ncreated_at\030\n \001(\0132\032.google.protob" +
+      "uf.TimestampR\tcreatedAt\022\037\n\013external_id\030\013" +
+      " \001(\tR\nexternalId\022z\n\031organization_relatio" +
+      "nship\030\014 \001(\01628.producerflow.producer.v1.A" +
+      "gencyOrganizationRelationshipH\001R\030organiz" +
+      "ationRelationship\210\001\001B\022\n\020_organization_id" +
+      "B\034\n\032_organization_relationship\"\301\004\n\023ListA" +
+      "genciesRequest\0226\n\017organization_id\030\001 \001(\tB" +
+      "\010\272H\005r\003\260\001\001H\000R\016organizationId\210\001\001\022&\n\014search" +
+      "_query\030\002 \001(\tH\001R\013searchQuery\210\001\001\022D\n\npagina" +
+      "tion\030\003 \001(\0132$.producerflow.producer.v1.Pa" +
+      "ginationR\npagination\022J\n\013agency_type\030\004 \001(" +
+      "\0162$.producerflow.producer.v1.AgencyTypeH" +
+      "\002R\nagencyType\210\001\001\022J\n\013entity_type\030\005 \001(\0162$." +
+      "producerflow.producer.v1.EntityTypeH\003R\ne" +
+      "ntityType\210\001\001\022U\n\022nipr_sync_statuses\030\006 \003(\016" +
+      "2\'.producerflow.producer.v1.NIPRSyncStat" +
+      "eR\020niprSyncStatuses\022\'\n\017resident_states\030\007" +
+      " \003(\tR\016residentStates\022\'\n\017licensed_states\030" +
+      "\010 \003(\tR\016licensedStatesB\022\n\020_organization_i" +
+      "dB\017\n\r_search_queryB\016\n\014_agency_typeB\016\n\014_e" +
+      "ntity_type\"\244\001\n\024ListAgenciesResponse\022C\n\010a" +
+      "gencies\030\001 \003(\0132\'.producerflow.producer.v1" +
+      ".AgencySummaryR\010agencies\022&\n\017next_page_to" +
+      "ken\030\002 \001(\tR\rnextPageToken\022\037\n\013total_count\030" +
+      "\003 \001(\005R\ntotalCount\"`\n\030ListOrganizationsRe" +
+      "quest\022D\n\npagination\030\001 \001(\0132$.producerflow" +
+      ".producer.v1.PaginationR\npagination\"i\n\014O" +
+      "rganization\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(" +
+      "\tR\004name\022\037\n\013external_id\030\003 \001(\tR\nexternalId" +
+      "\022\024\n\005email\030\004 \001(\tR\005email\"\262\001\n\031ListOrganizat" +
+      "ionsResponse\022L\n\rorganizations\030\001 \003(\0132&.pr" +
+      "oducerflow.producer.v1.OrganizationR\rorg" +
+      "anizations\022&\n\017next_page_token\030\002 \001(\tR\rnex" +
+      "tPageToken\022\037\n\013total_count\030\003 \001(\005R\ntotalCo" +
+      "unt\"K\n\026GetOrganizationRequest\0221\n\017organiz" +
+      "ation_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\016organizationId" +
+      "\"e\n\027GetOrganizationResponse\022J\n\014organizat" +
+      "ion\030\001 \001(\0132&.producerflow.producer.v1.Org" +
+      "anizationR\014organization\"o\n\031CreateOrganiz" +
+      "ationRequest\022\033\n\004name\030\001 \001(\tB\007\272H\004r\002\020\001R\004nam" +
+      "e\022\037\n\013external_id\030\002 \001(\tR\nexternalId\022\024\n\005em" +
+      "ail\030\003 \001(\tR\005email\"E\n\032CreateOrganizationRe" +
+      "sponse\022\'\n\017organization_id\030\001 \001(\tR\016organiz" +
+      "ationId\"T\n\036CreateProducerUploadURLReques" +
+      "t\0222\n\nagency_npn\030\001 \001(\tB\023\272H\020r\016\020\002\030\n2\010^[0-9]" +
+      "+$R\tagencyNpn\"3\n\037CreateProducerUploadURL" +
+      "Response\022\020\n\003url\030\001 \001(\tR\003url\"\350\001\n\010Location\022" +
+      "\016\n\002id\030\001 \001(\tR\002id\022\033\n\004name\030\002 \001(\tB\007\272H\004r\002\020\001R\004" +
+      "name\022C\n\007address\030\003 \001(\0132!.producerflow.pro" +
+      "ducer.v1.AddressB\006\272H\003\310\001\001R\007address\022\024\n\005pho" +
+      "ne\030\004 \001(\tR\005phone\022\024\n\005email\030\005 \001(\tR\005email\022\035\n" +
+      "\nis_primary\030\006 \001(\010R\tisPrimary\022\037\n\013external" +
+      "_id\030\007 \001(\tR\nexternalId\"\225\001\n\031AddAgencyLocat" +
+      "ionsRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H\005r\003\260\001\001" +
+      "R\010agencyId\022Q\n\tlocations\030\002 \003(\0132\'.producer" +
+      "flow.producer.v1.LocationInputB\n\272H\007\222\001\004\010\001" +
+      "\020dR\tlocations\"\340\001\n\rLocationInput\022\033\n\004name\030" +
+      "\001 \001(\tB\007\272H\004r\002\020\001R\004name\022C\n\007address\030\002 \001(\0132!." +
+      "producerflow.producer.v1.AddressB\006\272H\003\310\001\001" +
+      "R\007address\022/\n\005phone\030\003 \001(\tB\031\272H\026r\0242\022^\\+?[1-" +
+      "9]\\d{1,14}$R\005phone\022\035\n\005email\030\004 \001(\tB\007\272H\004r\002" +
+      "`\001R\005email\022\035\n\nis_primary\030\005 \001(\010R\tisPrimary" +
+      "\"?\n\032AddAgencyLocationsResponse\022!\n\014locati" +
+      "on_ids\030\001 \003(\tR\013locationIds\"{\n\034RemoveAgenc" +
+      "yLocationsRequest\022%\n\tagency_id\030\001 \001(\tB\010\272H" +
+      "\005r\003\260\001\001R\010agencyId\0224\n\014location_ids\030\002 \003(\tB\021" +
+      "\272H\016\222\001\013\010\001\020d\"\005r\003\260\001\001R\013locationIds\"Q\n\035Remove" +
+      "AgencyLocationsResponse\0220\n\024removed_locat" +
+      "ion_ids\030\001 \003(\tR\022removedLocationIds\"C\n\032Lis" +
+      "tAgencyLocationsRequest\022%\n\tagency_id\030\001 \001" +
+      "(\tB\010\272H\005r\003\260\001\001R\010agencyId\"_\n\033ListAgencyLoca" +
+      "tionsResponse\022@\n\tlocations\030\001 \003(\0132\".produ" +
+      "cerflow.producer.v1.LocationR\tlocations\"" +
+      "\302\003\n\033UpdateAgencyLocationRequest\022%\n\tagenc" +
+      "y_id\030\001 \001(\tB\010\272H\005r\003\260\001\001R\010agencyId\022)\n\013locati" +
+      "on_id\030\002 \001(\tB\010\272H\005r\003\260\001\001R\nlocationId\022 \n\004nam" +
+      "e\030\003 \001(\tB\007\272H\004r\002\020\001H\000R\004name\210\001\001\022@\n\007address\030\004" +
+      " \001(\0132!.producerflow.producer.v1.AddressH" +
+      "\001R\007address\210\001\001\0227\n\005phone\030\005 \001(\tB\034\272H\031r\0242\022^\\+" +
+      "?[1-9]\\d{1,14}$\330\001\002H\002R\005phone\210\001\001\022\"\n\005email\030" +
+      "\006 \001(\tB\007\272H\004r\002`\001H\003R\005email\210\001\001\022\"\n\nis_primary" +
+      "\030\007 \001(\010H\004R\tisPrimary\210\001\001\022$\n\013external_id\030\010 " +
+      "\001(\tH\005R\nexternalId\210\001\001B\007\n\005_nameB\n\n\010_addres" +
+      "sB\010\n\006_phoneB\010\n\006_emailB\r\n\013_is_primaryB\016\n\014" +
+      "_external_id\"^\n\034UpdateAgencyLocationResp" +
+      "onse\022>\n\010location\030\001 \001(\0132\".producerflow.pr" +
+      "oducer.v1.LocationR\010location\"\203\001\n AssignP" +
+      "roducerToLocationsRequest\022)\n\013producer_id" +
+      "\030\001 \001(\tB\010\272H\005r\003\260\001\001R\nproducerId\0224\n\014location" +
+      "_ids\030\002 \003(\tB\021\272H\016\222\001\013\010\001\020d\"\005r\003\260\001\001R\013locationI" +
+      "ds\"W\n!AssignProducerToLocationsResponse\022" +
+      "2\n\025assigned_location_ids\030\001 \003(\tR\023assigned" +
+      "LocationIds\"\207\001\n$UnassignProducerFromLoca" +
+      "tionsRequest\022)\n\013producer_id\030\001 \001(\tB\010\272H\005r\003" +
+      "\260\001\001R\nproducerId\0224\n\014location_ids\030\002 \003(\tB\021\272" +
+      "H\016\222\001\013\010\001\020d\"\005r\003\260\001\001R\013locationIds\"_\n%Unassig" +
+      "nProducerFromLocationsResponse\0226\n\027unassi" +
+      "gned_location_ids\030\001 \003(\tR\025unassignedLocat" +
+      "ionIds*\353\001\n\013ContactRole\022\034\n\030CONTACT_ROLE_U" +
+      "NSPECIFIED\020\000\022%\n!CONTACT_ROLE_AGENCY_ADMI" +
+      "NISTRATOR\020\001\022\026\n\022CONTACT_ROLE_OTHER\020\002\022\024\n\020C" +
+      "ONTACT_ROLE_CSR\020\003\022(\n CONTACT_ROLE_UNLICE" +
+      "NSED_PRODUCER\020\004\032\002\010\001\022#\n\037CONTACT_ROLE_UNLI" +
+      "CENSED_SERVICE\020\005\022\032\n\026CONTACT_ROLE_PRINCIP" +
+      "AL\020\006*\211\001\n\nEntityType\022\033\n\027ENTITY_TYPE_UNSPE" +
+      "CIFIED\020\000\022\037\n\033ENTITY_TYPE_SOLE_PROPRIETOR\020" +
+      "\001\022\026\n\022ENTITY_TYPE_AGENCY\020\002\022%\n!ENTITY_TYPE" +
+      "_ASK_DURING_ONBOARDING\020\003*]\n\nAgencyType\022\033" +
+      "\n\027AGENCY_TYPE_UNSPECIFIED\020\000\022\030\n\024AGENCY_TY" +
+      "PE_INTERNAL\020\001\022\030\n\024AGENCY_TYPE_EXTERNAL\020\002*" +
+      "\253\001\n\036AgencyOrganizationRelationship\0220\n,AG" +
+      "ENCY_ORGANIZATION_RELATIONSHIP_UNSPECIFI" +
+      "ED\020\000\022)\n%AGENCY_ORGANIZATION_RELATIONSHIP" +
+      "_MAIN\020\001\022,\n(AGENCY_ORGANIZATION_RELATIONS" +
+      "HIP_RELATED\020\002*\211\002\n\rNIPRSyncState\022\037\n\033NIPR_" +
+      "SYNC_STATE_UNSPECIFIED\020\000\022\032\n\026NIPR_SYNC_ST" +
+      "ATE_ACTIVE\020\001\022\033\n\027NIPR_SYNC_STATE_FAILING\020" +
+      "\002\022\033\n\027NIPR_SYNC_STATE_PENDING\020\003\022\034\n\030NIPR_S" +
+      "YNC_STATE_DISABLED\020\004\022\037\n\033NIPR_SYNC_STATE_" +
+      "IN_PROGRESS\020\005\022\034\n\030NIPR_SYNC_STATE_STOPPIN" +
+      "G\020\006\022$\n NIPR_SYNC_STATE_NO_LICENSE_FOUND\020" +
+      "\007*\337\001\n\020OnboardingStatus\022!\n\035ONBOARDING_STA" +
+      "TUS_UNSPECIFIED\020\000\022\037\n\033ONBOARDING_STATUS_O" +
+      "NBOARDED\020\001\022\036\n\032ONBOARDING_STATUS_APPROVED" +
+      "\020\002\022$\n ONBOARDING_STATUS_READY_TO_QUOTE\020\003" +
+      "\022 \n\034ONBOARDING_STATUS_TERMINATED\020\004\022\037\n\033ON" +
+      "BOARDING_STATUS_WITHDRAWN\020\005*t\n\017Onboardin" +
+      "gState\022 \n\034ONBOARDING_STATE_UNSPECIFIED\020\000" +
+      "\022\037\n\033ONBOARDING_STATE_PROCESSING\020\001\022\036\n\032ONB" +
+      "OARDING_STATE_COMPLETED\020\0022\211(\n\017ProducerSe" +
+      "rvice\022\226\001\n\031CreateAgencyOnboardingURL\022:.pr" +
+      "oducerflow.producer.v1.CreateAgencyOnboa" +
+      "rdingURLRequest\032;.producerflow.producer." +
+      "v1.CreateAgencyOnboardingURLResponse\"\000\022\234" +
+      "\001\n\033CreateProducerOnboardingURL\022<.produce" +
+      "rflow.producer.v1.CreateProducerOnboardi" +
+      "ngURLRequest\032=.producerflow.producer.v1." +
+      "CreateProducerOnboardingURLResponse\"\000\022f\n" +
+      "\tNewAgency\022*.producerflow.producer.v1.Ne" +
+      "wAgencyRequest\032+.producerflow.producer.v" +
+      "1.NewAgencyResponse\"\000\022o\n\014ListAgencies\022-." +
+      "producerflow.producer.v1.ListAgenciesReq" +
+      "uest\032..producerflow.producer.v1.ListAgen" +
+      "ciesResponse\"\000\022~\n\021ListOrganizations\0222.pr" +
       "oducerflow.producer.v1.ListOrganizations" +
-      "Response\"\000\022x\n\017GetOrganization\0220.producer" +
-      "flow.producer.v1.GetOrganizationRequest\032" +
-      "1.producerflow.producer.v1.GetOrganizati" +
-      "onResponse\"\000\022\177\n\022CreateOrganization\0223.pro" +
-      "ducerflow.producer.v1.CreateOrganization" +
-      "Request\0324.producerflow.producer.v1.Creat" +
-      "eOrganizationResponse\022l\n\013NewProducer\022,.p" +
-      "roducerflow.producer.v1.NewProducerReque" +
-      "st\032-.producerflow.producer.v1.NewProduce" +
-      "rResponse\"\000\022o\n\014NewProducers\022-.producerfl" +
-      "ow.producer.v1.NewProducersRequest\032..pro" +
-      "ducerflow.producer.v1.NewProducersRespon" +
-      "se\"\000\022\215\001\n\025GetAgencyAndProducers\0226.produce" +
-      "rflow.producer.v1.GetAgencyAndProducersR" +
-      "equest\0327.producerflow.producer.v1.GetAge" +
-      "ncyAndProducersResponse\"\003\210\002\001\022\201\001\n\022GetAgen" +
-      "cyProducers\0223.producerflow.producer.v1.G" +
-      "etAgencyProducersRequest\0324.producerflow." +
-      "producer.v1.GetAgencyProducersResponse\"\000" +
-      "\022f\n\tGetAgency\022*.producerflow.producer.v1" +
-      ".GetAgencyRequest\032+.producerflow.produce" +
-      "r.v1.GetAgencyResponse\"\000\022l\n\013GetProducer\022" +
-      ",.producerflow.producer.v1.GetProducerRe" +
-      "quest\032-.producerflow.producer.v1.GetProd" +
-      "ucerResponse\"\000\022~\n\021ListProducerRoles\0222.pr" +
-      "oducerflow.producer.v1.ListProducerRoles" +
-      "Request\0323.producerflow.producer.v1.ListP" +
-      "roducerRolesResponse\"\000\022u\n\016GetAgencyFiles" +
-      "\022/.producerflow.producer.v1.GetAgencyFil" +
-      "esRequest\0320.producerflow.producer.v1.Get" +
-      "AgencyFilesResponse\"\000\022u\n\016UpdateProducer\022" +
-      "/.producerflow.producer.v1.UpdateProduce" +
-      "rRequest\0320.producerflow.producer.v1.Upda" +
-      "teProducerResponse\"\000\022o\n\014UpdateAgency\022-.p" +
-      "roducerflow.producer.v1.UpdateAgencyRequ" +
-      "est\032..producerflow.producer.v1.UpdateAge" +
-      "ncyResponse\"\000\022i\n\nNewContact\022+.producerfl" +
-      "ow.producer.v1.NewContactRequest\032,.produ" +
-      "cerflow.producer.v1.NewContactResponse\"\000" +
-      "\022l\n\013NewContacts\022,.producerflow.producer." +
-      "v1.NewContactsRequest\032-.producerflow.pro" +
-      "ducer.v1.NewContactsResponse\"\000\022\201\001\n\022ListA" +
-      "gencyContacts\0223.producerflow.producer.v1" +
-      ".ListAgencyContactsRequest\0324.producerflo" +
-      "w.producer.v1.ListAgencyContactsResponse" +
-      "\"\000\022i\n\nGetContact\022+.producerflow.producer" +
-      ".v1.GetContactRequest\032,.producerflow.pro" +
-      "ducer.v1.GetContactResponse\"\000\022r\n\rUpdateC" +
-      "ontact\022..producerflow.producer.v1.Update" +
-      "ContactRequest\032/.producerflow.producer.v" +
-      "1.UpdateContactResponse\"\000\022r\n\rSetExternal" +
-      "ID\022..producerflow.producer.v1.SetExterna" +
-      "lIDRequest\032/.producerflow.producer.v1.Se" +
-      "tExternalIDResponse\"\000\022\204\001\n\023ValidateProduc" +
-      "erNPN\0224.producerflow.producer.v1.Validat" +
-      "eProducerNPNRequest\0325.producerflow.produ" +
-      "cer.v1.ValidateProducerNPNResponse\"\000\022~\n\021" +
-      "ValidateAgencyNPN\0222.producerflow.produce" +
-      "r.v1.ValidateAgencyNPNRequest\0323.producer" +
-      "flow.producer.v1.ValidateAgencyNPNRespon" +
-      "se\"\000\022x\n\017LookupNPNByFEIN\0220.producerflow.p" +
-      "roducer.v1.LookupNPNByFEINRequest\0321.prod" +
-      "ucerflow.producer.v1.LookupNPNByFEINResp" +
-      "onse\"\000\022\201\001\n\022LookupNPNByLicense\0223.producer" +
-      "flow.producer.v1.LookupNPNByLicenseReque" +
-      "st\0324.producerflow.producer.v1.LookupNPNB" +
-      "yLicenseResponse\"\000\022u\n\016ResyncProducer\022/.p" +
-      "roducerflow.producer.v1.ResyncProducerRe" +
-      "quest\0320.producerflow.producer.v1.ResyncP" +
-      "roducerResponse\"\000\022o\n\014ResyncAgency\022-.prod" +
-      "ucerflow.producer.v1.ResyncAgencyRequest" +
-      "\032..producerflow.producer.v1.ResyncAgency" +
-      "Response\"\000\022\207\001\n\024SyncProducerWithNIPR\0225.pr" +
-      "oducerflow.producer.v1.SyncProducerWithN" +
-      "IPRRequest\0326.producerflow.producer.v1.Sy" +
-      "ncProducerWithNIPRResponse\"\000\022\201\001\n\022SyncAge" +
-      "ncyWithNIPR\0223.producerflow.producer.v1.S" +
-      "yncAgencyWithNIPRRequest\0324.producerflow." +
-      "producer.v1.SyncAgencyWithNIPRResponse\"\000" +
-      "\022\223\001\n\030StopSyncProducerWithNIPR\0229.producer" +
-      "flow.producer.v1.StopSyncProducerWithNIP" +
-      "RRequest\032:.producerflow.producer.v1.Stop" +
-      "SyncProducerWithNIPRResponse\"\000\022\215\001\n\026StopS" +
-      "yncAgencyWithNIPR\0227.producerflow.produce" +
-      "r.v1.StopSyncAgencyWithNIPRRequest\0328.pro" +
-      "ducerflow.producer.v1.StopSyncAgencyWith" +
-      "NIPRResponse\"\000\022\220\001\n\027CreateProducerUploadU" +
-      "RL\0228.producerflow.producer.v1.CreateProd" +
-      "ucerUploadURLRequest\0329.producerflow.prod" +
-      "ucer.v1.CreateProducerUploadURLResponse\"" +
-      "\000\022\201\001\n\022AddAgencyLocations\0223.producerflow." +
-      "producer.v1.AddAgencyLocationsRequest\0324." +
-      "producerflow.producer.v1.AddAgencyLocati" +
-      "onsResponse\"\000\022\212\001\n\025RemoveAgencyLocations\022" +
-      "6.producerflow.producer.v1.RemoveAgencyL" +
-      "ocationsRequest\0327.producerflow.producer." +
-      "v1.RemoveAgencyLocationsResponse\"\000\022\204\001\n\023L" +
-      "istAgencyLocations\0224.producerflow.produc" +
-      "er.v1.ListAgencyLocationsRequest\0325.produ" +
-      "cerflow.producer.v1.ListAgencyLocationsR" +
-      "esponse\"\000\022\226\001\n\031AssignProducerToLocations\022" +
-      ":.producerflow.producer.v1.AssignProduce" +
-      "rToLocationsRequest\032;.producerflow.produ" +
-      "cer.v1.AssignProducerToLocationsResponse" +
-      "\"\000\022\242\001\n\035UnassignProducerFromLocations\022>.p" +
-      "roducerflow.producer.v1.UnassignProducer" +
-      "FromLocationsRequest\032?.producerflow.prod" +
-      "ucer.v1.UnassignProducerFromLocationsRes" +
-      "ponse\"\000\022\207\001\n\024UpdateAgencyLocation\0225.produ" +
-      "cerflow.producer.v1.UpdateAgencyLocation" +
-      "Request\0326.producerflow.producer.v1.Updat" +
-      "eAgencyLocationResponse\"\000B\203\002\n\034com.produc" +
-      "erflow.producer.v1B\rProducerProtoP\001ZRgit" +
-      "hub.com/producerflow/producerflowapi/gen" +
-      "/go/producerflow/producer/v1;producerv1\242" +
-      "\002\003PPX\252\002\030Producerflow.Producer.V1\312\002\030Produ" +
-      "cerflow\\Producer\\V1\342\002$Producerflow\\Produ" +
-      "cer\\V1\\GPBMetadata\352\002\032Producerflow::Produ" +
-      "cer::V1b\006proto3"
+      "Request\0323.producerflow.producer.v1.ListO" +
+      "rganizationsResponse\"\000\022x\n\017GetOrganizatio" +
+      "n\0220.producerflow.producer.v1.GetOrganiza" +
+      "tionRequest\0321.producerflow.producer.v1.G" +
+      "etOrganizationResponse\"\000\022\177\n\022CreateOrgani" +
+      "zation\0223.producerflow.producer.v1.Create" +
+      "OrganizationRequest\0324.producerflow.produ" +
+      "cer.v1.CreateOrganizationResponse\022l\n\013New" +
+      "Producer\022,.producerflow.producer.v1.NewP" +
+      "roducerRequest\032-.producerflow.producer.v" +
+      "1.NewProducerResponse\"\000\022o\n\014NewProducers\022" +
+      "-.producerflow.producer.v1.NewProducersR" +
+      "equest\032..producerflow.producer.v1.NewPro" +
+      "ducersResponse\"\000\022\215\001\n\025GetAgencyAndProduce" +
+      "rs\0226.producerflow.producer.v1.GetAgencyA" +
+      "ndProducersRequest\0327.producerflow.produc" +
+      "er.v1.GetAgencyAndProducersResponse\"\003\210\002\001" +
+      "\022\201\001\n\022GetAgencyProducers\0223.producerflow.p" +
+      "roducer.v1.GetAgencyProducersRequest\0324.p" +
+      "roducerflow.producer.v1.GetAgencyProduce" +
+      "rsResponse\"\000\022f\n\tGetAgency\022*.producerflow" +
+      ".producer.v1.GetAgencyRequest\032+.producer" +
+      "flow.producer.v1.GetAgencyResponse\"\000\022l\n\013" +
+      "GetProducer\022,.producerflow.producer.v1.G" +
+      "etProducerRequest\032-.producerflow.produce" +
+      "r.v1.GetProducerResponse\"\000\022~\n\021ListProduc" +
+      "erRoles\0222.producerflow.producer.v1.ListP" +
+      "roducerRolesRequest\0323.producerflow.produ" +
+      "cer.v1.ListProducerRolesResponse\"\000\022u\n\016Ge" +
+      "tAgencyFiles\022/.producerflow.producer.v1." +
+      "GetAgencyFilesRequest\0320.producerflow.pro" +
+      "ducer.v1.GetAgencyFilesResponse\"\000\022u\n\016Upd" +
+      "ateProducer\022/.producerflow.producer.v1.U" +
+      "pdateProducerRequest\0320.producerflow.prod" +
+      "ucer.v1.UpdateProducerResponse\"\000\022o\n\014Upda" +
+      "teAgency\022-.producerflow.producer.v1.Upda" +
+      "teAgencyRequest\032..producerflow.producer." +
+      "v1.UpdateAgencyResponse\"\000\022i\n\nNewContact\022" +
+      "+.producerflow.producer.v1.NewContactReq" +
+      "uest\032,.producerflow.producer.v1.NewConta" +
+      "ctResponse\"\000\022l\n\013NewContacts\022,.producerfl" +
+      "ow.producer.v1.NewContactsRequest\032-.prod" +
+      "ucerflow.producer.v1.NewContactsResponse" +
+      "\"\000\022\201\001\n\022ListAgencyContacts\0223.producerflow" +
+      ".producer.v1.ListAgencyContactsRequest\0324" +
+      ".producerflow.producer.v1.ListAgencyCont" +
+      "actsResponse\"\000\022i\n\nGetContact\022+.producerf" +
+      "low.producer.v1.GetContactRequest\032,.prod" +
+      "ucerflow.producer.v1.GetContactResponse\"" +
+      "\000\022r\n\rUpdateContact\022..producerflow.produc" +
+      "er.v1.UpdateContactRequest\032/.producerflo" +
+      "w.producer.v1.UpdateContactResponse\"\000\022r\n" +
+      "\rSetExternalID\022..producerflow.producer.v" +
+      "1.SetExternalIDRequest\032/.producerflow.pr" +
+      "oducer.v1.SetExternalIDResponse\"\000\022\204\001\n\023Va" +
+      "lidateProducerNPN\0224.producerflow.produce" +
+      "r.v1.ValidateProducerNPNRequest\0325.produc" +
+      "erflow.producer.v1.ValidateProducerNPNRe" +
+      "sponse\"\000\022~\n\021ValidateAgencyNPN\0222.producer" +
+      "flow.producer.v1.ValidateAgencyNPNReques" +
+      "t\0323.producerflow.producer.v1.ValidateAge" +
+      "ncyNPNResponse\"\000\022x\n\017LookupNPNByFEIN\0220.pr" +
+      "oducerflow.producer.v1.LookupNPNByFEINRe" +
+      "quest\0321.producerflow.producer.v1.LookupN" +
+      "PNByFEINResponse\"\000\022\201\001\n\022LookupNPNByLicens" +
+      "e\0223.producerflow.producer.v1.LookupNPNBy" +
+      "LicenseRequest\0324.producerflow.producer.v" +
+      "1.LookupNPNByLicenseResponse\"\000\022u\n\016Resync" +
+      "Producer\022/.producerflow.producer.v1.Resy" +
+      "ncProducerRequest\0320.producerflow.produce" +
+      "r.v1.ResyncProducerResponse\"\000\022o\n\014ResyncA" +
+      "gency\022-.producerflow.producer.v1.ResyncA" +
+      "gencyRequest\032..producerflow.producer.v1." +
+      "ResyncAgencyResponse\"\000\022\207\001\n\024SyncProducerW" +
+      "ithNIPR\0225.producerflow.producer.v1.SyncP" +
+      "roducerWithNIPRRequest\0326.producerflow.pr" +
+      "oducer.v1.SyncProducerWithNIPRResponse\"\000" +
+      "\022\201\001\n\022SyncAgencyWithNIPR\0223.producerflow.p" +
+      "roducer.v1.SyncAgencyWithNIPRRequest\0324.p" +
+      "roducerflow.producer.v1.SyncAgencyWithNI" +
+      "PRResponse\"\000\022\223\001\n\030StopSyncProducerWithNIP" +
+      "R\0229.producerflow.producer.v1.StopSyncPro" +
+      "ducerWithNIPRRequest\032:.producerflow.prod" +
+      "ucer.v1.StopSyncProducerWithNIPRResponse" +
+      "\"\000\022\215\001\n\026StopSyncAgencyWithNIPR\0227.producer" +
+      "flow.producer.v1.StopSyncAgencyWithNIPRR" +
+      "equest\0328.producerflow.producer.v1.StopSy" +
+      "ncAgencyWithNIPRResponse\"\000\022\220\001\n\027CreatePro" +
+      "ducerUploadURL\0228.producerflow.producer.v" +
+      "1.CreateProducerUploadURLRequest\0329.produ" +
+      "cerflow.producer.v1.CreateProducerUpload" +
+      "URLResponse\"\000\022\201\001\n\022AddAgencyLocations\0223.p" +
+      "roducerflow.producer.v1.AddAgencyLocatio" +
+      "nsRequest\0324.producerflow.producer.v1.Add" +
+      "AgencyLocationsResponse\"\000\022\212\001\n\025RemoveAgen" +
+      "cyLocations\0226.producerflow.producer.v1.R" +
+      "emoveAgencyLocationsRequest\0327.producerfl" +
+      "ow.producer.v1.RemoveAgencyLocationsResp" +
+      "onse\"\000\022\204\001\n\023ListAgencyLocations\0224.produce" +
+      "rflow.producer.v1.ListAgencyLocationsReq" +
+      "uest\0325.producerflow.producer.v1.ListAgen" +
+      "cyLocationsResponse\"\000\022\226\001\n\031AssignProducer" +
+      "ToLocations\022:.producerflow.producer.v1.A" +
+      "ssignProducerToLocationsRequest\032;.produc" +
+      "erflow.producer.v1.AssignProducerToLocat" +
+      "ionsResponse\"\000\022\242\001\n\035UnassignProducerFromL" +
+      "ocations\022>.producerflow.producer.v1.Unas" +
+      "signProducerFromLocationsRequest\032?.produ" +
+      "cerflow.producer.v1.UnassignProducerFrom" +
+      "LocationsResponse\"\000\022\207\001\n\024UpdateAgencyLoca" +
+      "tion\0225.producerflow.producer.v1.UpdateAg" +
+      "encyLocationRequest\0326.producerflow.produ" +
+      "cer.v1.UpdateAgencyLocationResponse\"\000B\203\002" +
+      "\n\034com.producerflow.producer.v1B\rProducer" +
+      "ProtoP\001ZRgithub.com/producerflow/produce" +
+      "rflowapi/gen/go/producerflow/producer/v1" +
+      ";producerv1\242\002\003PPX\252\002\030Producerflow.Produce" +
+      "r.V1\312\002\030Producerflow\\Producer\\V1\342\002$Produc" +
+      "erflow\\Producer\\V1\\GPBMetadata\352\002\032Produce" +
+      "rflow::Producer::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -2514,7 +2516,7 @@ public final class ProducerProto {
     internal_static_producerflow_producer_v1_Producer_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_producer_v1_Producer_descriptor,
-        new java.lang.String[] { "Id", "FirstName", "MiddleName", "LastName", "Email", "Npn", "Phone", "PdbAlertsSyncEnabled", "Agency", "Nipr", "IsPrincipal", "RequestedAppointments", "Address", "Locations", "MetadataQuestions", "ExternalMetadata", "TenantAdditionalQuestions", "ExternalId", "OnboardingStatus", "OnboardingStatusUpdatedAt", "Role", "Organization", });
+        new java.lang.String[] { "Id", "FirstName", "MiddleName", "LastName", "Email", "Npn", "Phone", "PdbAlertsSyncEnabled", "Agency", "Nipr", "IsPrincipal", "RequestedAppointments", "Address", "Locations", "MetadataQuestions", "ExternalMetadata", "TenantAdditionalQuestions", "ExternalId", "OnboardingStatus", "OnboardingStatusUpdatedAt", "Role", "Organization", "CreatedAt", });
     internal_static_producerflow_producer_v1_Producer_Agency_descriptor =
       internal_static_producerflow_producer_v1_Producer_descriptor.getNestedTypes().get(0);
     internal_static_producerflow_producer_v1_Producer_Agency_fieldAccessorTable = new

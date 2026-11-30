@@ -25,18 +25,18 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Event records that an entity changed. Its identifiers name the entity and
-// the entities it belonged to when the change happened; changes say what is
-// now true of it. Each *_id is the last segment of the entity's resource name,
-// for example agency_id in "agencies/{agency_id}". Which identifiers an event
-// carries depends on its object, and one it does not carry is empty.
+// Event records that a resource changed: its name, the fields that changed
+// and the value each one now holds. It names no other resource; a resource
+// the changed one refers to appears as the value of the field that refers to
+// it.
 type Event struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A UUID, unique and stable: the key to deduplicate on.
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// "<object>.<action>", for example "license.updated". Both halves can grow:
-	// ignore a type you do not handle. The object names the entity the event is
-	// about, whose id is the field "<object>_id".
+	// "<object>.<action>", for example "agency.updated". The object is the kind
+	// of resource the event is about, the singular of the resource in snake
+	// case, so read the kind here and never from the resource name. Both halves
+	// can grow: ignore a type you do not handle.
 	EventType string `protobuf:"bytes,2,opt,name=event_type,json=eventType,proto3" json:"event_type,omitempty"`
 	// Where the change came from: ProducerFlowAPI, ProducerFlowPortal,
 	// ProducerFlowSupport, ProducerPass, NIPR, Salesforce or BindHQ. More can be
@@ -45,53 +45,15 @@ type Event struct {
 	// Time the change was committed. Events committed together share it, so it
 	// orders the log but does not name a position in it: the checkpoint does.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// ID of the agency the event is about or belongs to.
-	AgencyId string `protobuf:"bytes,5,opt,name=agency_id,json=agencyId,proto3" json:"agency_id,omitempty"`
-	// ID of the producer the event is about or belongs to.
-	ProducerId string `protobuf:"bytes,6,opt,name=producer_id,json=producerId,proto3" json:"producer_id,omitempty"`
-	// ID of the contact the event is about.
-	ContactId string `protobuf:"bytes,7,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
-	// ID of the organization the event is about.
-	OrganizationId string `protobuf:"bytes,8,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
-	// ID of the appointment the event is about.
-	AppointmentId string `protobuf:"bytes,9,opt,name=appointment_id,json=appointmentId,proto3" json:"appointment_id,omitempty"`
-	// ID of the license the event is about.
-	LicenseId string `protobuf:"bytes,10,opt,name=license_id,json=licenseId,proto3" json:"license_id,omitempty"`
-	// ID of the location the event is about.
-	LocationId string `protobuf:"bytes,11,opt,name=location_id,json=locationId,proto3" json:"location_id,omitempty"`
-	// Identifier the tenant assigned, in its own systems, to the entity the
-	// event is about.
-	ExternalId string `protobuf:"bytes,12,opt,name=external_id,json=externalId,proto3" json:"external_id,omitempty"`
-	// Identifier the tenant assigned to the agency.
-	ExternalAgencyId string `protobuf:"bytes,13,opt,name=external_agency_id,json=externalAgencyId,proto3" json:"external_agency_id,omitempty"`
-	// Identifier the tenant assigned to the producer.
-	ExternalProducerId string `protobuf:"bytes,14,opt,name=external_producer_id,json=externalProducerId,proto3" json:"external_producer_id,omitempty"`
-	// National Producer Number of the entity the event is about.
-	Npn string `protobuf:"bytes,15,opt,name=npn,proto3" json:"npn,omitempty"`
-	// USPS two-letter code of the state that issued the license.
-	LicenseState string `protobuf:"bytes,16,opt,name=license_state,json=licenseState,proto3" json:"license_state,omitempty"`
-	// NAIC company code of the appointment's carrier.
-	CarrierCocode string `protobuf:"bytes,17,opt,name=carrier_cocode,json=carrierCocode,proto3" json:"carrier_cocode,omitempty"`
-	// USPS two-letter code of the state the appointment is in.
-	AppointmentState string `protobuf:"bytes,18,opt,name=appointment_state,json=appointmentState,proto3" json:"appointment_state,omitempty"`
-	// ID of the agency appointment a producer's appointment was derived from.
-	ParentAppointmentId string `protobuf:"bytes,19,opt,name=parent_appointment_id,json=parentAppointmentId,proto3" json:"parent_appointment_id,omitempty"`
-	// Organization of the event's agency, on agency, producer, contact and
-	// license events. Absent when that agency belongs to none, and on the other
-	// events.
-	Organization *EventOrganization `protobuf:"bytes,20,opt,name=organization,proto3" json:"organization,omitempty"`
-	// Fields of the entity that changed, each with the value it now holds.
-	// Empty on an event whose identifiers and event_data say all that changed.
-	Changes []*FieldChange `protobuf:"bytes,21,rep,name=changes,proto3" json:"changes,omitempty"`
-	// Context of the transition, on the events that document it. When a
-	// producer moves to another agency, the producer.updated, license.updated
-	// and appointment.updated events of the move carry transfer_id and
-	// source_agency_id, and their agency_id is the agency moved to; the
-	// appointment.deleted events of the move carry transfer_id. When an
-	// appointment's operational status moves, appointment.updated carries
-	// previous_status, the status it moved off, in the form
-	// operational_status.status takes.
-	EventData     *structpb.Struct `protobuf:"bytes,22,opt,name=event_data,json=eventData,proto3" json:"event_data,omitempty"`
+	// Resource name of the resource the event is about, for example
+	// "agencies/5b2f8d1c".
+	Resource string `protobuf:"bytes,5,opt,name=resource,proto3" json:"resource,omitempty"`
+	// Fields of the resource that changed, each with the value it now holds.
+	// It can be empty, as on an event that says the resource was deleted.
+	Changes []*FieldChange `protobuf:"bytes,6,rep,name=changes,proto3" json:"changes,omitempty"`
+	// Context of the change that is not a field of the resource, on the event
+	// types that document it. No event type documents any yet.
+	EventData     *structpb.Struct `protobuf:"bytes,7,opt,name=event_data,json=eventData,proto3" json:"event_data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -154,116 +116,11 @@ func (x *Event) GetCreateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Event) GetAgencyId() string {
+func (x *Event) GetResource() string {
 	if x != nil {
-		return x.AgencyId
+		return x.Resource
 	}
 	return ""
-}
-
-func (x *Event) GetProducerId() string {
-	if x != nil {
-		return x.ProducerId
-	}
-	return ""
-}
-
-func (x *Event) GetContactId() string {
-	if x != nil {
-		return x.ContactId
-	}
-	return ""
-}
-
-func (x *Event) GetOrganizationId() string {
-	if x != nil {
-		return x.OrganizationId
-	}
-	return ""
-}
-
-func (x *Event) GetAppointmentId() string {
-	if x != nil {
-		return x.AppointmentId
-	}
-	return ""
-}
-
-func (x *Event) GetLicenseId() string {
-	if x != nil {
-		return x.LicenseId
-	}
-	return ""
-}
-
-func (x *Event) GetLocationId() string {
-	if x != nil {
-		return x.LocationId
-	}
-	return ""
-}
-
-func (x *Event) GetExternalId() string {
-	if x != nil {
-		return x.ExternalId
-	}
-	return ""
-}
-
-func (x *Event) GetExternalAgencyId() string {
-	if x != nil {
-		return x.ExternalAgencyId
-	}
-	return ""
-}
-
-func (x *Event) GetExternalProducerId() string {
-	if x != nil {
-		return x.ExternalProducerId
-	}
-	return ""
-}
-
-func (x *Event) GetNpn() string {
-	if x != nil {
-		return x.Npn
-	}
-	return ""
-}
-
-func (x *Event) GetLicenseState() string {
-	if x != nil {
-		return x.LicenseState
-	}
-	return ""
-}
-
-func (x *Event) GetCarrierCocode() string {
-	if x != nil {
-		return x.CarrierCocode
-	}
-	return ""
-}
-
-func (x *Event) GetAppointmentState() string {
-	if x != nil {
-		return x.AppointmentState
-	}
-	return ""
-}
-
-func (x *Event) GetParentAppointmentId() string {
-	if x != nil {
-		return x.ParentAppointmentId
-	}
-	return ""
-}
-
-func (x *Event) GetOrganization() *EventOrganization {
-	if x != nil {
-		return x.Organization
-	}
-	return nil
 }
 
 func (x *Event) GetChanges() []*FieldChange {
@@ -280,72 +137,15 @@ func (x *Event) GetEventData() *structpb.Struct {
 	return nil
 }
 
-// EventOrganization is an organization reduced to its identifiers.
-type EventOrganization struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// ID of the organization.
-	OrganizationId string `protobuf:"bytes,1,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
-	// Identifier the tenant assigned to the organization. Empty when it has
-	// none.
-	ExternalId    string `protobuf:"bytes,2,opt,name=external_id,json=externalId,proto3" json:"external_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *EventOrganization) Reset() {
-	*x = EventOrganization{}
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *EventOrganization) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*EventOrganization) ProtoMessage() {}
-
-func (x *EventOrganization) ProtoReflect() protoreflect.Message {
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use EventOrganization.ProtoReflect.Descriptor instead.
-func (*EventOrganization) Descriptor() ([]byte, []int) {
-	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *EventOrganization) GetOrganizationId() string {
-	if x != nil {
-		return x.OrganizationId
-	}
-	return ""
-}
-
-func (x *EventOrganization) GetExternalId() string {
-	if x != nil {
-		return x.ExternalId
-	}
-	return ""
-}
-
-// FieldChange is one field of the entity and the value it now holds.
+// FieldChange is one field of the resource and the value it now holds.
 type FieldChange struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Path of the field on the entity's resource, dotted for nested messages,
-	// for example "operational_status.status". On an entity whose resource the
-	// API does not serve yet, the path can change when it does.
+	// Name of the field on the resource, in snake case, for example
+	// "display_name".
 	Field string `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
-	// Value the field now holds. A null value means the field was cleared. A
-	// sensitive value is a string of asterisks ending in its last four
-	// characters, or only asterisks when it has four or fewer.
+	// Value the field now holds, as a read of the resource returns it. A null
+	// value means the field was cleared. No value at all means the value is
+	// withheld: read the resource to get it.
 	Value         *structpb.Value `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -353,7 +153,7 @@ type FieldChange struct {
 
 func (x *FieldChange) Reset() {
 	*x = FieldChange{}
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[2]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -365,7 +165,7 @@ func (x *FieldChange) String() string {
 func (*FieldChange) ProtoMessage() {}
 
 func (x *FieldChange) ProtoReflect() protoreflect.Message {
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[2]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -378,7 +178,7 @@ func (x *FieldChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FieldChange.ProtoReflect.Descriptor instead.
 func (*FieldChange) Descriptor() ([]byte, []int) {
-	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{2}
+	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *FieldChange) GetField() string {
@@ -411,7 +211,7 @@ type ListEventsRequest struct {
 
 func (x *ListEventsRequest) Reset() {
 	*x = ListEventsRequest{}
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[3]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -423,7 +223,7 @@ func (x *ListEventsRequest) String() string {
 func (*ListEventsRequest) ProtoMessage() {}
 
 func (x *ListEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[3]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -436,7 +236,7 @@ func (x *ListEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEventsRequest.ProtoReflect.Descriptor instead.
 func (*ListEventsRequest) Descriptor() ([]byte, []int) {
-	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{3}
+	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListEventsRequest) GetCheckpoint() string {
@@ -475,7 +275,7 @@ type ListEventsResponse struct {
 
 func (x *ListEventsResponse) Reset() {
 	*x = ListEventsResponse{}
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[4]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -487,7 +287,7 @@ func (x *ListEventsResponse) String() string {
 func (*ListEventsResponse) ProtoMessage() {}
 
 func (x *ListEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[4]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -500,7 +300,7 @@ func (x *ListEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEventsResponse.ProtoReflect.Descriptor instead.
 func (*ListEventsResponse) Descriptor() ([]byte, []int) {
-	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{4}
+	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListEventsResponse) GetEvents() []*Event {
@@ -535,7 +335,7 @@ type GetEventRequest struct {
 
 func (x *GetEventRequest) Reset() {
 	*x = GetEventRequest{}
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[5]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -547,7 +347,7 @@ func (x *GetEventRequest) String() string {
 func (*GetEventRequest) ProtoMessage() {}
 
 func (x *GetEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[5]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -560,7 +360,7 @@ func (x *GetEventRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEventRequest.ProtoReflect.Descriptor instead.
 func (*GetEventRequest) Descriptor() ([]byte, []int) {
-	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{5}
+	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetEventRequest) GetId() string {
@@ -581,7 +381,7 @@ type GetEventResponse struct {
 
 func (x *GetEventResponse) Reset() {
 	*x = GetEventResponse{}
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[6]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -593,7 +393,7 @@ func (x *GetEventResponse) String() string {
 func (*GetEventResponse) ProtoMessage() {}
 
 func (x *GetEventResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_producerflow_event_v2_event_proto_msgTypes[6]
+	mi := &file_producerflow_event_v2_event_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -606,7 +406,7 @@ func (x *GetEventResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEventResponse.ProtoReflect.Descriptor instead.
 func (*GetEventResponse) Descriptor() ([]byte, []int) {
-	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{6}
+	return file_producerflow_event_v2_event_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetEventResponse) GetEvent() *Event {
@@ -620,43 +420,19 @@ var File_producerflow_event_v2_event_proto protoreflect.FileDescriptor
 
 const file_producerflow_event_v2_event_proto_rawDesc = "" +
 	"\n" +
-	"!producerflow/event/v2/event.proto\x12\x15producerflow.event.v2\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfc\x06\n" +
+	"!producerflow/event/v2/event.proto\x12\x15producerflow.event.v2\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x02\n" +
 	"\x05Event\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
 	"event_type\x18\x02 \x01(\tR\teventType\x12\x16\n" +
 	"\x06origin\x18\x03 \x01(\tR\x06origin\x12;\n" +
 	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"createTime\x12\x1b\n" +
-	"\tagency_id\x18\x05 \x01(\tR\bagencyId\x12\x1f\n" +
-	"\vproducer_id\x18\x06 \x01(\tR\n" +
-	"producerId\x12\x1d\n" +
+	"createTime\x12\"\n" +
+	"\bresource\x18\x05 \x01(\tB\x06\xfaA\x03\n" +
+	"\x01*R\bresource\x12<\n" +
+	"\achanges\x18\x06 \x03(\v2\".producerflow.event.v2.FieldChangeR\achanges\x126\n" +
 	"\n" +
-	"contact_id\x18\a \x01(\tR\tcontactId\x12'\n" +
-	"\x0forganization_id\x18\b \x01(\tR\x0eorganizationId\x12%\n" +
-	"\x0eappointment_id\x18\t \x01(\tR\rappointmentId\x12\x1d\n" +
-	"\n" +
-	"license_id\x18\n" +
-	" \x01(\tR\tlicenseId\x12\x1f\n" +
-	"\vlocation_id\x18\v \x01(\tR\n" +
-	"locationId\x12\x1f\n" +
-	"\vexternal_id\x18\f \x01(\tR\n" +
-	"externalId\x12,\n" +
-	"\x12external_agency_id\x18\r \x01(\tR\x10externalAgencyId\x120\n" +
-	"\x14external_producer_id\x18\x0e \x01(\tR\x12externalProducerId\x12\x10\n" +
-	"\x03npn\x18\x0f \x01(\tR\x03npn\x12#\n" +
-	"\rlicense_state\x18\x10 \x01(\tR\flicenseState\x12%\n" +
-	"\x0ecarrier_cocode\x18\x11 \x01(\tR\rcarrierCocode\x12+\n" +
-	"\x11appointment_state\x18\x12 \x01(\tR\x10appointmentState\x122\n" +
-	"\x15parent_appointment_id\x18\x13 \x01(\tR\x13parentAppointmentId\x12L\n" +
-	"\forganization\x18\x14 \x01(\v2(.producerflow.event.v2.EventOrganizationR\forganization\x12<\n" +
-	"\achanges\x18\x15 \x03(\v2\".producerflow.event.v2.FieldChangeR\achanges\x126\n" +
-	"\n" +
-	"event_data\x18\x16 \x01(\v2\x17.google.protobuf.StructR\teventData\"]\n" +
-	"\x11EventOrganization\x12'\n" +
-	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x1f\n" +
-	"\vexternal_id\x18\x02 \x01(\tR\n" +
-	"externalId\"Q\n" +
+	"event_data\x18\a \x01(\v2\x17.google.protobuf.StructR\teventData\"Q\n" +
 	"\vFieldChange\x12\x14\n" +
 	"\x05field\x18\x01 \x01(\tR\x05field\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value\"d\n" +
@@ -694,36 +470,34 @@ func file_producerflow_event_v2_event_proto_rawDescGZIP() []byte {
 	return file_producerflow_event_v2_event_proto_rawDescData
 }
 
-var file_producerflow_event_v2_event_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_producerflow_event_v2_event_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_producerflow_event_v2_event_proto_goTypes = []any{
 	(*Event)(nil),                 // 0: producerflow.event.v2.Event
-	(*EventOrganization)(nil),     // 1: producerflow.event.v2.EventOrganization
-	(*FieldChange)(nil),           // 2: producerflow.event.v2.FieldChange
-	(*ListEventsRequest)(nil),     // 3: producerflow.event.v2.ListEventsRequest
-	(*ListEventsResponse)(nil),    // 4: producerflow.event.v2.ListEventsResponse
-	(*GetEventRequest)(nil),       // 5: producerflow.event.v2.GetEventRequest
-	(*GetEventResponse)(nil),      // 6: producerflow.event.v2.GetEventResponse
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),       // 8: google.protobuf.Struct
-	(*structpb.Value)(nil),        // 9: google.protobuf.Value
+	(*FieldChange)(nil),           // 1: producerflow.event.v2.FieldChange
+	(*ListEventsRequest)(nil),     // 2: producerflow.event.v2.ListEventsRequest
+	(*ListEventsResponse)(nil),    // 3: producerflow.event.v2.ListEventsResponse
+	(*GetEventRequest)(nil),       // 4: producerflow.event.v2.GetEventRequest
+	(*GetEventResponse)(nil),      // 5: producerflow.event.v2.GetEventResponse
+	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),       // 7: google.protobuf.Struct
+	(*structpb.Value)(nil),        // 8: google.protobuf.Value
 }
 var file_producerflow_event_v2_event_proto_depIdxs = []int32{
-	7, // 0: producerflow.event.v2.Event.create_time:type_name -> google.protobuf.Timestamp
-	1, // 1: producerflow.event.v2.Event.organization:type_name -> producerflow.event.v2.EventOrganization
-	2, // 2: producerflow.event.v2.Event.changes:type_name -> producerflow.event.v2.FieldChange
-	8, // 3: producerflow.event.v2.Event.event_data:type_name -> google.protobuf.Struct
-	9, // 4: producerflow.event.v2.FieldChange.value:type_name -> google.protobuf.Value
-	0, // 5: producerflow.event.v2.ListEventsResponse.events:type_name -> producerflow.event.v2.Event
-	0, // 6: producerflow.event.v2.GetEventResponse.event:type_name -> producerflow.event.v2.Event
-	3, // 7: producerflow.event.v2.EventService.ListEvents:input_type -> producerflow.event.v2.ListEventsRequest
-	5, // 8: producerflow.event.v2.EventService.GetEvent:input_type -> producerflow.event.v2.GetEventRequest
-	4, // 9: producerflow.event.v2.EventService.ListEvents:output_type -> producerflow.event.v2.ListEventsResponse
-	6, // 10: producerflow.event.v2.EventService.GetEvent:output_type -> producerflow.event.v2.GetEventResponse
-	9, // [9:11] is the sub-list for method output_type
-	7, // [7:9] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	6, // 0: producerflow.event.v2.Event.create_time:type_name -> google.protobuf.Timestamp
+	1, // 1: producerflow.event.v2.Event.changes:type_name -> producerflow.event.v2.FieldChange
+	7, // 2: producerflow.event.v2.Event.event_data:type_name -> google.protobuf.Struct
+	8, // 3: producerflow.event.v2.FieldChange.value:type_name -> google.protobuf.Value
+	0, // 4: producerflow.event.v2.ListEventsResponse.events:type_name -> producerflow.event.v2.Event
+	0, // 5: producerflow.event.v2.GetEventResponse.event:type_name -> producerflow.event.v2.Event
+	2, // 6: producerflow.event.v2.EventService.ListEvents:input_type -> producerflow.event.v2.ListEventsRequest
+	4, // 7: producerflow.event.v2.EventService.GetEvent:input_type -> producerflow.event.v2.GetEventRequest
+	3, // 8: producerflow.event.v2.EventService.ListEvents:output_type -> producerflow.event.v2.ListEventsResponse
+	5, // 9: producerflow.event.v2.EventService.GetEvent:output_type -> producerflow.event.v2.GetEventResponse
+	8, // [8:10] is the sub-list for method output_type
+	6, // [6:8] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_producerflow_event_v2_event_proto_init() }
@@ -737,7 +511,7 @@ func file_producerflow_event_v2_event_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_producerflow_event_v2_event_proto_rawDesc), len(file_producerflow_event_v2_event_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
