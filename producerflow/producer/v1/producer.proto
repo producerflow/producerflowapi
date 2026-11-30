@@ -113,7 +113,8 @@ service ProducerService {
   //
   // Common Error Codes:
   // - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-  // - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)
+  // - INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+  //   agency is an internal agency
   //
   rpc CreateProducerOnboardingURL(CreateProducerOnboardingURLRequest) returns (CreateProducerOnboardingURLResponse) {}
 
@@ -1207,7 +1208,8 @@ service ProducerService {
   // - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
   // - FAILED_PRECONDITION: the agency is a sole proprietor (sync the
   //   underlying producer instead), is retired or in a legal entity change,
-  //   or an NPN change is in progress
+  //   an NPN change is in progress, or an earlier sync of the agency is still
+  //   running (sync again once it finishes)
   //
   rpc SyncAgencyWithNIPR(SyncAgencyWithNIPRRequest) returns (SyncAgencyWithNIPRResponse) {}
 
@@ -1731,6 +1733,8 @@ enum OnboardingStatus {
   ONBOARDING_STATUS_READY_TO_QUOTE = 3;
   // Producer has been terminated and is no longer active.
   ONBOARDING_STATUS_TERMINATED = 4;
+  // Producer left the onboarding process before finishing it.
+  ONBOARDING_STATUS_WITHDRAWN = 5;
 }
 
 // Address represents a physical location with standard address components.
@@ -4126,6 +4130,9 @@ message Producer {
   // This field contains the full organization details including id, name, and contact information.
   // Unset when the producer's agency does not belong to any organization.
   Organization organization = 47;
+
+  // Time the producer was created in Producerflow. Output only.
+  google.protobuf.Timestamp created_at = 48;
 }
 
 // NewProducer represents the data needed to create a new producer in the system.
