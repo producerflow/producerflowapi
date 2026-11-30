@@ -11,7 +11,7 @@ public inline fun producer(block: com.producerflow.producer.v1.ProducerKt.Dsl.()
   com.producerflow.producer.v1.ProducerKt.Dsl._create(com.producerflow.producer.v1.Producer.newBuilder()).apply { block() }._build()
 /**
  * ```
- * Producer represents an insurance producer (agent) with complete licensing
+ * Producer represents an insurance producer with complete licensing
  * information.
  *
  * This message contains comprehensive producer information including:
@@ -731,7 +731,7 @@ public object ProducerKt {
     public class ExternalMetadataProxy private constructor() : com.google.protobuf.kotlin.DslProxy()
     /**
      * ```
-     * ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+     * ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
      * This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
      * reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
      * Common use cases include:
@@ -752,7 +752,7 @@ public object ProducerKt {
       )
     /**
      * ```
-     * ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+     * ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
      * This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
      * reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
      * Common use cases include:
@@ -772,7 +772,7 @@ public object ProducerKt {
        }
     /**
      * ```
-     * ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+     * ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
      * This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
      * reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
      * Common use cases include:
@@ -794,7 +794,7 @@ public object ProducerKt {
        }
     /**
      * ```
-     * ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+     * ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
      * This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
      * reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
      * Common use cases include:
@@ -815,7 +815,7 @@ public object ProducerKt {
        }
     /**
      * ```
-     * ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+     * ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
      * This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
      * reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
      * Common use cases include:
@@ -836,7 +836,7 @@ public object ProducerKt {
        }
     /**
      * ```
-     * ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+     * ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
      * This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
      * reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
      * Common use cases include:
@@ -1143,6 +1143,44 @@ public object ProducerKt {
     }
     public val ProducerKt.Dsl.organizationOrNull: com.producerflow.producer.v1.Organization?
       get() = _builder.organizationOrNull
+
+    /**
+     * ```
+     * Time the producer was created in Producerflow. Output only.
+     * ```
+     *
+     * `.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];`
+     */
+    public var createdAt: com.google.protobuf.Timestamp
+      @JvmName("getCreatedAt")
+      get() = _builder.createdAt
+      @JvmName("setCreatedAt")
+      set(value) {
+        _builder.createdAt = value
+      }
+    /**
+     * ```
+     * Time the producer was created in Producerflow. Output only.
+     * ```
+     *
+     * `.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];`
+     */
+    public fun clearCreatedAt() {
+      _builder.clearCreatedAt()
+    }
+    /**
+     * ```
+     * Time the producer was created in Producerflow. Output only.
+     * ```
+     *
+     * `.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];`
+     * @return Whether the createdAt field is set.
+     */
+    public fun hasCreatedAt(): kotlin.Boolean {
+      return _builder.hasCreatedAt()
+    }
+    public val ProducerKt.Dsl.createdAtOrNull: com.google.protobuf.Timestamp?
+      get() = _builder.createdAtOrNull
   }
   @kotlin.jvm.JvmName("-initializeagency")
   public inline fun agency(block: com.producerflow.producer.v1.ProducerKt.AgencyKt.Dsl.() -> kotlin.Unit): com.producerflow.producer.v1.Producer.Agency =
@@ -1260,7 +1298,7 @@ public object ProducerKt {
       /**
        * ```
        * ExternalMetadata contains additional custom information that the tenant
-       * stores in ProducerFlow's data model for the associated agency. The map
+       * stores in Producerflow's data model for the associated agency. The map
        * key is the metadata field name, and the value is the associated data.
        * Exposed here so callers do not need an extra GetAgency call to read it.
        * ```
@@ -1276,7 +1314,7 @@ public object ProducerKt {
       /**
        * ```
        * ExternalMetadata contains additional custom information that the tenant
-       * stores in ProducerFlow's data model for the associated agency. The map
+       * stores in Producerflow's data model for the associated agency. The map
        * key is the metadata field name, and the value is the associated data.
        * Exposed here so callers do not need an extra GetAgency call to read it.
        * ```
@@ -1291,7 +1329,7 @@ public object ProducerKt {
       /**
        * ```
        * ExternalMetadata contains additional custom information that the tenant
-       * stores in ProducerFlow's data model for the associated agency. The map
+       * stores in Producerflow's data model for the associated agency. The map
        * key is the metadata field name, and the value is the associated data.
        * Exposed here so callers do not need an extra GetAgency call to read it.
        * ```
@@ -1308,7 +1346,7 @@ public object ProducerKt {
       /**
        * ```
        * ExternalMetadata contains additional custom information that the tenant
-       * stores in ProducerFlow's data model for the associated agency. The map
+       * stores in Producerflow's data model for the associated agency. The map
        * key is the metadata field name, and the value is the associated data.
        * Exposed here so callers do not need an extra GetAgency call to read it.
        * ```
@@ -1324,7 +1362,7 @@ public object ProducerKt {
       /**
        * ```
        * ExternalMetadata contains additional custom information that the tenant
-       * stores in ProducerFlow's data model for the associated agency. The map
+       * stores in Producerflow's data model for the associated agency. The map
        * key is the metadata field name, and the value is the associated data.
        * Exposed here so callers do not need an extra GetAgency call to read it.
        * ```
@@ -1340,7 +1378,7 @@ public object ProducerKt {
       /**
        * ```
        * ExternalMetadata contains additional custom information that the tenant
-       * stores in ProducerFlow's data model for the associated agency. The map
+       * stores in Producerflow's data model for the associated agency. The map
        * key is the metadata field name, and the value is the associated data.
        * Exposed here so callers do not need an extra GetAgency call to read it.
        * ```
@@ -1913,7 +1951,7 @@ public object ProducerKt {
         /**
          * ```
          * Indicates whether this is a resident or non-resident license.
-         * Values are typically "Resident" or "Non-Resident".
+         * Values: "RESIDENT" or "NON_RESIDENT".
          * ```
          *
          * `string residency_status = 3 [json_name = "residencyStatus"];`
@@ -1928,7 +1966,7 @@ public object ProducerKt {
         /**
          * ```
          * Indicates whether this is a resident or non-resident license.
-         * Values are typically "Resident" or "Non-Resident".
+         * Values: "RESIDENT" or "NON_RESIDENT".
          * ```
          *
          * `string residency_status = 3 [json_name = "residencyStatus"];`
@@ -2715,8 +2753,8 @@ public object ProducerKt {
 
         /**
          * ```
-         * Deprecated: producers in ProducerFlow are always individuals. NIPR does not
-         * return FEIN for individual agents; this field will always be empty.
+         * Deprecated: producers in Producerflow are always individuals. NIPR does not
+         * return FEIN for individual producers; this field will always be empty.
          * ```
          *
          * `string fein = 7 [json_name = "fein", deprecated = true];`
@@ -2730,8 +2768,8 @@ public object ProducerKt {
           }
         /**
          * ```
-         * Deprecated: producers in ProducerFlow are always individuals. NIPR does not
-         * return FEIN for individual agents; this field will always be empty.
+         * Deprecated: producers in Producerflow are always individuals. NIPR does not
+         * return FEIN for individual producers; this field will always be empty.
          * ```
          *
          * `string fein = 7 [json_name = "fein", deprecated = true];`
@@ -2742,7 +2780,7 @@ public object ProducerKt {
 
         /**
          * ```
-         * Deprecated: producers in ProducerFlow are always individuals. NIPR does not
+         * Deprecated: producers in Producerflow are always individuals. NIPR does not
          * return a company name for individual agents; this field will always be empty.
          * ```
          *
@@ -2757,7 +2795,7 @@ public object ProducerKt {
           }
         /**
          * ```
-         * Deprecated: producers in ProducerFlow are always individuals. NIPR does not
+         * Deprecated: producers in Producerflow are always individuals. NIPR does not
          * return a company name for individual agents; this field will always be empty.
          * ```
          *
@@ -2769,7 +2807,7 @@ public object ProducerKt {
 
         /**
          * ```
-         * Deprecated: producers in ProducerFlow are always individuals. NIPR does not
+         * Deprecated: producers in Producerflow are always individuals. NIPR does not
          * return state of domicile for individual agents; this field will always be empty.
          * ```
          *
@@ -2784,7 +2822,7 @@ public object ProducerKt {
           }
         /**
          * ```
-         * Deprecated: producers in ProducerFlow are always individuals. NIPR does not
+         * Deprecated: producers in Producerflow are always individuals. NIPR does not
          * return state of domicile for individual agents; this field will always be empty.
          * ```
          *
@@ -3945,6 +3983,37 @@ public object ProducerKt {
         public fun clearAgencyAffiliations() {
           _builder.clearAgencyAffiliations()
         }
+
+        /**
+         * ```
+         * Two-letter code of the state that issued this appointment.
+         * NIPR appointments are per state: the same carrier and LOA can appear
+         * once per state the producer is appointed in.
+         * Example: "TX"
+         * ```
+         *
+         * `string state = 12 [json_name = "state"];`
+         */
+        public var state: kotlin.String
+          @JvmName("getState")
+          get() = _builder.state
+          @JvmName("setState")
+          set(value) {
+            _builder.state = value
+          }
+        /**
+         * ```
+         * Two-letter code of the state that issued this appointment.
+         * NIPR appointments are per state: the same carrier and LOA can appear
+         * once per state the producer is appointed in.
+         * Example: "TX"
+         * ```
+         *
+         * `string state = 12 [json_name = "state"];`
+         */
+        public fun clearState() {
+          _builder.clearState()
+        }
       }
     }
   }
@@ -4233,4 +4302,7 @@ public val com.producerflow.producer.v1.ProducerOrBuilder.onboardingStatusUpdate
 
 public val com.producerflow.producer.v1.ProducerOrBuilder.organizationOrNull: com.producerflow.producer.v1.Organization?
   get() = if (hasOrganization()) getOrganization() else null
+
+public val com.producerflow.producer.v1.ProducerOrBuilder.createdAtOrNull: com.google.protobuf.Timestamp?
+  get() = if (hasCreatedAt()) getCreatedAt() else null
 

@@ -5,13 +5,27 @@ import static io.grpc.MethodDescriptor.generateFullMethodName;
 /**
  * <pre>
  * AppointmentService manages license appointments through NIPR.
+ * Terms used throughout this service: a registry state is a state where no
+ * NIPR filing is needed, so an appointment is recorded immediately; a capacity
+ * carrier is a carrier whose has_nipr_integration is false, handled the same
+ * way; a synthetic appointment is one recorded in Producerflow without a
+ * filing because the state does not appoint that kind of entity: a producer's
+ * appointment derived from the agency's in the states that appoint agencies
+ * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+ * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+ * WI), each when enabled for your tenant; an internal agency is your own
+ * tenant's agency. Appointments of
+ * internal agencies are served only once Producerflow enables internal
+ * appointments for your tenant: until then reads of them fail with
+ * FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+ * never lists an internal agency's licenses, whatever the setting.
  * The appointment flow in NIPR is as follows:
  * 1. A new appointment (or termination) is requested for a license number.
  * 2. Some time later, NIPR processes the request and returns the final result.
  * Since NIPR does not return results immediately, RequestAppointment and
  * TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
  * the request is accepted by NIPR. When the appointment is finally processed by
- * NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+ * NIPR, Producerflow will notify via a webhook of the final result. Also, any
  * call from this point on to ListAppointments or GetAppointment will also
  * return the final result.
  * IMPORTANT: Appointments in registry states or with capacity carriers
@@ -20,8 +34,8 @@ import static io.grpc.MethodDescriptor.generateFullMethodName;
  * - RequestAppointment will immediately return APPOINTED status.
  * - TerminateAppointment will immediately return TERMINATED status.
  * Any call to this service must be authenticated using an API key in the
- * request headers. The API key can be found in the ProducerFlow API key
- * section of the ProducerFlow UI and it identifies the tenant that is making
+ * request headers. The API key can be found in the Producerflow API key
+ * section of the Producerflow UI and it identifies the tenant that is making
  * the request.
  * </pre>
  */
@@ -362,13 +376,27 @@ public final class AppointmentServiceGrpc {
   /**
    * <pre>
    * AppointmentService manages license appointments through NIPR.
+   * Terms used throughout this service: a registry state is a state where no
+   * NIPR filing is needed, so an appointment is recorded immediately; a capacity
+   * carrier is a carrier whose has_nipr_integration is false, handled the same
+   * way; a synthetic appointment is one recorded in Producerflow without a
+   * filing because the state does not appoint that kind of entity: a producer's
+   * appointment derived from the agency's in the states that appoint agencies
+   * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+   * WI), each when enabled for your tenant; an internal agency is your own
+   * tenant's agency. Appointments of
+   * internal agencies are served only once Producerflow enables internal
+   * appointments for your tenant: until then reads of them fail with
+   * FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+   * never lists an internal agency's licenses, whatever the setting.
    * The appointment flow in NIPR is as follows:
    * 1. A new appointment (or termination) is requested for a license number.
    * 2. Some time later, NIPR processes the request and returns the final result.
    * Since NIPR does not return results immediately, RequestAppointment and
    * TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
    * the request is accepted by NIPR. When the appointment is finally processed by
-   * NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+   * NIPR, Producerflow will notify via a webhook of the final result. Also, any
    * call from this point on to ListAppointments or GetAppointment will also
    * return the final result.
    * IMPORTANT: Appointments in registry states or with capacity carriers
@@ -377,8 +405,8 @@ public final class AppointmentServiceGrpc {
    * - RequestAppointment will immediately return APPOINTED status.
    * - TerminateAppointment will immediately return TERMINATED status.
    * Any call to this service must be authenticated using an API key in the
-   * request headers. The API key can be found in the ProducerFlow API key
-   * section of the ProducerFlow UI and it identifies the tenant that is making
+   * request headers. The API key can be found in the Producerflow API key
+   * section of the Producerflow UI and it identifies the tenant that is making
    * the request.
    * </pre>
    */
@@ -398,6 +426,15 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with requesting an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee, charged
+     * when the request is filed with NIPR. A request that is not filed is quoted
+     * 0: a registry state, a synthetic producer appointment when synthetic
+     * producer appointments are enabled for your tenant, and a synthetic agency
+     * appointment when synthetic agency appointments are enabled. A carrier
+     * without NIPR integration is still quoted the fees, because this call takes
+     * no carrier, although nothing is charged for it.
+     * Fails with FAILED_PRECONDITION when the license has no resident license
+     * or no fee is configured for it.
      * </pre>
      */
     default void getAppointmentFees(com.producerflow.appointment.v1.GetAppointmentFeesRequest request,
@@ -419,6 +456,11 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with terminating an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee of an
+     * appointed appointment of the license. It is 0 when the termination is not
+     * filed with NIPR (see TerminateAppointment).
+     * Fails with FAILED_PRECONDITION when the license has no appointed
+     * appointment or no resident license.
      * </pre>
      */
     default void getTerminationFees(com.producerflow.appointment.v1.GetTerminationFeesRequest request,
@@ -438,7 +480,18 @@ public final class AppointmentServiceGrpc {
 
     /**
      * <pre>
-     * Returns a list of licenses that are eligible to be appointed.
+     * Returns the licenses that can be appointed right now, one entry per
+     * license and carrier pair; pass an entry's license_id and carrier_id to
+     * RequestAppointment.
+     * A license is eligible when it is active and unexpired, its owner's NIPR
+     * sync is active, a carrier enabled for your tenant accepts the license's
+     * state, class, entity type and at least one active line of authority, no
+     * appointment exists yet for that license and carrier, and the owner is not
+     * already appointed or terminated with that carrier in that state on
+     * another license. For an agency only
+     * the agency's own licenses are returned, not its producers'. An unknown
+     * owner, an owner of another tenant, or an internal agency yields an empty
+     * list rather than an error.
      * </pre>
      */
     default void listEligibleLicenses(com.producerflow.appointment.v1.ListEligibleLicensesRequest request,
@@ -455,27 +508,45 @@ public final class AppointmentServiceGrpc {
      * Processing behavior varies based on the license state and carrier NIPR
      * integration:
      * For NIPR-integrated carriers in non-registry states:
-     * - If the request is accepted by NIPR, the appointment will have
+     * - The request is filed with NIPR and the appointment is returned with
      *   IN_PROGRESS processing status.
-     * - If rejected, it will have REJECTED status and reasons will be provided
-     *   in not_eligible_reasons.
-     * - Final result will be delivered via webhook when NIPR completes
-     *   processing.
-     * For registry states or capacity carriers (carriers without NIPR
-     * integration):
-     * - The appointment is processed automatically and immediately.
-     * - Returns APPOINTED status immediately upon successful processing.
+     * - NIPR processes it later. The final result, APPOINTED or REJECTED,
+     *   arrives through the appointment.updated webhook event and is visible
+     *   through GetAppointment and ListAppointments.
+     * - A request that cannot be filed fails with one of the errors below; the
+     *   call never returns REJECTED itself.
+     * For registry states (states that need no NIPR filing), carriers without
+     * NIPR integration, and synthetic agency appointments:
+     * - The appointment is recorded immediately with APPOINTED status.
+     * In CA, DC, HI, KY, LA, MA, MT, UT and WA only agencies are appointed and
+     * producers inherit the agency's appointment. When synthetic producer
+     * appointments are enabled for your tenant, a request for a producer there
+     * fails with INVALID_ARGUMENT unless the producer is a sole proprietor;
+     * otherwise the request is filed with NIPR.
      * Requesting an appointment that already exists for the same license and
      * carrier is refused with ALREADY_EXISTS, unless that appointment is
      * TERMINATED or REJECTED. Both of those are sent to the state again, reusing
-     * the existing appointment's ID and moving it back to IN_PROGRESS, so the
-     * result reads the same as a first request.
+     * the existing appointment's ID and moving it back to IN_PROGRESS (or to
+     * APPOINTED at once for a registry state or a carrier without NIPR
+     * integration), so the result reads the same as a first request.
      * Before re-sending a REJECTED appointment, fix whatever caused the
      * rejection: an unchanged appointment gets the same answer from the state
      * and is charged again.
      * Either re-send is refused when the underlying license is inactive or
      * expired, since the state would reject it anyway, and when a NIPR
      * transaction is already in flight for the appointment.
+     * Errors:
+     * - NOT_FOUND: the license or carrier does not exist for your tenant.
+     * - ALREADY_EXISTS: an appointment for this license and carrier exists and
+     *   is not TERMINATED or REJECTED.
+     * - FAILED_PRECONDITION: the carrier is disabled, the agency is retired or
+     *   in a legal entity change, the license has no resident license, the
+     *   license class cannot be appointed electronically in its state, a
+     *   re-send targets an inactive or expired license, a NIPR transaction is
+     *   already in progress, or the filing fails validation before it is sent.
+     * - INVALID_ARGUMENT: a producer appointment in a state that appoints
+     *   agencies only.
+     * - UNAVAILABLE: NIPR is in maintenance; retry later.
      * </pre>
      */
     default void requestAppointment(com.producerflow.appointment.v1.RequestAppointmentRequest request,
@@ -497,12 +568,15 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If rejected by NIPR, the appointment remains in its current status.
+     * - If NIPR rejects the termination it is not applied: the appointment stays
+     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
+     *   GetAppointment and contact support to resolve it.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
-     * integration), or synthetic appointments:
-     * - The termination is processed automatically and immediately.
+     * integration), synthetic appointments, or an appointment the state has
+     * already reported as terminated (risk reason STATE_APPOINTMENT_TERMINATED):
+     * - The termination is recorded immediately, with no NIPR filing and no fee.
      * - Returns TERMINATED status immediately upon successful processing.
      * Important considerations:
      * - Termination is permanent and cannot be undone.
@@ -543,13 +617,27 @@ public final class AppointmentServiceGrpc {
    * Base class for the server implementation of the service AppointmentService.
    * <pre>
    * AppointmentService manages license appointments through NIPR.
+   * Terms used throughout this service: a registry state is a state where no
+   * NIPR filing is needed, so an appointment is recorded immediately; a capacity
+   * carrier is a carrier whose has_nipr_integration is false, handled the same
+   * way; a synthetic appointment is one recorded in Producerflow without a
+   * filing because the state does not appoint that kind of entity: a producer's
+   * appointment derived from the agency's in the states that appoint agencies
+   * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+   * WI), each when enabled for your tenant; an internal agency is your own
+   * tenant's agency. Appointments of
+   * internal agencies are served only once Producerflow enables internal
+   * appointments for your tenant: until then reads of them fail with
+   * FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+   * never lists an internal agency's licenses, whatever the setting.
    * The appointment flow in NIPR is as follows:
    * 1. A new appointment (or termination) is requested for a license number.
    * 2. Some time later, NIPR processes the request and returns the final result.
    * Since NIPR does not return results immediately, RequestAppointment and
    * TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
    * the request is accepted by NIPR. When the appointment is finally processed by
-   * NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+   * NIPR, Producerflow will notify via a webhook of the final result. Also, any
    * call from this point on to ListAppointments or GetAppointment will also
    * return the final result.
    * IMPORTANT: Appointments in registry states or with capacity carriers
@@ -558,8 +646,8 @@ public final class AppointmentServiceGrpc {
    * - RequestAppointment will immediately return APPOINTED status.
    * - TerminateAppointment will immediately return TERMINATED status.
    * Any call to this service must be authenticated using an API key in the
-   * request headers. The API key can be found in the ProducerFlow API key
-   * section of the ProducerFlow UI and it identifies the tenant that is making
+   * request headers. The API key can be found in the Producerflow API key
+   * section of the Producerflow UI and it identifies the tenant that is making
    * the request.
    * </pre>
    */
@@ -575,13 +663,27 @@ public final class AppointmentServiceGrpc {
    * A stub to allow clients to do asynchronous rpc calls to service AppointmentService.
    * <pre>
    * AppointmentService manages license appointments through NIPR.
+   * Terms used throughout this service: a registry state is a state where no
+   * NIPR filing is needed, so an appointment is recorded immediately; a capacity
+   * carrier is a carrier whose has_nipr_integration is false, handled the same
+   * way; a synthetic appointment is one recorded in Producerflow without a
+   * filing because the state does not appoint that kind of entity: a producer's
+   * appointment derived from the agency's in the states that appoint agencies
+   * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+   * WI), each when enabled for your tenant; an internal agency is your own
+   * tenant's agency. Appointments of
+   * internal agencies are served only once Producerflow enables internal
+   * appointments for your tenant: until then reads of them fail with
+   * FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+   * never lists an internal agency's licenses, whatever the setting.
    * The appointment flow in NIPR is as follows:
    * 1. A new appointment (or termination) is requested for a license number.
    * 2. Some time later, NIPR processes the request and returns the final result.
    * Since NIPR does not return results immediately, RequestAppointment and
    * TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
    * the request is accepted by NIPR. When the appointment is finally processed by
-   * NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+   * NIPR, Producerflow will notify via a webhook of the final result. Also, any
    * call from this point on to ListAppointments or GetAppointment will also
    * return the final result.
    * IMPORTANT: Appointments in registry states or with capacity carriers
@@ -590,8 +692,8 @@ public final class AppointmentServiceGrpc {
    * - RequestAppointment will immediately return APPOINTED status.
    * - TerminateAppointment will immediately return TERMINATED status.
    * Any call to this service must be authenticated using an API key in the
-   * request headers. The API key can be found in the ProducerFlow API key
-   * section of the ProducerFlow UI and it identifies the tenant that is making
+   * request headers. The API key can be found in the Producerflow API key
+   * section of the Producerflow UI and it identifies the tenant that is making
    * the request.
    * </pre>
    */
@@ -623,6 +725,15 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with requesting an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee, charged
+     * when the request is filed with NIPR. A request that is not filed is quoted
+     * 0: a registry state, a synthetic producer appointment when synthetic
+     * producer appointments are enabled for your tenant, and a synthetic agency
+     * appointment when synthetic agency appointments are enabled. A carrier
+     * without NIPR integration is still quoted the fees, because this call takes
+     * no carrier, although nothing is charged for it.
+     * Fails with FAILED_PRECONDITION when the license has no resident license
+     * or no fee is configured for it.
      * </pre>
      */
     public void getAppointmentFees(com.producerflow.appointment.v1.GetAppointmentFeesRequest request,
@@ -646,6 +757,11 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with terminating an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee of an
+     * appointed appointment of the license. It is 0 when the termination is not
+     * filed with NIPR (see TerminateAppointment).
+     * Fails with FAILED_PRECONDITION when the license has no appointed
+     * appointment or no resident license.
      * </pre>
      */
     public void getTerminationFees(com.producerflow.appointment.v1.GetTerminationFeesRequest request,
@@ -667,7 +783,18 @@ public final class AppointmentServiceGrpc {
 
     /**
      * <pre>
-     * Returns a list of licenses that are eligible to be appointed.
+     * Returns the licenses that can be appointed right now, one entry per
+     * license and carrier pair; pass an entry's license_id and carrier_id to
+     * RequestAppointment.
+     * A license is eligible when it is active and unexpired, its owner's NIPR
+     * sync is active, a carrier enabled for your tenant accepts the license's
+     * state, class, entity type and at least one active line of authority, no
+     * appointment exists yet for that license and carrier, and the owner is not
+     * already appointed or terminated with that carrier in that state on
+     * another license. For an agency only
+     * the agency's own licenses are returned, not its producers'. An unknown
+     * owner, an owner of another tenant, or an internal agency yields an empty
+     * list rather than an error.
      * </pre>
      */
     public void listEligibleLicenses(com.producerflow.appointment.v1.ListEligibleLicensesRequest request,
@@ -685,27 +812,45 @@ public final class AppointmentServiceGrpc {
      * Processing behavior varies based on the license state and carrier NIPR
      * integration:
      * For NIPR-integrated carriers in non-registry states:
-     * - If the request is accepted by NIPR, the appointment will have
+     * - The request is filed with NIPR and the appointment is returned with
      *   IN_PROGRESS processing status.
-     * - If rejected, it will have REJECTED status and reasons will be provided
-     *   in not_eligible_reasons.
-     * - Final result will be delivered via webhook when NIPR completes
-     *   processing.
-     * For registry states or capacity carriers (carriers without NIPR
-     * integration):
-     * - The appointment is processed automatically and immediately.
-     * - Returns APPOINTED status immediately upon successful processing.
+     * - NIPR processes it later. The final result, APPOINTED or REJECTED,
+     *   arrives through the appointment.updated webhook event and is visible
+     *   through GetAppointment and ListAppointments.
+     * - A request that cannot be filed fails with one of the errors below; the
+     *   call never returns REJECTED itself.
+     * For registry states (states that need no NIPR filing), carriers without
+     * NIPR integration, and synthetic agency appointments:
+     * - The appointment is recorded immediately with APPOINTED status.
+     * In CA, DC, HI, KY, LA, MA, MT, UT and WA only agencies are appointed and
+     * producers inherit the agency's appointment. When synthetic producer
+     * appointments are enabled for your tenant, a request for a producer there
+     * fails with INVALID_ARGUMENT unless the producer is a sole proprietor;
+     * otherwise the request is filed with NIPR.
      * Requesting an appointment that already exists for the same license and
      * carrier is refused with ALREADY_EXISTS, unless that appointment is
      * TERMINATED or REJECTED. Both of those are sent to the state again, reusing
-     * the existing appointment's ID and moving it back to IN_PROGRESS, so the
-     * result reads the same as a first request.
+     * the existing appointment's ID and moving it back to IN_PROGRESS (or to
+     * APPOINTED at once for a registry state or a carrier without NIPR
+     * integration), so the result reads the same as a first request.
      * Before re-sending a REJECTED appointment, fix whatever caused the
      * rejection: an unchanged appointment gets the same answer from the state
      * and is charged again.
      * Either re-send is refused when the underlying license is inactive or
      * expired, since the state would reject it anyway, and when a NIPR
      * transaction is already in flight for the appointment.
+     * Errors:
+     * - NOT_FOUND: the license or carrier does not exist for your tenant.
+     * - ALREADY_EXISTS: an appointment for this license and carrier exists and
+     *   is not TERMINATED or REJECTED.
+     * - FAILED_PRECONDITION: the carrier is disabled, the agency is retired or
+     *   in a legal entity change, the license has no resident license, the
+     *   license class cannot be appointed electronically in its state, a
+     *   re-send targets an inactive or expired license, a NIPR transaction is
+     *   already in progress, or the filing fails validation before it is sent.
+     * - INVALID_ARGUMENT: a producer appointment in a state that appoints
+     *   agencies only.
+     * - UNAVAILABLE: NIPR is in maintenance; retry later.
      * </pre>
      */
     public void requestAppointment(com.producerflow.appointment.v1.RequestAppointmentRequest request,
@@ -728,12 +873,15 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If rejected by NIPR, the appointment remains in its current status.
+     * - If NIPR rejects the termination it is not applied: the appointment stays
+     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
+     *   GetAppointment and contact support to resolve it.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
-     * integration), or synthetic appointments:
-     * - The termination is processed automatically and immediately.
+     * integration), synthetic appointments, or an appointment the state has
+     * already reported as terminated (risk reason STATE_APPOINTMENT_TERMINATED):
+     * - The termination is recorded immediately, with no NIPR filing and no fee.
      * - Returns TERMINATED status immediately upon successful processing.
      * Important considerations:
      * - Termination is permanent and cannot be undone.
@@ -776,13 +924,27 @@ public final class AppointmentServiceGrpc {
    * A stub to allow clients to do synchronous rpc calls to service AppointmentService.
    * <pre>
    * AppointmentService manages license appointments through NIPR.
+   * Terms used throughout this service: a registry state is a state where no
+   * NIPR filing is needed, so an appointment is recorded immediately; a capacity
+   * carrier is a carrier whose has_nipr_integration is false, handled the same
+   * way; a synthetic appointment is one recorded in Producerflow without a
+   * filing because the state does not appoint that kind of entity: a producer's
+   * appointment derived from the agency's in the states that appoint agencies
+   * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+   * WI), each when enabled for your tenant; an internal agency is your own
+   * tenant's agency. Appointments of
+   * internal agencies are served only once Producerflow enables internal
+   * appointments for your tenant: until then reads of them fail with
+   * FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+   * never lists an internal agency's licenses, whatever the setting.
    * The appointment flow in NIPR is as follows:
    * 1. A new appointment (or termination) is requested for a license number.
    * 2. Some time later, NIPR processes the request and returns the final result.
    * Since NIPR does not return results immediately, RequestAppointment and
    * TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
    * the request is accepted by NIPR. When the appointment is finally processed by
-   * NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+   * NIPR, Producerflow will notify via a webhook of the final result. Also, any
    * call from this point on to ListAppointments or GetAppointment will also
    * return the final result.
    * IMPORTANT: Appointments in registry states or with capacity carriers
@@ -791,8 +953,8 @@ public final class AppointmentServiceGrpc {
    * - RequestAppointment will immediately return APPOINTED status.
    * - TerminateAppointment will immediately return TERMINATED status.
    * Any call to this service must be authenticated using an API key in the
-   * request headers. The API key can be found in the ProducerFlow API key
-   * section of the ProducerFlow UI and it identifies the tenant that is making
+   * request headers. The API key can be found in the Producerflow API key
+   * section of the Producerflow UI and it identifies the tenant that is making
    * the request.
    * </pre>
    */
@@ -823,6 +985,15 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with requesting an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee, charged
+     * when the request is filed with NIPR. A request that is not filed is quoted
+     * 0: a registry state, a synthetic producer appointment when synthetic
+     * producer appointments are enabled for your tenant, and a synthetic agency
+     * appointment when synthetic agency appointments are enabled. A carrier
+     * without NIPR integration is still quoted the fees, because this call takes
+     * no carrier, although nothing is charged for it.
+     * Fails with FAILED_PRECONDITION when the license has no resident license
+     * or no fee is configured for it.
      * </pre>
      */
     public com.producerflow.appointment.v1.GetAppointmentFeesResponse getAppointmentFees(com.producerflow.appointment.v1.GetAppointmentFeesRequest request) {
@@ -844,6 +1015,11 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with terminating an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee of an
+     * appointed appointment of the license. It is 0 when the termination is not
+     * filed with NIPR (see TerminateAppointment).
+     * Fails with FAILED_PRECONDITION when the license has no appointed
+     * appointment or no resident license.
      * </pre>
      */
     public com.producerflow.appointment.v1.GetTerminationFeesResponse getTerminationFees(com.producerflow.appointment.v1.GetTerminationFeesRequest request) {
@@ -863,7 +1039,18 @@ public final class AppointmentServiceGrpc {
 
     /**
      * <pre>
-     * Returns a list of licenses that are eligible to be appointed.
+     * Returns the licenses that can be appointed right now, one entry per
+     * license and carrier pair; pass an entry's license_id and carrier_id to
+     * RequestAppointment.
+     * A license is eligible when it is active and unexpired, its owner's NIPR
+     * sync is active, a carrier enabled for your tenant accepts the license's
+     * state, class, entity type and at least one active line of authority, no
+     * appointment exists yet for that license and carrier, and the owner is not
+     * already appointed or terminated with that carrier in that state on
+     * another license. For an agency only
+     * the agency's own licenses are returned, not its producers'. An unknown
+     * owner, an owner of another tenant, or an internal agency yields an empty
+     * list rather than an error.
      * </pre>
      */
     public com.producerflow.appointment.v1.ListEligibleLicensesResponse listEligibleLicenses(com.producerflow.appointment.v1.ListEligibleLicensesRequest request) {
@@ -880,27 +1067,45 @@ public final class AppointmentServiceGrpc {
      * Processing behavior varies based on the license state and carrier NIPR
      * integration:
      * For NIPR-integrated carriers in non-registry states:
-     * - If the request is accepted by NIPR, the appointment will have
+     * - The request is filed with NIPR and the appointment is returned with
      *   IN_PROGRESS processing status.
-     * - If rejected, it will have REJECTED status and reasons will be provided
-     *   in not_eligible_reasons.
-     * - Final result will be delivered via webhook when NIPR completes
-     *   processing.
-     * For registry states or capacity carriers (carriers without NIPR
-     * integration):
-     * - The appointment is processed automatically and immediately.
-     * - Returns APPOINTED status immediately upon successful processing.
+     * - NIPR processes it later. The final result, APPOINTED or REJECTED,
+     *   arrives through the appointment.updated webhook event and is visible
+     *   through GetAppointment and ListAppointments.
+     * - A request that cannot be filed fails with one of the errors below; the
+     *   call never returns REJECTED itself.
+     * For registry states (states that need no NIPR filing), carriers without
+     * NIPR integration, and synthetic agency appointments:
+     * - The appointment is recorded immediately with APPOINTED status.
+     * In CA, DC, HI, KY, LA, MA, MT, UT and WA only agencies are appointed and
+     * producers inherit the agency's appointment. When synthetic producer
+     * appointments are enabled for your tenant, a request for a producer there
+     * fails with INVALID_ARGUMENT unless the producer is a sole proprietor;
+     * otherwise the request is filed with NIPR.
      * Requesting an appointment that already exists for the same license and
      * carrier is refused with ALREADY_EXISTS, unless that appointment is
      * TERMINATED or REJECTED. Both of those are sent to the state again, reusing
-     * the existing appointment's ID and moving it back to IN_PROGRESS, so the
-     * result reads the same as a first request.
+     * the existing appointment's ID and moving it back to IN_PROGRESS (or to
+     * APPOINTED at once for a registry state or a carrier without NIPR
+     * integration), so the result reads the same as a first request.
      * Before re-sending a REJECTED appointment, fix whatever caused the
      * rejection: an unchanged appointment gets the same answer from the state
      * and is charged again.
      * Either re-send is refused when the underlying license is inactive or
      * expired, since the state would reject it anyway, and when a NIPR
      * transaction is already in flight for the appointment.
+     * Errors:
+     * - NOT_FOUND: the license or carrier does not exist for your tenant.
+     * - ALREADY_EXISTS: an appointment for this license and carrier exists and
+     *   is not TERMINATED or REJECTED.
+     * - FAILED_PRECONDITION: the carrier is disabled, the agency is retired or
+     *   in a legal entity change, the license has no resident license, the
+     *   license class cannot be appointed electronically in its state, a
+     *   re-send targets an inactive or expired license, a NIPR transaction is
+     *   already in progress, or the filing fails validation before it is sent.
+     * - INVALID_ARGUMENT: a producer appointment in a state that appoints
+     *   agencies only.
+     * - UNAVAILABLE: NIPR is in maintenance; retry later.
      * </pre>
      */
     public com.producerflow.appointment.v1.RequestAppointmentResponse requestAppointment(com.producerflow.appointment.v1.RequestAppointmentRequest request) {
@@ -922,12 +1127,15 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If rejected by NIPR, the appointment remains in its current status.
+     * - If NIPR rejects the termination it is not applied: the appointment stays
+     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
+     *   GetAppointment and contact support to resolve it.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
-     * integration), or synthetic appointments:
-     * - The termination is processed automatically and immediately.
+     * integration), synthetic appointments, or an appointment the state has
+     * already reported as terminated (risk reason STATE_APPOINTMENT_TERMINATED):
+     * - The termination is recorded immediately, with no NIPR filing and no fee.
      * - Returns TERMINATED status immediately upon successful processing.
      * Important considerations:
      * - Termination is permanent and cannot be undone.
@@ -968,13 +1176,27 @@ public final class AppointmentServiceGrpc {
    * A stub to allow clients to do ListenableFuture-style rpc calls to service AppointmentService.
    * <pre>
    * AppointmentService manages license appointments through NIPR.
+   * Terms used throughout this service: a registry state is a state where no
+   * NIPR filing is needed, so an appointment is recorded immediately; a capacity
+   * carrier is a carrier whose has_nipr_integration is false, handled the same
+   * way; a synthetic appointment is one recorded in Producerflow without a
+   * filing because the state does not appoint that kind of entity: a producer's
+   * appointment derived from the agency's in the states that appoint agencies
+   * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+   * WI), each when enabled for your tenant; an internal agency is your own
+   * tenant's agency. Appointments of
+   * internal agencies are served only once Producerflow enables internal
+   * appointments for your tenant: until then reads of them fail with
+   * FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+   * never lists an internal agency's licenses, whatever the setting.
    * The appointment flow in NIPR is as follows:
    * 1. A new appointment (or termination) is requested for a license number.
    * 2. Some time later, NIPR processes the request and returns the final result.
    * Since NIPR does not return results immediately, RequestAppointment and
    * TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
    * the request is accepted by NIPR. When the appointment is finally processed by
-   * NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+   * NIPR, Producerflow will notify via a webhook of the final result. Also, any
    * call from this point on to ListAppointments or GetAppointment will also
    * return the final result.
    * IMPORTANT: Appointments in registry states or with capacity carriers
@@ -983,8 +1205,8 @@ public final class AppointmentServiceGrpc {
    * - RequestAppointment will immediately return APPOINTED status.
    * - TerminateAppointment will immediately return TERMINATED status.
    * Any call to this service must be authenticated using an API key in the
-   * request headers. The API key can be found in the ProducerFlow API key
-   * section of the ProducerFlow UI and it identifies the tenant that is making
+   * request headers. The API key can be found in the Producerflow API key
+   * section of the Producerflow UI and it identifies the tenant that is making
    * the request.
    * </pre>
    */
@@ -1016,6 +1238,15 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with requesting an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee, charged
+     * when the request is filed with NIPR. A request that is not filed is quoted
+     * 0: a registry state, a synthetic producer appointment when synthetic
+     * producer appointments are enabled for your tenant, and a synthetic agency
+     * appointment when synthetic agency appointments are enabled. A carrier
+     * without NIPR integration is still quoted the fees, because this call takes
+     * no carrier, although nothing is charged for it.
+     * Fails with FAILED_PRECONDITION when the license has no resident license
+     * or no fee is configured for it.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.producerflow.appointment.v1.GetAppointmentFeesResponse> getAppointmentFees(
@@ -1039,6 +1270,11 @@ public final class AppointmentServiceGrpc {
      * <pre>
      * Retrieves the total fees associated with terminating an appointment for the given license.
      * Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+     * The quote is the state filing fee plus the NIPR transaction fee of an
+     * appointed appointment of the license. It is 0 when the termination is not
+     * filed with NIPR (see TerminateAppointment).
+     * Fails with FAILED_PRECONDITION when the license has no appointed
+     * appointment or no resident license.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.producerflow.appointment.v1.GetTerminationFeesResponse> getTerminationFees(
@@ -1060,7 +1296,18 @@ public final class AppointmentServiceGrpc {
 
     /**
      * <pre>
-     * Returns a list of licenses that are eligible to be appointed.
+     * Returns the licenses that can be appointed right now, one entry per
+     * license and carrier pair; pass an entry's license_id and carrier_id to
+     * RequestAppointment.
+     * A license is eligible when it is active and unexpired, its owner's NIPR
+     * sync is active, a carrier enabled for your tenant accepts the license's
+     * state, class, entity type and at least one active line of authority, no
+     * appointment exists yet for that license and carrier, and the owner is not
+     * already appointed or terminated with that carrier in that state on
+     * another license. For an agency only
+     * the agency's own licenses are returned, not its producers'. An unknown
+     * owner, an owner of another tenant, or an internal agency yields an empty
+     * list rather than an error.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.producerflow.appointment.v1.ListEligibleLicensesResponse> listEligibleLicenses(
@@ -1078,27 +1325,45 @@ public final class AppointmentServiceGrpc {
      * Processing behavior varies based on the license state and carrier NIPR
      * integration:
      * For NIPR-integrated carriers in non-registry states:
-     * - If the request is accepted by NIPR, the appointment will have
+     * - The request is filed with NIPR and the appointment is returned with
      *   IN_PROGRESS processing status.
-     * - If rejected, it will have REJECTED status and reasons will be provided
-     *   in not_eligible_reasons.
-     * - Final result will be delivered via webhook when NIPR completes
-     *   processing.
-     * For registry states or capacity carriers (carriers without NIPR
-     * integration):
-     * - The appointment is processed automatically and immediately.
-     * - Returns APPOINTED status immediately upon successful processing.
+     * - NIPR processes it later. The final result, APPOINTED or REJECTED,
+     *   arrives through the appointment.updated webhook event and is visible
+     *   through GetAppointment and ListAppointments.
+     * - A request that cannot be filed fails with one of the errors below; the
+     *   call never returns REJECTED itself.
+     * For registry states (states that need no NIPR filing), carriers without
+     * NIPR integration, and synthetic agency appointments:
+     * - The appointment is recorded immediately with APPOINTED status.
+     * In CA, DC, HI, KY, LA, MA, MT, UT and WA only agencies are appointed and
+     * producers inherit the agency's appointment. When synthetic producer
+     * appointments are enabled for your tenant, a request for a producer there
+     * fails with INVALID_ARGUMENT unless the producer is a sole proprietor;
+     * otherwise the request is filed with NIPR.
      * Requesting an appointment that already exists for the same license and
      * carrier is refused with ALREADY_EXISTS, unless that appointment is
      * TERMINATED or REJECTED. Both of those are sent to the state again, reusing
-     * the existing appointment's ID and moving it back to IN_PROGRESS, so the
-     * result reads the same as a first request.
+     * the existing appointment's ID and moving it back to IN_PROGRESS (or to
+     * APPOINTED at once for a registry state or a carrier without NIPR
+     * integration), so the result reads the same as a first request.
      * Before re-sending a REJECTED appointment, fix whatever caused the
      * rejection: an unchanged appointment gets the same answer from the state
      * and is charged again.
      * Either re-send is refused when the underlying license is inactive or
      * expired, since the state would reject it anyway, and when a NIPR
      * transaction is already in flight for the appointment.
+     * Errors:
+     * - NOT_FOUND: the license or carrier does not exist for your tenant.
+     * - ALREADY_EXISTS: an appointment for this license and carrier exists and
+     *   is not TERMINATED or REJECTED.
+     * - FAILED_PRECONDITION: the carrier is disabled, the agency is retired or
+     *   in a legal entity change, the license has no resident license, the
+     *   license class cannot be appointed electronically in its state, a
+     *   re-send targets an inactive or expired license, a NIPR transaction is
+     *   already in progress, or the filing fails validation before it is sent.
+     * - INVALID_ARGUMENT: a producer appointment in a state that appoints
+     *   agencies only.
+     * - UNAVAILABLE: NIPR is in maintenance; retry later.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.producerflow.appointment.v1.RequestAppointmentResponse> requestAppointment(
@@ -1121,12 +1386,15 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If rejected by NIPR, the appointment remains in its current status.
+     * - If NIPR rejects the termination it is not applied: the appointment stays
+     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
+     *   GetAppointment and contact support to resolve it.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
-     * integration), or synthetic appointments:
-     * - The termination is processed automatically and immediately.
+     * integration), synthetic appointments, or an appointment the state has
+     * already reported as terminated (risk reason STATE_APPOINTMENT_TERMINATED):
+     * - The termination is recorded immediately, with no NIPR filing and no fee.
      * - Returns TERMINATED status immediately upon successful processing.
      * Important considerations:
      * - Termination is permanent and cannot be undone.

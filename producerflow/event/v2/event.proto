@@ -1,0 +1,141 @@
+syntax = "proto3";
+
+package producerflow.event.v2;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/producerflow/mono/gen/go/producerflow/event/v2;eventv2";
+
+// EventService reads the log of changes to the account of the tenant the API
+// key belongs to: which resource changed, which of its fields, and what each
+// one changed to. Current state comes from the resource APIs; the log says what to
+// read again.
+//
+// A consumer deduplicates on the event id, applies events in the order they
+// are returned, persists the checkpoint every response carries and passes it
+// back, and ignores an event type or a field it does not recognise.
+service EventService {
+  // ListEvents returns the events after a checkpoint, in log order. Without a
+  // checkpoint it returns no events and the present position: take it before
+  // reading current state through the resource APIs, then read forward from
+  // it.
+  //
+  // The log returns the events of the kinds of resource the API reads, so an
+  // event never names a resource that cannot be read. An update whose every
+  // change is to a field the resource does not carry says nothing to apply,
+  // and is not returned.
+  //
+  // The log can be read 30 days back. A checkpoint older than that is
+  // OUT_OF_RANGE: read current state again and take a new checkpoint. A
+  // checkpoint that cannot be read, or one ahead of the log, is
+  // INVALID_ARGUMENT.
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse) {}
+
+  // GetEvent returns one event by id. NOT_FOUND means the tenant has no such
+  // event in the last 30 days that ListEvents returns.
+  rpc GetEvent(GetEventRequest) returns (GetEventResponse) {}
+}
+
+// Event records that a resource changed: its name, the fields that changed
+// and the value each one now holds. It names no other resource; a resource
+// the changed one refers to appears as the value of the field that refers to
+// it.
+message Event {
+  // A UUID, unique and stable: the key to deduplicate on.
+  string id = 1;
+
+  // "<object>.<action>", for example "agency.updated". The object is the kind
+  // of resource the event is about, the singular of the resource in snake
+  // case, so read the kind here and never from the resource name. Both halves
+  // can grow: ignore a type you do not handle.
+  string event_type = 2;
+
+  // Where the change came from: ProducerFlowAPI, ProducerFlowPortal,
+  // ProducerFlowSupport, ProducerPass, NIPR, Salesforce or BindHQ. More can be
+  // added. Empty when the change recorded none.
+  string origin = 3;
+
+  // Time the change was committed. Events committed together share it, so it
+  // orders the log but does not name a position in it: the checkpoint does.
+  google.protobuf.Timestamp create_time = 4;
+
+  // Resource name of the resource the event is about, for example
+  // "agencies/5b2f8d1c".
+  string resource = 5 [(google.api.resource_reference) = {type: "*"}];
+
+  // Fields of the resource that changed, each with the value it now holds.
+  // It can be empty, as on an event that says the resource was deleted.
+  repeated FieldChange changes = 6;
+
+  // Context of the change that is not a field of the resource, on the event
+  // types that document it. No event type documents any yet.
+  google.protobuf.Struct event_data = 7;
+}
+
+// FieldChange is one field of the resource and the value it now holds.
+message FieldChange {
+  // Name of the field on the resource, in snake case, for example
+  // "display_name".
+  string field = 1;
+
+  // Value the field now holds, as a read of the resource returns it. A null
+  // value means the field was cleared. No value at all means the value is
+  // withheld: read the resource to get it.
+  google.protobuf.Value value = 2;
+}
+
+// Request message for ListEvents.
+message ListEventsRequest {
+  // Position to read from, as returned by an earlier response. Omit it to
+  // take the present position.
+  string checkpoint = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Maximum number of events to return. 0 means 100; the maximum is 1000.
+  // Events committed together are never split across responses, so a
+  // response can hold more when a single commit does.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32 = {
+      gte: 0
+      lte: 1000
+    }
+  ];
+}
+
+// Response message for ListEvents.
+message ListEventsResponse {
+  // Events after the requested checkpoint, in log order. Among events
+  // committed together, an entity's events come before those of the entities
+  // that belong to it, except deletions, which come last and in the reverse
+  // order. A consumer that replays an older checkpoint sees events again, so
+  // deduplicate on id.
+  repeated Event events = 1;
+
+  // Position this read reached, set on every response. Persist it and pass it
+  // back.
+  string checkpoint = 2;
+
+  // Whether more events follow the returned checkpoint. A response can hold
+  // no events while it is true: keep reading until it is false. False means
+  // caught up, not that nothing further will arrive.
+  bool has_more = 3;
+}
+
+// Request message for GetEvent.
+message GetEventRequest {
+  // ID of the event.
+  string id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// Response message for GetEvent.
+message GetEventResponse {
+  // The event.
+  Event event = 1;
+}

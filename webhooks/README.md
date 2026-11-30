@@ -70,6 +70,7 @@ Triggered when producer/agent data is created, updated, or synchronized.
 **Key Data Included:**
 
 - Personal information (name, contact details, addresses)
+- Tenant-defined producer role (role), present on creation and resync when set, and on updates only when it changes
 - National Producer Number (NPN) and agency associations
 - Assigned physical locations where the producer operates
 - Background check results from Accurate Background
@@ -187,7 +188,7 @@ The `event_type` field follows a consistent pattern: `{object}.{action}`. Here a
 |------------|-------------|
 | `agency.created` | A new agency record was created |
 | `agency.updated` | An existing agency record was modified |
-| `agency.retired` | An agency retired and its NIPR sync stopped. `replacement_agency_id` is present when another agency replaced it in a legal entity change. A producer that moved out is sent as its own `producer.transferred` event |
+| `agency.retired` | An agency retired and its NIPR sync stopped. `replacement_agency_id` is present when another agency replaced it in a legal entity change. `reason_note` is present when the reason is `other` and the user described what happened. A producer that moved out is sent as its own `producer.transferred` event |
 | `producer.created` | A new producer record was created |
 | `producer.updated` | An existing producer record was modified |
 | `producer.transferred` | A producer was moved from one agency to another within the same tenant. `agency_id` is the target agency; `source_agency_id` is the previous agency |

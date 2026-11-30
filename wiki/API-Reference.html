@@ -503,6 +503,8 @@
                 
                   <li><a href="#producerflow.producer.v1.ProducerService.LookupNPNByFEIN">LookupNPNByFEIN</a></li>
                 
+                  <li><a href="#producerflow.producer.v1.ProducerService.LookupNPNByLicense">LookupNPNByLicense</a></li>
+                
                   <li><a href="#producerflow.producer.v1.ProducerService.ResyncProducer">ResyncProducer</a></li>
                 
                   <li><a href="#producerflow.producer.v1.ProducerService.ResyncAgency">ResyncAgency</a></li>
@@ -555,6 +557,19 @@
                   <li><a href="#producerflow.appointment.v1.AppointmentService.TerminateAppointment">TerminateAppointment</a></li>
                 
                   <li><a href="#producerflow.appointment.v1.AppointmentService.ListTerminationReasons">ListTerminationReasons</a></li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li>
+              <a href="#producerflow.event.v2.EventService"><span class="badge">S</span>EventService</a>
+              <ul>
+                
+                  <li><a href="#producerflow.event.v2.EventService.ListEvents">ListEvents</a></li>
+                
+                  <li><a href="#producerflow.event.v2.EventService.GetEvent">GetEvent</a></li>
                 
               </ul>
             </li>
@@ -752,6 +767,16 @@ from the user during the onboarding process through the generated URL.</p>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -1387,6 +1412,16 @@ from the user during the onboarding process through the generated URL.</p>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -1420,8 +1455,8 @@ Validation Rules:
 - agency_id: Required. must be a valid UUID of an agency belonging
   to your tenant.
 - producer_data: All fields are optional. When provided:
-  - npn: Must be a valid NPN format (1-10 characters). Note that NPN validation
-    against NIPR occurs during onboarding, not during URL generation.
+  - npn: Must be a valid NPN format (1-10 characters) and exist in NIPR;
+    the NPN is verified when the URL is generated.
   - email: Must be a valid email format if provided
   - mailing_address.state: Must be exactly 2 characters (state code) if provided
   - mailing_address.zip: Must be 1-10 characters if provided
@@ -1432,7 +1467,8 @@ self-service onboarding.
 
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-- INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR)</p>
+- INVALID_ARGUMENT: Invalid NPN provided (not found in NIPR), or the
+  agency is an internal agency</p>
 
                 
                 <div class="message-section">
@@ -1541,6 +1577,16 @@ Common Error Codes:
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -2164,6 +2210,16 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -2252,6 +2308,15 @@ Business logic validation:
 Returns:
 IDs of the created agency, principal, optional producers, and locations (if provided).
 
+Completion:
+The IDs are final as soon as the call returns, but the records may still be
+created in the background: state is PROCESSING until then, and GetAgency
+may answer NOT_FOUND meanwhile. If the call fails with DEADLINE_EXCEEDED,
+send the identical request again; it returns the same IDs and never
+creates a second agency. A different payload under the same identity
+replaces the staged one while nothing has been created yet, and is refused
+with INVALID_ARGUMENT once the agency exists.
+
 Common Error Codes:
 - INVALID_ARGUMENT: Missing required fields, entity type rule violations, or
   NPN not found in NIPR
@@ -2268,6 +2333,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.NewAgencyRequest">NewAgencyRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -2828,6 +2903,16 @@ If specified, this value takes precedence over the tenant's default behavior. </
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">NewAgencyResponse contains the IDs of created resources after a successful agency creation</p>
                       
                         <table class="field-table">
@@ -3048,7 +3133,8 @@ Filtering Capabilities:
 - Entity Type: Filter by sole proprietor vs standard agency
 - NIPR Sync Status: Filter by values from NIPRSyncState
 
-The response uses cursor-based pagination for efficient data retrieval:
+The response is paginated (the token encodes an offset, so an agency
+created while you paginate can appear on two pages):
 - Default page size is 50 if not specified
 - Maximum page size is 200
 - Results are ordered by creation date, most recent first
@@ -3066,8 +3152,8 @@ All fields are optional filters:
 
 Returns:
 A paginated list of AgencySummary objects containing essential agency
-information without full NIPR data. Use GetAgencyAndProducers for complete
-agency details including NIPR data.</p>
+information without full NIPR data. Use GetAgency for complete agency
+details including NIPR data.</p>
 
                 
                 <div class="message-section">
@@ -3075,6 +3161,10 @@ agency details including NIPR data.</p>
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.ListAgenciesRequest">ListAgenciesRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -3249,7 +3339,7 @@ Example: "smith" will match "Smith Insurance Agency" and "john.smith@agency.com"
                                 <td></td>
                                 <td>Optional. Pagination parameters for controlling result set size and navigation.
 If not provided, defaults to page_size=50 with no offset.
-Maximum allowed page_size is 200; values above this will be capped. </td>
+Maximum allowed page_size is 200; values above this will be rejected. </td>
                               </tr>
                             
                               <tr>
@@ -3304,6 +3394,12 @@ Multiple states can be specified (OR logic within this filter). </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -3651,12 +3747,16 @@ Multiple states can be specified (OR logic within this filter). </td>
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">ListAgenciesResponse provides paginated agency results with metadata for
 navigation and total counts.
 
 The response is optimized for UI display with summary data only. For complete
-agency information including NIPR data, use GetAgencyAndProducers with the
-agency_id from the summary.
+agency information including NIPR data, use GetAgency with the agency_id
+from the summary.
 
 Pagination Notes:
 - Results are always ordered by creation date (newest first)
@@ -3703,6 +3803,12 @@ Will be 0 if no agencies match the specified filters. </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -4091,6 +4197,10 @@ returned in alphabetical order by name for consistent presentation.</p>
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">ListOrganizationsRequest requests a list of all organizations associated with
 the authenticated tenant.
 
@@ -4321,6 +4431,12 @@ If omitted, returns the first 50 organizations. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -4330,6 +4446,10 @@ If omitted, returns the first 50 organizations. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.ListOrganizationsResponse">ListOrganizationsResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -4734,6 +4854,12 @@ organizations are added or removed between calls. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -4746,19 +4872,15 @@ organizations are added or removed between calls. </td>
               <div class="details-content">
                 <p class="method-description">GetOrganization retrieves comprehensive details about a specific organization.
 
-This endpoint returns complete organization information including all
-agencies assigned to it. For each agency, it provides summary data including
-appointment overview statistics and NIPR synchronization status. This allows
-you to understand the full scope of an organization's agency network in a
-single API call.
+This endpoint returns the organization's id, name, external_id and email.
+For the agencies assigned to it, call ListAgencies with organization_id.
 
 Validation Rules:
 Proto validation (format checks):
 - organization_id: Required, must be a valid UUID format
 
 Returns:
-Complete organization details including all assigned agencies with their
-appointment overviews and sync statuses.
+The organization's id, name, external_id and email.
 
 Common Error Codes:
 - NOT_FOUND: Organization doesn't exist or doesn't belong to tenant</p>
@@ -4881,10 +5003,14 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">GetOrganizationRequest specifies which organization to retrieve detailed information for.
 
-Use this request to fetch comprehensive details about a specific organization,
-including all agencies assigned to it and their current status.</p>
+Use this request to fetch an organization's id, name, external_id and
+email.</p>
                       
                         <table class="field-table">
                           <thead>
@@ -4912,6 +5038,12 @@ Format: Standard UUID v4 (e.g., "123e4567-e89b-12d3-a456-426614174000") </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -5259,6 +5391,10 @@ Format: Standard UUID v4 (e.g., "123e4567-e89b-12d3-a456-426614174000") </td>
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">GetOrganizationResponse contains details about the requested organization.</p>
                       
                         <table class="field-table">
@@ -5277,6 +5413,12 @@ Format: Standard UUID v4 (e.g., "123e4567-e89b-12d3-a456-426614174000") </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -5907,6 +6049,16 @@ This is the identifier used by the tenant's system to identify the organization.
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -6270,6 +6422,16 @@ This is the identifier used by the tenant's system to identify the organization.
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -6304,10 +6466,10 @@ Proto validation (format checks):
   - first_name: Required, must be non-empty
   - last_name: Required, must be non-empty
   - email: Required, must be a valid email format
-  - npn: Required, used for NIPR validation
+  - npn: Required unless your tenant allows producers without an NPN; used for NIPR validation
   - phone: Optional, if provided must match E.164 pattern (e.g., +15551234567)
   - mailing_address (optional, if provided):
-    - street: Required, must be non-empty
+    - address_line_1: Required, must be non-empty
     - city: Required, must be non-empty
     - state: Required, must be exactly 2 characters (state code)
     - zip: Required, must be 1-10 characters
@@ -6325,11 +6487,22 @@ Business logic validation:
 Returns:
 The UUID of the created producer.
 
+Completion:
+The ID is final as soon as the call returns, but the record may still be
+created in the background: state is PROCESSING until then, and GetProducer
+may answer NOT_FOUND meanwhile. If the call fails with DEADLINE_EXCEEDED,
+send the identical request again; it returns the same ID and never
+creates a second producer.
+
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or producer NPN not found in NIPR
-- ALREADY_EXISTS: Producer with email or NPN already exists in tenant
-- INVALID_ARGUMENT: Producer NPN is required (when NPN validation is enabled)
-- FAILED_PRECONDITION: Producer name does not match NIPR records for the provided NPN</p>
+- ALREADY_EXISTS: Producer with email or NPN already exists in tenant, or
+  this producer has already been onboarded
+- INVALID_ARGUMENT: Producer NPN is required (when NPN validation is
+  enabled), or the agency is an internal agency
+- FAILED_PRECONDITION: Producer name does not match NIPR records for the
+  provided NPN, the NPN belongs to an agency, or the agency is retired or
+  in a legal entity change</p>
 
                 
                 <div class="message-section">
@@ -6337,6 +6510,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.NewProducerRequest">NewProducerRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -6931,6 +7114,16 @@ If specified, this value takes precedence over the tenant's default behavior. </
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">NewProducerResponse contains the ID of the created producer.</p>
                       
                         <table class="field-table">
@@ -7123,10 +7316,10 @@ Proto validation (format checks):
   - first_name: Required, must be non-empty
   - last_name: Required, must be non-empty
   - email: Required, must be a valid email format
-  - npn: Required, used for NIPR validation
+  - npn: Required unless your tenant allows producers without an NPN; used for NIPR validation
   - phone: Optional, if provided must match E.164 pattern (e.g., +15551234567)
   - mailing_address (optional, if provided):
-    - street: Required, must be non-empty
+    - address_line_1: Required, must be non-empty
     - city: Required, must be non-empty
     - state: Required, must be exactly 2 characters (state code)
     - zip: Required, must be 1-10 characters
@@ -7139,8 +7332,6 @@ Business logic validation:
 - All producer emails must be unique within the tenant
 - All producer NPNs must exist in NIPR, match the provided last name, and be unique within the tenant
 - All location_ids must exist and belong to the specified agency
-- This is an all-or-nothing operation: if any producer fails validation, no producers
-  are created
 
 Returns:
 List of UUIDs for all created producers in the same order as the request. This
@@ -7159,6 +7350,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.NewProducersRequest">NewProducersRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -7581,6 +7782,16 @@ or when you plan to sync later via SyncProducerWithNIPR. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.NewProducersResponse">NewProducersResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -8344,6 +8555,16 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -8714,6 +8935,16 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -8724,7 +8955,9 @@ Common Error Codes:
                 
               </summary>
               <div class="details-content">
-                <p class="method-description">GetAgencyProducers retrieves all producers associated with a specific agency.
+                <p class="method-description">GetAgencyProducers retrieves one page of the producers associated with a
+specific agency: 50 by default, 200 at most, oldest first. Follow
+next_page_token for the rest.
 
 This is a lighter-weight alternative to GetAgencyAndProducers that returns
 only the producer data without the full agency details. Use this when you
@@ -8741,7 +8974,9 @@ Proto validation (format checks):
 - agency_id: Required, must be a valid UUID format
 
 Returns:
-List of all producers associated with the specified agency.
+One page of the producers associated with the specified agency and the
+next_page_token, empty on the last page. A malformed page token fails
+with INVALID_ARGUMENT.
 
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant</p>
@@ -8752,6 +8987,10 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.GetAgencyProducersRequest">GetAgencyProducersRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -9115,6 +9354,12 @@ If not provided, defaults to page_size=50. Maximum page_size is 200. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -9124,6 +9369,10 @@ If not provided, defaults to page_size=50. Maximum page_size is 200. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.GetAgencyProducersResponse">GetAgencyProducersResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -9486,6 +9735,12 @@ Empty when there are no more results. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -9506,7 +9761,7 @@ This endpoint returns complete agency details including contact information,
 addresses, bank account, E&O coverage, principal information, NIPR data, and locations.
 
 Use this when you need full agency information without the list of associated producers.
-For agencies with their producers, use GetAgencyAndProducers instead.
+For the agency's producers, use GetAgencyProducers.
 
 Validation Rules:
 Proto validation (format checks):
@@ -9518,8 +9773,7 @@ Returns:
 Complete agency information including all NIPR data and locations.
 
 Common Error Codes:
-- NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-- PERMISSION_DENIED: Tenant doesn't have access to the agency</p>
+- NOT_FOUND: Agency doesn't exist or doesn't belong to tenant</p>
 
                 
                 <div class="message-section">
@@ -9527,6 +9781,10 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.GetAgencyRequest">GetAgencyRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -9888,6 +10146,12 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -9897,6 +10161,10 @@ Common Error Codes:
                     <span class="message-type-name" id="producerflow.producer.v1.GetAgencyResponse">GetAgencyResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -10018,6 +10286,12 @@ bank account, E&O coverage, NIPR data, and locations. </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -10417,6 +10691,10 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">GetProducerRequest allows retrieving producer information through one of four
 possible lookup methods: by ID, by NPN, by email address, or by external ID.</p>
                       
@@ -10457,6 +10735,12 @@ possible lookup methods: by ID, by NPN, by email address, or by external ID.</p>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -10812,6 +11096,10 @@ possible lookup methods: by ID, by NPN, by email address, or by external ID.</p>
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">GetProducerResponse contains the producer information retrieved by the GetProducer RPC.</p>
                       
                         <table class="field-table">
@@ -10831,6 +11119,12 @@ and NIPR data. </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -11222,11 +11516,21 @@ roles.</p>
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">ListProducerRolesRequest is the empty request for the ListProducerRoles RPC.
 The tenant is determined from the authenticated API key.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
                       
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -11424,6 +11728,10 @@ The tenant is determined from the authenticated API key.</p>
                     <span class="message-type-name" id="producerflow.producer.v1.ListProducerRolesResponse">ListProducerRolesResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -11781,6 +12089,12 @@ configured any roles. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -11797,11 +12111,12 @@ Returns pre-signed URLs for the following document types:
 - Errors & Omissions (E&O) insurance certificate
 - Voided check for ACH commission payments
 - W9 tax form
-- License documents
-- Broker bond documents
+- Signed contracts whose PDF is stored in Producerflow
+- Files uploaded to the agency under "Other documents"
 
-The URLs are time-limited and grant temporary read access to the documents.
-Empty strings are returned for documents that haven't been uploaded.
+The URLs are valid for 24 hours and grant temporary read access to the
+documents. An empty string is returned for an E&O, voided check or W9
+that hasn't been uploaded.
 
 Validation Rules:
 Proto validation (format checks):
@@ -11926,6 +12241,16 @@ Must be a valid UUID format. </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -12310,23 +12635,55 @@ document used in the onboarding process for tax reporting purposes. </td>
                                 <td><code>license_doc_url</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td></td>
-                                <td>URL of the license document.
+                                <td><strong>Deprecated.</strong> URL of the license document.
 An identification document that shows that the agency
-is licensed to carry out its operations in the relevant jurisdictions. </td>
+is licensed to carry out its operations in the relevant jurisdictions.
+Deprecated: Producerflow does not collect this document, so it is always
+empty. </td>
                               </tr>
                             
                               <tr>
                                 <td><code>broker_bond_doc_url</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td></td>
-                                <td>URL of the broker bond document.
+                                <td><strong>Deprecated.</strong> URL of the broker bond document.
 It's a surety bond that a broker needs to operate legally,
-providing financial security for clients. </td>
+providing financial security for clients.
+Deprecated: Producerflow does not collect this document, so it is always
+empty. </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>contracts</code></td>
+                                <td><a href="#producerflow.producer.v1.GetAgencyFilesResponse.Contract">GetAgencyFilesResponse.Contract</a></td>
+                                <td>repeated</td>
+                                <td>Signed contracts of the agency, most recently sent or recorded first.
+Only contracts whose signed PDF is stored in Producerflow are returned: a
+contract that is not signed yet, or one marked as signed without a PDF,
+is left out. </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>other_documents</code></td>
+                                <td><a href="#producerflow.producer.v1.GetAgencyFilesResponse.Document">GetAgencyFilesResponse.Document</a></td>
+                                <td>repeated</td>
+                                <td>Files uploaded to the agency under "Other documents", most recently
+created first. Documents of the agency's producers are not included. </td>
                               </tr>
                             
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -12600,7 +12957,7 @@ in UpdateProducerRequest.Producer and will be ignored.
 
 Validation:
 - Email must be unique within tenant if changed
-- An internal producer's email (one who signs in to ProducerFlow) cannot be
+- An internal producer's email (one who signs in to Producerflow) cannot be
   changed: the producer changes it through email verification
 - All field format validations apply (e.g., valid email format, phone pattern)
 
@@ -12614,7 +12971,7 @@ Proto validation (format checks):
   - email: If provided, must be a valid email format
   - npn: Deprecated and ignored - NPN cannot be updated after creation
   - phone: If provided, must match E.164 pattern (e.g., +15551234567)
-  - street: If provided, must be non-empty
+  - address_line_1: If provided, must be non-empty
   - city: If provided, must be non-empty
   - state: If provided, must be at most 2 characters
   - zip: If provided, must be at least 5 characters
@@ -12636,6 +12993,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.UpdateProducerRequest">UpdateProducerRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -13336,6 +13703,16 @@ The field is required. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">UpdateProducerResponse is the empty response returned after successfully updating a producer.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -13396,7 +13773,7 @@ Proto validation (format checks):
   - requested_appointments: Array of unique 2-letter state codes (e.g., ["CA", "NY"])
   - notes: If provided, maximum 500 characters
   - physical_address (optional, if provided):
-    - street: If provided, must be non-empty
+    - address_line_1: If provided, must be non-empty
     - city: If provided, must be non-empty
     - state: If provided, must be exactly 2 characters
     - zip: If provided, must be 1-10 characters
@@ -13436,6 +13813,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.UpdateAgencyRequest">UpdateAgencyRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -14120,6 +14507,16 @@ Must be a valid UUID format. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">UpdateAgencyResponse is the empty response returned after successfully updating an agency.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -14184,7 +14581,7 @@ Proto validation (format checks):
   - phone: Optional, if provided must match E.164 pattern (e.g., +15551234567)
   - middle_name: Optional
   - address (optional, if provided):
-    - street: Required, must be non-empty
+    - address_line_1: Required, must be non-empty
     - city: Required, must be non-empty
     - state: Required, must be exactly 2 characters (state code)
     - zip: Required, must be 1-10 characters
@@ -14210,6 +14607,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.NewContactRequest">NewContactRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -14775,6 +15182,16 @@ Must be a valid UUID format. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">NewContactResponse contains the ID of the created contact.</p>
                       
                         <table class="field-table">
@@ -14977,7 +15394,7 @@ Proto validation (format checks):
   - phone: Optional, if provided must match E.164 pattern (e.g., +15551234567)
   - middle_name: Optional
   - address (optional, if provided):
-    - street: Required, must be non-empty
+    - address_line_1: Required, must be non-empty
     - city: Required, must be non-empty
     - state: Required, must be exactly 2 characters (state code)
     - zip: Required, must be 1-10 characters
@@ -15005,6 +15422,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.NewContactsRequest">NewContactsRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -15576,6 +16003,16 @@ This field is required and must contain at least one contact. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">NewContactsResponse contains the IDs of all created contacts.</p>
                       
                         <table class="field-table">
@@ -15776,6 +16213,10 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.ListAgencyContactsRequest">ListAgencyContactsRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -16131,6 +16572,12 @@ Must be a valid UUID format. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -16140,6 +16587,10 @@ Must be a valid UUID format. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.ListAgencyContactsResponse">ListAgencyContactsResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -16494,6 +16945,12 @@ Must be a valid UUID format. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -16536,6 +16993,10 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.GetContactRequest">GetContactRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -16898,6 +17359,12 @@ be known in advance. Exactly one lookup method must be provided.</p>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -16907,6 +17374,10 @@ be known in advance. Exactly one lookup method must be provided.</p>
                     <span class="message-type-name" id="producerflow.producer.v1.GetContactResponse">GetContactResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -17261,6 +17732,12 @@ be known in advance. Exactly one lookup method must be provided.</p>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -17327,6 +17804,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.UpdateContactRequest">UpdateContactRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -18017,6 +18504,16 @@ The field is required. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">UpdateContactResponse is the empty response returned after successfully updating a contact.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -18052,7 +18549,7 @@ The field is required. </td>
                 <p class="method-description">SetExternalID sets an external identifier for a producer, agency, contact,
 or organization.
 
-Use this endpoint to link ProducerFlow entities to corresponding records in
+Use this endpoint to link Producerflow entities to corresponding records in
 your external systems (CRM, AMS, legacy databases). This enables bi-directional
 synchronization and lookups across systems.
 
@@ -18376,6 +18873,16 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">SetExternalIDRequest is used to associate an external identifier with a producer, agency, or contact.
 This allows integration with external systems that use different ID schemes.
 
@@ -18419,7 +18926,7 @@ Only one entity type can be specified.</p>
                                 <td><code>tenant_id</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td></td>
-                                <td>External identifier to associate with the entity in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for the specified entity (producer, agency, contact, or organization), enabling bi-directional synchronization between ProducerFlow and the tenant's system. Purpose: Links ProducerFlow entities to corresponding entities in external systems. Enables lookups and synchronization across systems. Maintains referential integrity with tenant's internal databases. Usage: Call this RPC after creating an entity if you need to add or update the external reference. This can also be provided during entity creation for producers and contacts. This is independent of ProducerFlow's internal IDs and the authentication tenant context. Relationship to authentication: The tenant context is determined by the API key used for authentication. This tenant_id field is purely for storing the tenant's own external identifier. Multiple tenants cannot share the same entity; each tenant has their own isolated data. Common use cases: Syncing with CRM systems (e.g., Salesforce IDs, HubSpot IDs). Integrating with AMS platforms (e.g., Applied Epic, Vertafore). Maintaining references to legacy system identifiers. Format: Any string identifier that is meaningful in your system (e.g., "SF-001234", "LEGACY-9876"). Validation: Must be non-empty, maximum length of 255 characters </td>
+                                <td>External identifier to associate with the entity in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for the specified entity (producer, agency, contact, or organization), enabling bi-directional synchronization between Producerflow and the tenant's system. Purpose: Links Producerflow entities to corresponding entities in external systems. Enables lookups and synchronization across systems. Maintains referential integrity with tenant's internal databases. Usage: Call this RPC after creating an entity if you need to add or update the external reference. This can also be provided during entity creation for producers and contacts. This is independent of Producerflow's internal IDs and the authentication tenant context. Relationship to authentication: The tenant context is determined by the API key used for authentication. This tenant_id field is purely for storing the tenant's own external identifier. Multiple tenants cannot share the same entity; each tenant has their own isolated data. Common use cases: Syncing with CRM systems (e.g., Salesforce IDs, HubSpot IDs). Integrating with AMS platforms (e.g., Applied Epic, Vertafore). Maintaining references to legacy system identifiers. Format: Any string identifier that is meaningful in your system (e.g., "SF-001234", "LEGACY-9876"). Validation: Must be non-empty, maximum length of 255 characters </td>
                               </tr>
                             
                           </tbody>
@@ -18498,6 +19005,16 @@ Only one entity type can be specified.</p>
                     <span class="message-type-name" id="producerflow.producer.v1.SetExternalIDResponse">SetExternalIDResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -19216,6 +19733,16 @@ in NIPR (and name matches, if provided), false otherwise.</p>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">ValidateProducerNPNRequest is used to validate a producer's National Producer
 Number (NPN) against the NIPR database.
 This is a FREE operation using the NIPR NPN Lookup service.</p>
@@ -19262,6 +19789,16 @@ If omitted, only NPN existence is verified. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.ValidateProducerNPNResponse">ValidateProducerNPNResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -19986,6 +20523,16 @@ exists in NIPR, false otherwise.</p>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">ValidateAgencyNPNRequest is used to validate an agency's National Producer
 Number (NPN) against the NIPR database.
 This is a FREE operation using the NIPR NPN Lookup service.</p>
@@ -20027,6 +20574,16 @@ Reference: https://nipr.com </td>
                     <span class="message-type-name" id="producerflow.producer.v1.ValidateAgencyNPNResponse">ValidateAgencyNPNResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -20589,6 +21146,10 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
                       <p class="message-description">LookupNPNByFEINRequest is used to look up an agency's National Producer
 Number (NPN) by their Federal Employer Identification Number (FEIN).
 This is a FREE operation using the NIPR NPN Lookup service.</p>
@@ -20792,6 +21353,12 @@ This is the tax identification number assigned by the IRS. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -20801,6 +21368,10 @@ This is the tax identification number assigned by the IRS. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.LookupNPNByFEINResponse">LookupNPNByFEINResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -21159,6 +21730,803 @@ Empty string if no matching NPN was found. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                </div>
+              </div>
+            </details>
+          
+            <details class="method-details" id="producerflow.producer.v1.ProducerService.LookupNPNByLicense">
+              <summary>
+                <span class="method-name">LookupNPNByLicense</span>
+                
+              </summary>
+              <div class="details-content">
+                <p class="method-description">LookupNPNByLicense finds the NPN of the producer or agency that holds a state
+license number.
+
+Use this endpoint when you only have a producer's or agency's state license
+number.
+Each holder comes back with its name and whether it is a producer or an
+agency, so you can check it is the one you expect.
+
+NIPR Billing:
+This is a FREE operation. It uses the NIPR NPN Lookup service which does not
+incur charges, unlike the EntityInfo lookups used during sync operations.
+
+Validation Rules:
+Proto validation (format checks):
+- license_number: Required, must be non-empty string
+- state: Required, must be a 2-letter state code
+
+Returns:
+Every producer and agency NIPR finds holding the license in the state. NIPR
+returns the holder even when the license is inactive or expired, and does
+not say whether the license is active.
+
+Common Error Codes:
+- NOT_FOUND: No producer or agency found in NIPR with the license in the state</p>
+
+                
+                <div class="message-section">
+                  <h4 class="message-header">
+                    <span class="message-type-label request-label">Request</span>
+                    <span class="message-type-name" id="producerflow.producer.v1.LookupNPNByLicenseRequest">LookupNPNByLicenseRequest</span>
+                  </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                      <p class="message-description">LookupNPNByLicenseRequest is used to look up the National Producer Number
+(NPN) of the producer or agency holding a state license number.
+This is a FREE operation using the NIPR NPN Lookup service.</p>
+                      
+                        <table class="field-table">
+                          <thead>
+                            <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                          </thead>
+                          <tbody>
+                            
+                              <tr>
+                                <td><code>license_number</code></td>
+                                <td><a href="#string">string</a></td>
+                                <td></td>
+                                <td>The license number issued by the state, as the state shows it.
+Dashes are ignored.
+Example: "0H12345" </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>state</code></td>
+                                <td><a href="#string">string</a></td>
+                                <td></td>
+                                <td>The two-letter code of the state that issued the license.
+Example: "CA" </td>
+                              </tr>
+                            
+                          </tbody>
+                        </table>
+                      
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                </div>
+
+                
+                <div class="message-section">
+                  <h4 class="message-header">
+                    <span class="message-type-label response-label">Response</span>
+                    <span class="message-type-name" id="producerflow.producer.v1.LookupNPNByLicenseResponse">LookupNPNByLicenseResponse</span>
+                    
+                  </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                      <p class="message-description">LookupNPNByLicenseResponse contains every producer and agency that NIPR finds
+holding the license number in the state.</p>
+                      
+                        <table class="field-table">
+                          <thead>
+                            <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                          </thead>
+                          <tbody>
+                            
+                              <tr>
+                                <td><code>holders</code></td>
+                                <td><a href="#producerflow.producer.v1.LookupNPNByLicenseResponse.LicenseHolder">LookupNPNByLicenseResponse.LicenseHolder</a></td>
+                                <td>repeated</td>
+                                <td>The holders found. Usually one. </td>
+                              </tr>
+                            
+                          </tbody>
+                        </table>
+                      
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -21170,7 +22538,10 @@ Empty string if no matching NPN was found. </td>
               </summary>
               <div class="details-content">
                 <p class="method-description">ResyncProducer triggers a manual resynchronization of a producer's data.
-This can be used to refresh data after external change
+ResyncProducer re-sends the producer's full current record to your
+webhook as a producer.synced event with origin ProducerFlowPortal. Use it to rebuild your copy after a
+missed delivery. It does not contact NIPR; to start syncing with NIPR, see
+SyncProducerWithNIPR.
 
 Common Error Codes:
 - NOT_FOUND: Producer doesn't exist or doesn't belong to tenant
@@ -21182,6 +22553,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.ResyncProducerRequest">ResyncProducerRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -21816,6 +23197,16 @@ Must be a valid UUID format. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">ResyncProducerResponse is the empty response returned after successfully triggering a resynchronization.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -21896,8 +23287,10 @@ Must be a valid UUID format. </td>
                 
               </summary>
               <div class="details-content">
-                <p class="method-description">ResyncAgency triggers a manual resynchronization of an agency's data. Similar
-to ResyncProducer, this can be used to refresh data after external changes.
+                <p class="method-description">ResyncAgency re-sends the agency's full current record to your webhook as
+an agency.synced event with origin ProducerFlowPortal. Use it to rebuild your copy after a missed
+delivery. It does not contact NIPR; to start syncing with NIPR, see
+SyncAgencyWithNIPR.
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
 - INVALID_ARGUMENT: Agency ID is empty or request is empty</p>
@@ -21908,6 +23301,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.ResyncAgencyRequest">ResyncAgencyRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -22539,6 +23942,16 @@ Must be a valid UUID format. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">ResyncAgencyResponse is the empty response returned after successfully triggering a resynchronization.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -22625,9 +24038,9 @@ Must be a valid UUID format. </td>
               <div class="details-content">
                 <p class="method-description">SyncProducerWithNIPR synchronizes a producer's data with NIPR.
 
-Use this endpoint to manually trigger an immediate refresh of producer data
-from NIPR. The operation validates the producer NPN exists in NIPR before
-syncing.
+Use this endpoint to start syncing a producer that was created without
+NIPR sync, or whose sync was stopped. The operation validates the producer
+NPN exists in NIPR before syncing.
 
 What Gets Synchronized:
 - State licenses with expiration dates and Lines of Authority
@@ -22657,8 +24070,12 @@ Business logic validation:
 - Producer's NPN must exist in NIPR (validated via NIPR NPN Lookup API)
 - Producer must not already be in ACTIVE sync state (prevents redundant syncs)
 
-Timeout: 30 seconds. If NIPR takes longer, you'll receive a
-DEADLINE_EXCEEDED error.
+Completion:
+The call starts the sync and returns at once. nipr_sync_status moves to
+IN_PROGRESS and then to ACTIVE, FAILING or NO_LICENSE_FOUND; the data
+arrives as a producer.updated webhook event with origin NIPR, or through
+GetProducer. A producer whose sync is already ACTIVE is kept current by
+NIPR alerts and cannot be re-synced through this call.
 
 Returns:
 Empty response on success.
@@ -22668,8 +24085,9 @@ Common Error Codes:
   not be found in NIPR. If the NPN cannot be found, the error message will
   be "producer NPN could not be found in NIPR".
 - INVALID_ARGUMENT: Producer has no NPN.
-- FAILED_PRECONDITION: Producer is already synced with NIPR (ACTIVE sync state)
-- DEADLINE_EXCEEDED: NIPR sync took longer than 30 seconds
+- FAILED_PRECONDITION: Producer is already synced with NIPR (ACTIVE sync
+  state), the producer's NPN belongs to an agency, another producer with
+  the same email is already synced, or an NPN change is in progress.
 - INTERNAL: Unexpected error during NIPR lookup or sync process</p>
 
                 
@@ -22678,6 +24096,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.SyncProducerWithNIPRRequest">SyncProducerWithNIPRRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -23332,6 +24760,16 @@ Must be a valid UUID format. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">SyncProducerWithNIPRResponse is the empty response returned after successfully synchronizing a producer's data with the NIPR API.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -23394,9 +24832,9 @@ Must be a valid UUID format. </td>
               <div class="details-content">
                 <p class="method-description">SyncAgencyWithNIPR synchronizes an agency's data with NIPR.
 
-Use this endpoint to manually trigger an immediate refresh of agency data
-from NIPR. The operation validates the agency NPN exists in NIPR before
-syncing.
+Use this endpoint to start or restart syncing an agency with NIPR. The
+call starts the sync and returns at once; the data arrives as an
+agency.updated webhook event with origin NIPR, or through GetAgency.
 
 What Gets Synchronized:
 - Agency biographic information (company name, FEIN, contact details)
@@ -23414,14 +24852,12 @@ This operation makes external NIPR API calls that may result in charges:
 
 Bulk Producer Sync:
 When sync_all_producers is set to true, the system will also sync all
-producers associated with the agency. This extends the timeout to 10
-minutes to accommodate the additional operations. Each producer sync is
-a separate billable NIPR lookup.
+producers associated with the agency. Each producer sync is a separate
+billable NIPR lookup.
 
 Preconditions:
 - Agency must exist and belong to the authenticated tenant
-- Agency must have a valid NPN registered in NIPR
-- Agency must not already be in active sync state
+- Agency must not be retired or in a legal entity change
 - Agency must not be a sole proprietor (sync the underlying producer instead)
 
 Validation Rules:
@@ -23431,22 +24867,16 @@ Proto validation (format checks):
 
 Business logic validation:
 - agency_id: Agency must exist and belong to the authenticated tenant
-- Agency's NPN must exist in NIPR (validated via NIPR NPN Lookup API)
-- Agency must not already be in ACTIVE sync state (prevents redundant syncs)
-
-Timeout:
-- 30 seconds when syncing agency only
-- 10 minutes when sync_all_producers is true
 
 Returns:
 Empty response on success.
 
 Common Error Codes:
 - NOT_FOUND: Agency doesn't exist or doesn't belong to tenant
-- INVALID_ARGUMENT: Agency NPN is not valid (not found in NIPR)
-- FAILED_PRECONDITION: Agency is already synced with NIPR (ACTIVE sync state),
-  or the agency is a sole proprietor (sync the underlying producer instead)
-- DEADLINE_EXCEEDED: NIPR sync operation timed out (30s for agency only, 10m with sync_all_producers)</p>
+- FAILED_PRECONDITION: the agency is a sole proprietor (sync the
+  underlying producer instead), is retired or in a legal entity change,
+  an NPN change is in progress, or an earlier sync of the agency is still
+  running (sync again once it finishes)</p>
 
                 
                 <div class="message-section">
@@ -23454,6 +24884,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.SyncAgencyWithNIPRRequest">SyncAgencyWithNIPRRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -23826,6 +25266,16 @@ If false, only the agency will be synchronized. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.SyncAgencyWithNIPRResponse">SyncAgencyWithNIPRResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -24491,6 +25941,16 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">StopSyncProducerWithNIPRRequest is used to stop synchronizing a producer's data with the NIPR API.</p>
                       
                         <table class="field-table">
@@ -24575,6 +26035,16 @@ Must be a valid UUID format. </td>
                     <span class="message-type-name" id="producerflow.producer.v1.StopSyncProducerWithNIPRResponse">StopSyncProducerWithNIPRResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -25244,6 +26714,16 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">StopSyncAgencyWithNIPRRequest is used to stop synchronizing an agency's data with the NIPR API.</p>
                       
                         <table class="field-table">
@@ -25618,6 +27098,16 @@ If false, only the agency will be stopped from synchronizing. </td>
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">StopSyncAgencyWithNIPRResponse is the empty response returned after successfully stopping the synchronization of an agency's data with the NIPR API.</p>
                       
                         <p class="no-fields">This message has no fields.</p>
@@ -25702,8 +27192,8 @@ single producer, this endpoint generates a URL for bulk uploading producer
 data (typically via CSV or spreadsheet format).
 
 The agency is identified by its National Producer Number (NPN), which must
-already exist in your tenant. Use ListAgencies or GetAgencyAndProducers to
-look up agency NPNs if needed.
+already exist in your tenant. Use ListAgencies or GetAgency to look up
+agency NPNs if needed.
 
 Typical Workflow:
 1. Generate producer upload URL using the agency's NPN
@@ -25844,6 +27334,16 @@ Required and must be a valid NPN format (numeric string between 2-10 digits). </
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -26464,6 +27964,16 @@ The URL is time-limited and includes necessary security tokens. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -26498,7 +28008,7 @@ Proto validation (format checks):
 - locations: Required, 1-100 locations. Each location:
   - name: Required, must be non-empty (unique within agency)
   - address: Required
-    - street: Required, must be non-empty
+    - address_line_1: Required, must be non-empty
     - city: Required, must be non-empty
     - state: Required, must be exactly 2 characters (state code)
     - zip: Required, must be 1-10 characters
@@ -26555,6 +28065,16 @@ Common Error Codes:
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -27252,6 +28772,16 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -27301,6 +28831,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.RemoveAgencyLocationsRequest">RemoveAgencyLocationsRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -27933,6 +29473,16 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">RemoveAgencyLocationsResponse contains the results of removing locations.</p>
                       
                         <table class="field-table">
@@ -28065,6 +29615,10 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.ListAgencyLocationsRequest">ListAgencyLocationsRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -28419,6 +29973,12 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
 
                 
@@ -28428,6 +29988,10 @@ Common Error Codes:
                     <span class="message-type-name" id="producerflow.producer.v1.ListAgencyLocationsResponse">ListAgencyLocationsResponse</span>
                     
                   </h4>
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -28782,6 +30346,12 @@ Common Error Codes:
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -28826,7 +30396,7 @@ Returns:
 List of location IDs that were successfully assigned to the producer.
 
 Common Error Codes:
-- INVALID_ARGUMENT: Request is missing
+- INVALID_ARGUMENT: between 1 and 100 location IDs, each a UUID, are required
 - NOT_FOUND: Producer doesn't exist, agency doesn't exist, or specified
   locations don't exist
 - PERMISSION_DENIED: Agency doesn't belong to the authenticated tenant</p>
@@ -28917,6 +30487,16 @@ These locations must belong to the same agency as the producer. </td>
                           </tbody>
                         </table>
                       
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                     
                   
                     
@@ -29562,6 +31142,16 @@ These locations must belong to the same agency as the producer. </td>
                   
                     
                   
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
                 </div>
               </div>
             </details>
@@ -29582,7 +31172,7 @@ location assignments.
 Producer Preservation:
 This operation only removes the location assignments - the producer remains
 active and associated with the agency. To fully remove a producer, use the
-appropriate producer deletion endpoint.
+agency's administrator in the portal; this API does not delete producers.
 
 Validation Performed:
 - Producer exists and belongs to the authenticated tenant
@@ -29602,7 +31192,7 @@ Returns:
 List of location IDs that were successfully unassigned from the producer.
 
 Common Error Codes:
-- INVALID_ARGUMENT: Request is missing, producer_id is empty, or no location_ids provided
+- INVALID_ARGUMENT: between 1 and 100 location IDs, each a UUID, are required, producer_id is empty, or no location_ids provided
 - NOT_FOUND: Producer doesn't exist or specified locations don't exist</p>
 
                 
@@ -29611,6 +31201,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.UnassignProducerFromLocationsRequest">UnassignProducerFromLocationsRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -30275,6 +31875,16 @@ Common Error Codes:
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">UnassignProducerFromLocationsResponse contains the unassigned location IDs.</p>
                       
                         <table class="field-table">
@@ -30370,7 +31980,7 @@ Proto validation (format checks):
 - location_id: Required, must be a valid UUID format
 - name: If provided, must be non-empty (unique within agency)
 - address: If provided (all fields optional within):
-  - street: If provided, must be non-empty
+  - address_line_1: If provided, must be non-empty
   - city: If provided, must be non-empty
   - state: If provided, must be exactly 2 characters (state code)
   - zip: If provided, must be 1-10 characters
@@ -30398,6 +32008,16 @@ Common Error Codes:
                     <span class="message-type-label request-label">Request</span>
                     <span class="message-type-name" id="producerflow.producer.v1.UpdateAgencyLocationRequest">UpdateAgencyLocationRequest</span>
                   </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                   
                     
                   
@@ -31109,6 +32729,16 @@ Must be unique within the tenant when set. Pass an empty string to clear it. </t
                     
                   
                     
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
                       <p class="message-description">UpdateAgencyLocationResponse contains the updated location details.</p>
                       
                         <table class="field-table">
@@ -31181,6 +32811,21 @@ Must be unique within the tenant when set. Pass an empty string to clear it. </t
           <div class="description-content">
             AppointmentService manages license appointments through NIPR.
 
+Terms used throughout this service: a registry state is a state where no
+NIPR filing is needed, so an appointment is recorded immediately; a capacity
+carrier is a carrier whose has_nipr_integration is false, handled the same
+way; a synthetic appointment is one recorded in Producerflow without a
+filing because the state does not appoint that kind of entity: a producer's
+appointment derived from the agency's in the states that appoint agencies
+only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
+the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
+WI), each when enabled for your tenant; an internal agency is your own
+tenant's agency. Appointments of
+internal agencies are served only once Producerflow enables internal
+appointments for your tenant: until then reads of them fail with
+FAILED_PRECONDITION and ListAppointments omits them. ListEligibleLicenses
+never lists an internal agency's licenses, whatever the setting.
+
 The appointment flow in NIPR is as follows:
 1. A new appointment (or termination) is requested for a license number.
 2. Some time later, NIPR processes the request and returns the final result.
@@ -31188,7 +32833,7 @@ The appointment flow in NIPR is as follows:
 Since NIPR does not return results immediately, RequestAppointment and
 TerminateAppointment RPCs will return a processing status of IN_PROGRESS if
 the request is accepted by NIPR. When the appointment is finally processed by
-NIPR, ProducerFlow will notify via a webhook of the final result. Also, any
+NIPR, Producerflow will notify via a webhook of the final result. Also, any
 call from this point on to ListAppointments or GetAppointment will also
 return the final result.
 
@@ -31199,8 +32844,8 @@ without going through NIPR. In these cases:
 - TerminateAppointment will immediately return TERMINATED status.
 
 Any call to this service must be authenticated using an API key in the
-request headers. The API key can be found in the ProducerFlow API key
-section of the ProducerFlow UI and it identifies the tenant that is making
+request headers. The API key can be found in the Producerflow API key
+section of the Producerflow UI and it identifies the tenant that is making
 the request.
           </div>
 
@@ -31367,7 +33012,17 @@ the request.
               </summary>
               <div class="details-content">
                 <p class="method-description">Retrieves the total fees associated with requesting an appointment for the given license.
-Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.</p>
+Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+
+The quote is the state filing fee plus the NIPR transaction fee, charged
+when the request is filed with NIPR. A request that is not filed is quoted
+0: a registry state, a synthetic producer appointment when synthetic
+producer appointments are enabled for your tenant, and a synthetic agency
+appointment when synthetic agency appointments are enabled. A carrier
+without NIPR integration is still quoted the fees, because this call takes
+no carrier, although nothing is charged for it.
+Fails with FAILED_PRECONDITION when the license has no resident license
+or no fee is configured for it.</p>
 
                 
                 <div class="message-section">
@@ -31664,7 +33319,13 @@ Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1
               </summary>
               <div class="details-content">
                 <p class="method-description">Retrieves the total fees associated with terminating an appointment for the given license.
-Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.</p>
+Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1034.
+
+The quote is the state filing fee plus the NIPR transaction fee of an
+appointed appointment of the license. It is 0 when the termination is not
+filed with NIPR (see TerminateAppointment).
+Fails with FAILED_PRECONDITION when the license has no appointed
+appointment or no resident license.</p>
 
                 
                 <div class="message-section">
@@ -31865,7 +33526,10 @@ Fee amounts are represented as integer values in cents. E.g. $10.34 is sent as 1
                                 <td><code>processing_status</code></td>
                                 <td><a href="#producerflow.appointment.v1.ProcessingStatus">ProcessingStatus</a></td>
                                 <td>repeated</td>
-                                <td>Optional. Filter results by processing status. </td>
+                                <td>Optional. Filter results by processing status. Without it only
+IN_PROGRESS, APPOINTED, TERMINATED and REJECTED appointments are returned;
+pass TERMINATION_REQUESTED or MISSING_LICENSE explicitly to see those.
+Several values are combined with OR. </td>
                               </tr>
                             
                               <tr>
@@ -32011,7 +33675,19 @@ Empty when there are no more results. </td>
                 
               </summary>
               <div class="details-content">
-                <p class="method-description">Returns a list of licenses that are eligible to be appointed.</p>
+                <p class="method-description">Returns the licenses that can be appointed right now, one entry per
+license and carrier pair; pass an entry's license_id and carrier_id to
+RequestAppointment.
+
+A license is eligible when it is active and unexpired, its owner's NIPR
+sync is active, a carrier enabled for your tenant accepts the license's
+state, class, entity type and at least one active line of authority, no
+appointment exists yet for that license and carrier, and the owner is not
+already appointed or terminated with that carrier in that state on
+another license. For an agency only
+the agency's own licenses are returned, not its producers'. An unknown
+owner, an owner of another tenant, or an internal agency yields an empty
+list rather than an error.</p>
 
                 
                 <div class="message-section">
@@ -32183,23 +33859,30 @@ Processing behavior varies based on the license state and carrier NIPR
 integration:
 
 For NIPR-integrated carriers in non-registry states:
-- If the request is accepted by NIPR, the appointment will have
+- The request is filed with NIPR and the appointment is returned with
   IN_PROGRESS processing status.
-- If rejected, it will have REJECTED status and reasons will be provided
-  in not_eligible_reasons.
-- Final result will be delivered via webhook when NIPR completes
-  processing.
+- NIPR processes it later. The final result, APPOINTED or REJECTED,
+  arrives through the appointment.updated webhook event and is visible
+  through GetAppointment and ListAppointments.
+- A request that cannot be filed fails with one of the errors below; the
+  call never returns REJECTED itself.
 
-For registry states or capacity carriers (carriers without NIPR
-integration):
-- The appointment is processed automatically and immediately.
-- Returns APPOINTED status immediately upon successful processing.
+For registry states (states that need no NIPR filing), carriers without
+NIPR integration, and synthetic agency appointments:
+- The appointment is recorded immediately with APPOINTED status.
+
+In CA, DC, HI, KY, LA, MA, MT, UT and WA only agencies are appointed and
+producers inherit the agency's appointment. When synthetic producer
+appointments are enabled for your tenant, a request for a producer there
+fails with INVALID_ARGUMENT unless the producer is a sole proprietor;
+otherwise the request is filed with NIPR.
 
 Requesting an appointment that already exists for the same license and
 carrier is refused with ALREADY_EXISTS, unless that appointment is
 TERMINATED or REJECTED. Both of those are sent to the state again, reusing
-the existing appointment's ID and moving it back to IN_PROGRESS, so the
-result reads the same as a first request.
+the existing appointment's ID and moving it back to IN_PROGRESS (or to
+APPOINTED at once for a registry state or a carrier without NIPR
+integration), so the result reads the same as a first request.
 
 Before re-sending a REJECTED appointment, fix whatever caused the
 rejection: an unchanged appointment gets the same answer from the state
@@ -32207,7 +33890,20 @@ and is charged again.
 
 Either re-send is refused when the underlying license is inactive or
 expired, since the state would reject it anyway, and when a NIPR
-transaction is already in flight for the appointment.</p>
+transaction is already in flight for the appointment.
+
+Errors:
+- NOT_FOUND: the license or carrier does not exist for your tenant.
+- ALREADY_EXISTS: an appointment for this license and carrier exists and
+  is not TERMINATED or REJECTED.
+- FAILED_PRECONDITION: the carrier is disabled, the agency is retired or
+  in a legal entity change, the license has no resident license, the
+  license class cannot be appointed electronically in its state, a
+  re-send targets an inactive or expired license, a NIPR transaction is
+  already in progress, or the filing fails validation before it is sent.
+- INVALID_ARGUMENT: a producer appointment in a state that appoints
+  agencies only.
+- UNAVAILABLE: NIPR is in maintenance; retry later.</p>
 
                 
                 <div class="message-section">
@@ -32354,20 +34050,20 @@ transaction is already in flight for the appointment.</p>
                                 <td><code>processing_status</code></td>
                                 <td><a href="#producerflow.appointment.v1.ProcessingStatus">ProcessingStatus</a></td>
                                 <td></td>
-                                <td>Processing status of the appointment request.
-
-For NIPR-integrated carriers: IN_PROGRESS if accepted, REJECTED if
-rejected.
-
-For registry states or non-NIPR carriers: APPOINTED if successful. </td>
+                                <td>Processing status of the appointment request: IN_PROGRESS when the
+request was filed with NIPR, APPOINTED when it was recorded immediately
+(registry state, carrier without NIPR integration, synthetic appointment).
+A NIPR rejection arrives later as REJECTED through the webhook and the
+read operations. </td>
                               </tr>
                             
                               <tr>
                                 <td><code>not_eligible_reasons</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td>repeated</td>
-                                <td>If the appointment was rejected or ineligible, these reasons explain why.
-Only populated when processing_status is REJECTED. </td>
+                                <td><strong>Deprecated.</strong> Unused. The call fails with an error instead of returning reasons; a
+later NIPR rejection is reported through the appointment.updated webhook
+event. </td>
                               </tr>
                             
                           </tbody>
@@ -32404,13 +34100,16 @@ integration:
 For NIPR-integrated carriers in non-registry states:
 - The request is submitted to NIPR for processing.
 - Once NIPR completes processing, the status becomes TERMINATED.
-- If rejected by NIPR, the appointment remains in its current status.
+- If NIPR rejects the termination it is not applied: the appointment stays
+  TERMINATION_REQUESTED and no webhook event reports the rejection. Check
+  GetAppointment and contact support to resolve it.
 - You will receive webhook notifications when the termination is processed
   by NIPR.
 
 For registry states, capacity carriers (carriers without NIPR
-integration), or synthetic appointments:
-- The termination is processed automatically and immediately.
+integration), synthetic appointments, or an appointment the state has
+already reported as terminated (risk reason STATE_APPOINTMENT_TERMINATED):
+- The termination is recorded immediately, with no NIPR filing and no fee.
 - Returns TERMINATED status immediately upon successful processing.
 
 Important considerations:
@@ -32489,9 +34188,11 @@ Important considerations:
                                 <td><code>reason</code></td>
                                 <td><a href="#producerflow.appointment.v1.TerminationReason">TerminationReason</a></td>
                                 <td></td>
-                                <td>Reason for termination. This must be a valid termination reason for the
-state where the license is issued. Call ListTerminationReasons first to
-get the list of valid reasons for the specific state. </td>
+                                <td>Required. Reason for termination. This must be a valid termination reason
+for the state where the license is issued. Call ListTerminationReasons
+first to get the list of valid reasons for the specific state; a reason
+the state does not accept is refused by NIPR when the termination is
+filed. </td>
                               </tr>
                             
                           </tbody>
@@ -32765,15 +34466,263 @@ in this state. </td>
       
         <div class="service-section">
           <div class="service-heading">
+            <h2 id="producerflow.event.v2.EventService">EventService</h2><a href="#title">Top</a>
+          </div>
+
+          <div class="description-content">
+            EventService reads the log of changes to the account of the tenant the API
+key belongs to: which resource changed, which of its fields, and what each
+one changed to. Current state comes from the resource APIs; the log says what to
+read again.
+
+A consumer deduplicates on the event id, applies events in the order they
+are returned, persists the checkpoint every response carries and passes it
+back, and ignores an event type or a field it does not recognise.
+          </div>
+
+          
+            <details class="method-details" id="producerflow.event.v2.EventService.ListEvents">
+              <summary>
+                <span class="method-name">ListEvents</span>
+                
+              </summary>
+              <div class="details-content">
+                <p class="method-description">ListEvents returns the events after a checkpoint, in log order. Without a
+checkpoint it returns no events and the present position: take it before
+reading current state through the resource APIs, then read forward from
+it.
+
+The log returns the events of the kinds of resource the API reads, so an
+event never names a resource that cannot be read. An update whose every
+change is to a field the resource does not carry says nothing to apply,
+and is not returned.
+
+The log can be read 30 days back. A checkpoint older than that is
+OUT_OF_RANGE: read current state again and take a new checkpoint. A
+checkpoint that cannot be read, or one ahead of the log, is
+INVALID_ARGUMENT.</p>
+
+                
+                <div class="message-section">
+                  <h4 class="message-header">
+                    <span class="message-type-label request-label">Request</span>
+                    <span class="message-type-name" id="producerflow.event.v2.ListEventsRequest">ListEventsRequest</span>
+                  </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                      <p class="message-description">Request message for ListEvents.</p>
+                      
+                        <table class="field-table">
+                          <thead>
+                            <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                          </thead>
+                          <tbody>
+                            
+                              <tr>
+                                <td><code>checkpoint</code></td>
+                                <td><a href="#string">string</a></td>
+                                <td></td>
+                                <td>Position to read from, as returned by an earlier response. Omit it to
+take the present position. </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>page_size</code></td>
+                                <td><a href="#int32">int32</a></td>
+                                <td></td>
+                                <td>Maximum number of events to return. 0 means 100; the maximum is 1000.
+Events committed together are never split across responses, so a
+response can hold more when a single commit does. </td>
+                              </tr>
+                            
+                          </tbody>
+                        </table>
+                      
+                    
+                  
+                    
+                  
+                </div>
+
+                
+                <div class="message-section">
+                  <h4 class="message-header">
+                    <span class="message-type-label response-label">Response</span>
+                    <span class="message-type-name" id="producerflow.event.v2.ListEventsResponse">ListEventsResponse</span>
+                    
+                  </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                      <p class="message-description">Response message for ListEvents.</p>
+                      
+                        <table class="field-table">
+                          <thead>
+                            <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                          </thead>
+                          <tbody>
+                            
+                              <tr>
+                                <td><code>events</code></td>
+                                <td><a href="#producerflow.event.v2.Event">Event</a></td>
+                                <td>repeated</td>
+                                <td>Events after the requested checkpoint, in log order. Among events
+committed together, an entity's events come before those of the entities
+that belong to it, except deletions, which come last and in the reverse
+order. A consumer that replays an older checkpoint sees events again, so
+deduplicate on id. </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>checkpoint</code></td>
+                                <td><a href="#string">string</a></td>
+                                <td></td>
+                                <td>Position this read reached, set on every response. Persist it and pass it
+back. </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>has_more</code></td>
+                                <td><a href="#bool">bool</a></td>
+                                <td></td>
+                                <td>Whether more events follow the returned checkpoint. A response can hold
+no events while it is true: keep reading until it is false. False means
+caught up, not that nothing further will arrive. </td>
+                              </tr>
+                            
+                          </tbody>
+                        </table>
+                      
+                    
+                  
+                </div>
+              </div>
+            </details>
+          
+            <details class="method-details" id="producerflow.event.v2.EventService.GetEvent">
+              <summary>
+                <span class="method-name">GetEvent</span>
+                
+              </summary>
+              <div class="details-content">
+                <p class="method-description">GetEvent returns one event by id. NOT_FOUND means the tenant has no such
+event in the last 30 days that ListEvents returns.</p>
+
+                
+                <div class="message-section">
+                  <h4 class="message-header">
+                    <span class="message-type-label request-label">Request</span>
+                    <span class="message-type-name" id="producerflow.event.v2.GetEventRequest">GetEventRequest</span>
+                  </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                      <p class="message-description">Request message for GetEvent.</p>
+                      
+                        <table class="field-table">
+                          <thead>
+                            <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                          </thead>
+                          <tbody>
+                            
+                              <tr>
+                                <td><code>id</code></td>
+                                <td><a href="#string">string</a></td>
+                                <td></td>
+                                <td>ID of the event. </td>
+                              </tr>
+                            
+                          </tbody>
+                        </table>
+                      
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                </div>
+
+                
+                <div class="message-section">
+                  <h4 class="message-header">
+                    <span class="message-type-label response-label">Response</span>
+                    <span class="message-type-name" id="producerflow.event.v2.GetEventResponse">GetEventResponse</span>
+                    
+                  </h4>
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                    
+                      <p class="message-description">Response message for GetEvent.</p>
+                      
+                        <table class="field-table">
+                          <thead>
+                            <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                          </thead>
+                          <tbody>
+                            
+                              <tr>
+                                <td><code>event</code></td>
+                                <td><a href="#producerflow.event.v2.Event">Event</a></td>
+                                <td></td>
+                                <td>The event. </td>
+                              </tr>
+                            
+                          </tbody>
+                        </table>
+                      
+                    
+                  
+                    
+                  
+                    
+                  
+                </div>
+              </div>
+            </details>
+          
+        </div>
+      
+    
+      
+        <div class="service-section">
+          <div class="service-heading">
             <h2 id="producerflow.testing.v1.TestingService">TestingService</h2><a href="#title">Top</a>
           </div>
 
           <div class="description-content">
             ============================================================================
-DEV AND UAT ONLY — NOT AVAILABLE IN PRODUCTION.
-Every method on this service is enabled exclusively in the dev and UAT
-test environments. In production, every call is rejected with
-PERMISSION_DENIED, regardless of the API key or arguments.
+NOT AVAILABLE IN PRODUCTION.
+Every method on this service is available in the UAT test environment. In
+production, every call is rejected with PERMISSION_DENIED, regardless of the
+API key or arguments.
 ============================================================================
 
 TestingService provides cleanup utilities that let tenants reset their test
@@ -32784,8 +34733,8 @@ intended solely for preparing and cleaning up automated test scenarios and
 have no production use.
 
 Any call to this service must be authenticated using an API key in the
-request headers. The API key can be found in the ProducerFlow API key
-section of the ProducerFlow UI and it identifies the tenant that is making
+request headers. The API key can be found in the Producerflow API key
+section of the Producerflow portal and it identifies the tenant that is making
 the request.
           </div>
 
@@ -32797,22 +34746,25 @@ the request.
               </summary>
               <div class="details-content">
                 <p class="method-description">DeleteAgency permanently removes an agency and every producer,
-appointment, and NIPR record scoped to it, freeing the underlying
-licenses to be appointed again. It lets tenants reset the same agency
+appointment, contact, location, onboarding record, NIPR record and
+uploaded file scoped to it, freeing the underlying licenses to be
+appointed again. It lets tenants reset the same agency
 between automated test runs instead of provisioning a new one each time.
 
-DEV AND UAT ONLY: this method is not available in production. Calls made
-in production are always rejected with PERMISSION_DENIED.
+UAT ONLY: this method is not available in production. Calls made in
+production are always rejected with PERMISSION_DENIED.
 
 The agency must belong to the tenant resolved from the request's API key.
-Tenant (internal) agencies cannot be deleted — they hold per-tenant
-configuration. The operation is irreversible and emits no events.
+Your own internal agency (the one that represents your organization)
+cannot be deleted. The operation is irreversible. It records one
+license.deleted per NIPR license the agency held and then agency.deleted
+on the Events API.
 
 Errors:
 - NOT_FOUND: no agency with the given ID exists for the tenant.
-- FAILED_PRECONDITION: the agency is a tenant (internal) agency.
+- FAILED_PRECONDITION: the agency is your own internal agency.
 - INVALID_ARGUMENT: agency_id is missing or is not a valid UUID.
-- PERMISSION_DENIED: the call was made outside dev/UAT (e.g. production).</p>
+- PERMISSION_DENIED: the call was made in production.</p>
 
                 
                 <div class="message-section">
@@ -32834,8 +34786,8 @@ Errors:
                                 <td><code>agency_id</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td></td>
-                                <td>UUID of the Agencies row to delete. Must belong to the tenant resolved
-from the API key; a cross-tenant or unknown agency_id returns NOT_FOUND. </td>
+                                <td>ID of the agency to delete. Must belong to the tenant resolved from the
+API key; an unknown agency_id, or one of another tenant, returns NOT_FOUND. </td>
                               </tr>
                             
                           </tbody>
@@ -32884,21 +34836,24 @@ from the API key; a cross-tenant or unknown agency_id returns NOT_FOUND. </td>
               <div class="details-content">
                 <p class="method-description">DeleteAppointment permanently removes a single appointment, freeing the
 underlying license to be appointed again. Unlike terminating an
-appointment — which leaves a TERMINATED record that still blocks the
-license from being re-appointed — deleting it removes the row entirely so
-the same license can be reused across automated test runs.
+appointment, which keeps the appointment and its history so that a later
+RequestAppointment re-sends it as a re-appointment, deleting it removes
+the appointment and its status history so the next request behaves like
+a first one.
 
-DEV AND UAT ONLY: this method is not available in production. Calls made
-in production are always rejected with PERMISSION_DENIED.
+UAT ONLY: this method is not available in production. Calls made in
+production are always rejected with PERMISSION_DENIED.
 
 The appointment must belong to the tenant resolved from the request's API
-key. Its interleaved history is removed with it. The operation is
-irreversible, emits no events, and sends nothing to NIPR.
+key. The operation is irreversible, records appointment.deleted on the
+Events API, and sends nothing to NIPR: a filing already made for an
+IN_PROGRESS or TERMINATION_REQUESTED appointment is not withdrawn, so
+delete settled appointments only.
 
 Errors:
 - NOT_FOUND: no appointment with the given ID exists for the tenant.
 - INVALID_ARGUMENT: appointment_id is missing or is not a valid UUID.
-- PERMISSION_DENIED: the call was made outside dev/UAT (e.g. production).</p>
+- PERMISSION_DENIED: the call was made in production.</p>
 
                 
                 <div class="message-section">
@@ -32924,8 +34879,8 @@ Errors:
                                 <td><code>appointment_id</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td></td>
-                                <td>UUID of the Appointments row to delete. Must belong to the tenant resolved
-from the API key; a cross-tenant or unknown appointment_id returns
+                                <td>ID of the appointment to delete. Must belong to the tenant resolved from
+the API key; an unknown appointment_id, or one of another tenant, returns
 NOT_FOUND. </td>
                               </tr>
                             
@@ -32965,7 +34920,7 @@ NOT_FOUND. </td>
                                 <td><code>state</code></td>
                                 <td><a href="#string">string</a></td>
                                 <td></td>
-                                <td>State of the deleted appointment, echoed back for confirmation. </td>
+                                <td>Two-letter state code of the deleted appointment, echoed back for confirmation. </td>
                               </tr>
                             
                               <tr>
@@ -33463,7 +35418,7 @@ This field is deprecated and will be removed in a future release. </td>
                           <td><code>external_metadata</code></td>
                           <td><a href="#producerflow.producer.v1.Agency.AgencyInfo.ExternalMetadataEntry">Agency.AgencyInfo.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
-                          <td>ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+                          <td>ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
 This field allows tenants to attach arbitrary key-value pairs to agencies for their own business logic,
 reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
 Common use cases include:
@@ -34126,6 +36081,16 @@ This may include special designations, sub-agency relationships,
 or other relationship details. </td>
                         </tr>
                       
+                        <tr>
+                          <td><code>state</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Two-letter code of the state that issued this appointment.
+NIPR appointments are per state: the same carrier and LOA can appear
+once per state the agency is appointed in.
+Example: "TX" </td>
+                        </tr>
+                      
                     </tbody>
                   </table>
                 
@@ -34236,8 +36201,8 @@ Format: ISO 3166-2 subdivision code (e.g., "CA", "TX", "NY"). </td>
                           <td><a href="#string">string</a></td>
                           <td></td>
                           <td>Indicates whether this is a resident or non-resident license.
-Values: "Resident" (license in the producer's home/domicile state) or
-"Non-Resident" (license in a state other than the home state).
+Values: "RESIDENT" (license in the producer's home/domicile state) or
+"NON_RESIDENT" (license in a state other than the home state).
 A producer typically has one resident license and may hold multiple
 non-resident licenses in other states where they conduct business. </td>
                         </tr>
@@ -34806,8 +36771,8 @@ search results without the overhead of full NIPR data. It contains only the
 most commonly needed fields for agency identification and basic contact
 information.
 
-For complete agency information including NIPR data, licenses, appointments,
-and associated producers, use the GetAgencyAndProducers RPC.</div>
+For complete agency information including NIPR data, licenses and
+appointments, use GetAgency; for its producers, GetAgencyProducers.</div>
 
                 
                   <table class="field-table">
@@ -34821,7 +36786,7 @@ and associated producers, use the GetAgencyAndProducers RPC.</div>
                           <td><a href="#string">string</a></td>
                           <td></td>
                           <td>Unique identifier for the agency (UUID format).
-Use this ID to retrieve full agency details via GetAgencyAndProducers. </td>
+Use this ID to retrieve full agency details via GetAgency. </td>
                         </tr>
                       
                         <tr>
@@ -35101,7 +37066,7 @@ This field replaces the deprecated string-based 'role' field. </td>
                           <td><code>external_metadata</code></td>
                           <td><a href="#producerflow.producer.v1.Contact.ExternalMetadataEntry">Contact.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
-                          <td>ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+                          <td>ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
 This field allows tenants to attach arbitrary key-value pairs to contacts for their own business logic,
 reporting, or integration needs.
 The map key is the metadata field name, and the value is the associated data. </td>
@@ -35425,7 +37390,7 @@ All fields within the Principal message are also optional.</div>
                           <td><code>tenant_id</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>Optional. External identifier for the principal in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this principal, enabling bi-directional synchronization between ProducerFlow and the tenant's system. Usage: Provide this when you have an existing identifier for the principal in your system. Omit if you don't need to track a reference to your internal system. This is independent of ProducerFlow's internal IDs and the authentication tenant context. Format: Any string identifier that is meaningful in your system (e.g., "USR-12345", "uuid"). Validation: Maximum length of 255 characters. </td>
+                          <td>Optional. External identifier for the principal in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this principal, enabling bi-directional synchronization between Producerflow and the tenant's system. Usage: Provide this when you have an existing identifier for the principal in your system. Omit if you don't need to track a reference to your internal system. This is independent of Producerflow's internal IDs and the authentication tenant context. Format: Any string identifier that is meaningful in your system (e.g., "USR-12345", "uuid"). Validation: Maximum length of 255 characters. </td>
                         </tr>
                       
                         <tr>
@@ -35824,18 +37789,150 @@ document used in the onboarding process for tax reporting purposes. </td>
                           <td><code>license_doc_url</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>URL of the license document.
+                          <td><strong>Deprecated.</strong> URL of the license document.
 An identification document that shows that the agency
-is licensed to carry out its operations in the relevant jurisdictions. </td>
+is licensed to carry out its operations in the relevant jurisdictions.
+Deprecated: Producerflow does not collect this document, so it is always
+empty. </td>
                         </tr>
                       
                         <tr>
                           <td><code>broker_bond_doc_url</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>URL of the broker bond document.
+                          <td><strong>Deprecated.</strong> URL of the broker bond document.
 It's a surety bond that a broker needs to operate legally,
-providing financial security for clients. </td>
+providing financial security for clients.
+Deprecated: Producerflow does not collect this document, so it is always
+empty. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>contracts</code></td>
+                          <td><a href="#producerflow.producer.v1.GetAgencyFilesResponse.Contract">GetAgencyFilesResponse.Contract</a></td>
+                          <td>repeated</td>
+                          <td>Signed contracts of the agency, most recently sent or recorded first.
+Only contracts whose signed PDF is stored in Producerflow are returned: a
+contract that is not signed yet, or one marked as signed without a PDF,
+is left out. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>other_documents</code></td>
+                          <td><a href="#producerflow.producer.v1.GetAgencyFilesResponse.Document">GetAgencyFilesResponse.Document</a></td>
+                          <td>repeated</td>
+                          <td>Files uploaded to the agency under "Other documents", most recently
+created first. Documents of the agency's producers are not included. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.producer.v1.GetAgencyFilesResponse.Contract">GetAgencyFilesResponse.Contract</h3>
+                <div class="description-content">Contract is a signed contract of the agency.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>contract_id</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Unique identifier of the contract (UUID format). </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>name</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Name of the contract: the template's name when it was sent, or the name
+given when it was uploaded. Empty when no name was recorded. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>provider</code></td>
+                          <td><a href="#producerflow.producer.v1.GetAgencyFilesResponse.ContractProvider">GetAgencyFilesResponse.ContractProvider</a></td>
+                          <td></td>
+                          <td>Provider the contract was sent through. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>sent_date</code></td>
+                          <td><a href="#google.type.Date">google.type.Date</a></td>
+                          <td></td>
+                          <td>UTC day the provider sent the contract. Unset for a contract recorded by
+hand. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>signed_date</code></td>
+                          <td><a href="#google.type.Date">google.type.Date</a></td>
+                          <td></td>
+                          <td>UTC day the contract was signed. Unset when no date was recorded. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>download_url</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>URL of the signed contract PDF. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.producer.v1.GetAgencyFilesResponse.Document">GetAgencyFilesResponse.Document</h3>
+                <div class="description-content">Document is a file uploaded to the agency under "Other documents".</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>document_id</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Unique identifier of the document (UUID format). </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>name</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Name the document is shown with in Producerflow. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>updated_at</code></td>
+                          <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                          <td></td>
+                          <td>When the document was last updated. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>download_url</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>URL of the document. </td>
                         </tr>
                       
                     </tbody>
@@ -36145,8 +38242,8 @@ be known in advance. Exactly one lookup method must be provided.</div>
                 <h3 id="producerflow.producer.v1.GetOrganizationRequest">GetOrganizationRequest</h3>
                 <div class="description-content">GetOrganizationRequest specifies which organization to retrieve detailed information for.
 
-Use this request to fetch comprehensive details about a specific organization,
-including all agencies assigned to it and their current status.</div>
+Use this request to fetch an organization's id, name, external_id and
+email.</div>
 
                 
                   <table class="field-table">
@@ -36440,7 +38537,7 @@ Example: "smith" will match "Smith Insurance Agency" and "john.smith@agency.com"
                           <td></td>
                           <td>Optional. Pagination parameters for controlling result set size and navigation.
 If not provided, defaults to page_size=50 with no offset.
-Maximum allowed page_size is 200; values above this will be capped. </td>
+Maximum allowed page_size is 200; values above this will be rejected. </td>
                         </tr>
                       
                         <tr>
@@ -36506,8 +38603,8 @@ Multiple states can be specified (OR logic within this filter). </td>
 navigation and total counts.
 
 The response is optimized for UI display with summary data only. For complete
-agency information including NIPR data, use GetAgencyAndProducers with the
-agency_id from the summary.
+agency information including NIPR data, use GetAgency with the agency_id
+from the summary.
 
 Pagination Notes:
 - Results are always ordered by creation date (newest first)
@@ -37067,6 +39164,113 @@ Empty string if no matching NPN was found. </td>
             
               
               
+                <h3 id="producerflow.producer.v1.LookupNPNByLicenseRequest">LookupNPNByLicenseRequest</h3>
+                <div class="description-content">LookupNPNByLicenseRequest is used to look up the National Producer Number
+(NPN) of the producer or agency holding a state license number.
+This is a FREE operation using the NIPR NPN Lookup service.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>license_number</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>The license number issued by the state, as the state shows it.
+Dashes are ignored.
+Example: "0H12345" </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>state</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>The two-letter code of the state that issued the license.
+Example: "CA" </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.producer.v1.LookupNPNByLicenseResponse">LookupNPNByLicenseResponse</h3>
+                <div class="description-content">LookupNPNByLicenseResponse contains every producer and agency that NIPR finds
+holding the license number in the state.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>holders</code></td>
+                          <td><a href="#producerflow.producer.v1.LookupNPNByLicenseResponse.LicenseHolder">LookupNPNByLicenseResponse.LicenseHolder</a></td>
+                          <td>repeated</td>
+                          <td>The holders found. Usually one. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.producer.v1.LookupNPNByLicenseResponse.LicenseHolder">LookupNPNByLicenseResponse.LicenseHolder</h3>
+                <div class="description-content">LicenseHolder is a producer or agency that holds the license.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>npn</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>The National Producer Number (NPN) of the holder.
+Example: "1234567890" </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>name</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>The holder's name as NIPR records it. Producers come as "Last, First Middle".
+Example: "Doe, John A" </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>type</code></td>
+                          <td><a href="#producerflow.producer.v1.LookupNPNByLicenseResponse.LicenseHolder.Type">LookupNPNByLicenseResponse.LicenseHolder.Type</a></td>
+                          <td></td>
+                          <td>Whether the holder is a producer or an agency. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
                 <h3 id="producerflow.producer.v1.NewAgencyRequest">NewAgencyRequest</h3>
                 <div class="description-content">NewAgencyRequest contains complete information for creating a new agency</div>
 
@@ -37206,7 +39410,7 @@ This is a required field as each agency must have a principal. </td>
                           <td><a href="#string">string</a></td>
                           <td>optional</td>
                           <td>RootOrganizationID represents the ID of the root organization that the agency belongs to.
-An example of a root organization is an Aggregator (Like AgencyHero) or an Agency Network.
+An example of a root organization is an Aggregator (Like Example Aggregator) or an Agency Network.
 We currently don't support multiple levels of organizations or agencies.
 Agencies are not always part of an organization, so this field is optional.
 To get valid organization IDs, use the ListOrganizations RPC. </td>
@@ -37237,8 +39441,8 @@ Supported for both entity types, including ENTITY_TYPE_SOLE_PROPRIETOR. </td>
                           <td><a href="#string">string</a></td>
                           <td>optional</td>
                           <td>FEIN represents the Federal Employer Identification Number of the agency.
-Required for ENTITY_TYPE_AGENCY
-Not allowed for ENTITY_TYPE_SOLE_PROPRIETOR </td>
+Required for ENTITY_TYPE_AGENCY if NPN is not provided.
+Accepted but not stored for ENTITY_TYPE_SOLE_PROPRIETOR. </td>
                         </tr>
                       
                         <tr>
@@ -37713,7 +39917,7 @@ Reference: https://nipr.com </td>
                           <td><code>tenant_id</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>Optional. External identifier for the principal in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this principal, enabling bi-directional synchronization between ProducerFlow and the tenant's system. Usage: Provide this when you have an existing identifier for the principal in your system. Omit if you don't need to track a reference to your internal system. This is independent of ProducerFlow's internal IDs and the authentication tenant context. Format: Any string identifier that is meaningful in your system (e.g., "USR-12345", "uuid"). Validation: Maximum length of 255 characters. </td>
+                          <td>Optional. External identifier for the principal in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this principal, enabling bi-directional synchronization between Producerflow and the tenant's system. Usage: Provide this when you have an existing identifier for the principal in your system. Omit if you don't need to track a reference to your internal system. This is independent of Producerflow's internal IDs and the authentication tenant context. Format: Any string identifier that is meaningful in your system (e.g., "USR-12345", "uuid"). Validation: Maximum length of 255 characters. </td>
                         </tr>
                       
                         <tr>
@@ -37989,7 +40193,7 @@ See ContactRole enum for available options. </td>
                           <td><code>tenant_id</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>Optional. External identifier for the contact in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this contact, enabling bi-directional synchronization between ProducerFlow and the tenant's system. Usage: Provide this when you have an existing identifier for the contact in your system. Omit if you don't need to track a reference to your internal system. This is independent of ProducerFlow's internal IDs and the authentication tenant context. Can be used with SetExternalID RPC to update this value after creation. Common use cases: Linking to an existing CRM or AMS system contact ID. Maintaining synchronization with legacy systems. Enabling lookups from external systems back to ProducerFlow. Format: Any string identifier that is meaningful in your system (e.g., "CONT-12345", "uuid"). Validation: Maximum length of 255 characters </td>
+                          <td>Optional. External identifier for the contact in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this contact, enabling bi-directional synchronization between Producerflow and the tenant's system. Usage: Provide this when you have an existing identifier for the contact in your system. Omit if you don't need to track a reference to your internal system. This is independent of Producerflow's internal IDs and the authentication tenant context. Can be used with SetExternalID RPC to update this value after creation. Common use cases: Linking to an existing CRM or AMS system contact ID. Maintaining synchronization with legacy systems. Enabling lookups from external systems back to Producerflow. Format: Any string identifier that is meaningful in your system (e.g., "CONT-12345", "uuid"). Validation: Maximum length of 255 characters </td>
                         </tr>
                       
                         <tr>
@@ -38245,9 +40449,9 @@ from the agency's address. </td>
                           <td></td>
                           <td>External identifier for the producer in the tenant's system.
 
-Optional field that enables bi-directional synchronization between ProducerFlow
+Optional field that enables bi-directional synchronization between Producerflow
 and your internal systems. This allows you to maintain your existing producer
-identifiers while leveraging ProducerFlow's capabilities.
+identifiers while leveraging Producerflow's capabilities.
 
 Usage Guidelines:
 - Provide this when you have an existing identifier for the producer
@@ -38258,7 +40462,7 @@ Usage Guidelines:
 Common Use Cases:
 - Linking to an existing CRM or AMS system producer ID
 - Maintaining synchronization with legacy systems
-- Enabling lookups from external systems back to ProducerFlow
+- Enabling lookups from external systems back to Producerflow
 - Supporting data migration and system transitions
 
 Format: Any string identifier meaningful in your system (e.g., "PROD-12345", UUID)
@@ -38308,7 +40512,7 @@ Common Use Cases:
 - Specializations (e.g., "Areas of expertise")
 - Internal classifications (e.g., "Producer tier", "Region")
 
-Note: This data is stored but not validated by ProducerFlow. Ensure your
+Note: This data is stored but not validated by Producerflow. Ensure your
 application handles any necessary validation of the responses.
 Deprecated: Use tenant_additional_questions instead. This field will be removed in a future release. </td>
                         </tr>
@@ -38855,7 +41059,7 @@ Best Practices:
 - Include geographic or business unit identifiers when relevant
 - Avoid special characters that may cause display issues
 
-Examples: "West Coast Network", "AgencyHero Aggregator", "Premium Partners Group" </td>
+Examples: "West Coast Network", "Example Aggregator", "Premium Partners Group" </td>
                         </tr>
                       
                         <tr>
@@ -38864,7 +41068,7 @@ Examples: "West Coast Network", "AgencyHero Aggregator", "Premium Partners Group
                           <td></td>
                           <td>External identifier for the organization.
 
-This field maps the ProducerFlow organization to your internal system's
+This field maps the Producerflow organization to your internal system's
 organization ID, enabling bi-directional synchronization and integration.
 
 Use Cases:
@@ -38933,7 +41137,7 @@ When paginating, all other parameters must match the call that provided the page
               
               
                 <h3 id="producerflow.producer.v1.Producer">Producer</h3>
-                <div class="description-content">Producer represents an insurance producer (agent) with complete licensing
+                <div class="description-content">Producer represents an insurance producer with complete licensing
 information.
 
 This message contains comprehensive producer information including:
@@ -39089,7 +41293,7 @@ This field is deprecated and will be removed in a future release. </td>
                           <td><code>external_metadata</code></td>
                           <td><a href="#producerflow.producer.v1.Producer.ExternalMetadataEntry">Producer.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
-                          <td>ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+                          <td>ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
 This field allows tenants to attach arbitrary key-value pairs to producers for their own business logic,
 reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
 Common use cases include:
@@ -39157,6 +41361,13 @@ tenant has not configured any role labels. </td>
                           <td>Organization that the producer's agency belongs to.
 This field contains the full organization details including id, name, and contact information.
 Unset when the producer's agency does not belong to any organization. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>created_at</code></td>
+                          <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                          <td></td>
+                          <td>Time the producer was created in Producerflow. Output only. </td>
                         </tr>
                       
                     </tbody>
@@ -39268,7 +41479,7 @@ Set during agency creation/onboarding via the public API. </td>
                           <td><a href="#producerflow.producer.v1.Producer.Agency.ExternalMetadataEntry">Producer.Agency.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
                           <td>ExternalMetadata contains additional custom information that the tenant
-stores in ProducerFlow's data model for the associated agency. The map
+stores in Producerflow's data model for the associated agency. The map
 key is the metadata field name, and the value is the associated data.
 Exposed here so callers do not need an extra GetAgency call to read it. </td>
                         </tr>
@@ -39593,6 +41804,16 @@ renewals. </td>
 This may include special designations or relationship details. </td>
                         </tr>
                       
+                        <tr>
+                          <td><code>state</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Two-letter code of the state that issued this appointment.
+NIPR appointments are per state: the same carrier and LOA can appear
+once per state the producer is appointed in.
+Example: "TX" </td>
+                        </tr>
+                      
                     </tbody>
                   </table>
                 
@@ -39644,15 +41865,15 @@ This may include special designations or relationship details. </td>
                           <td><code>fein</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td><strong>Deprecated.</strong> Deprecated: producers in ProducerFlow are always individuals. NIPR does not
-return FEIN for individual agents; this field will always be empty. </td>
+                          <td><strong>Deprecated.</strong> Deprecated: producers in Producerflow are always individuals. NIPR does not
+return FEIN for individual producers; this field will always be empty. </td>
                         </tr>
                       
                         <tr>
                           <td><code>company_name</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td><strong>Deprecated.</strong> Deprecated: producers in ProducerFlow are always individuals. NIPR does not
+                          <td><strong>Deprecated.</strong> Deprecated: producers in Producerflow are always individuals. NIPR does not
 return a company name for individual agents; this field will always be empty. </td>
                         </tr>
                       
@@ -39660,7 +41881,7 @@ return a company name for individual agents; this field will always be empty. </
                           <td><code>state_domicile</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td><strong>Deprecated.</strong> Deprecated: producers in ProducerFlow are always individuals. NIPR does not
+                          <td><strong>Deprecated.</strong> Deprecated: producers in Producerflow are always individuals. NIPR does not
 return state of domicile for individual agents; this field will always be empty. </td>
                         </tr>
                       
@@ -39725,7 +41946,7 @@ Format: ISO 3166-2 subdivision code (e.g., "CA", "TX", "NY"). </td>
                           <td><a href="#string">string</a></td>
                           <td></td>
                           <td>Indicates whether this is a resident or non-resident license.
-Values are typically "Resident" or "Non-Resident". </td>
+Values: "RESIDENT" or "NON_RESIDENT". </td>
                         </tr>
                       
                         <tr>
@@ -40497,7 +42718,7 @@ Only one entity type can be specified.</div>
                           <td><code>tenant_id</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>External identifier to associate with the entity in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for the specified entity (producer, agency, contact, or organization), enabling bi-directional synchronization between ProducerFlow and the tenant's system. Purpose: Links ProducerFlow entities to corresponding entities in external systems. Enables lookups and synchronization across systems. Maintains referential integrity with tenant's internal databases. Usage: Call this RPC after creating an entity if you need to add or update the external reference. This can also be provided during entity creation for producers and contacts. This is independent of ProducerFlow's internal IDs and the authentication tenant context. Relationship to authentication: The tenant context is determined by the API key used for authentication. This tenant_id field is purely for storing the tenant's own external identifier. Multiple tenants cannot share the same entity; each tenant has their own isolated data. Common use cases: Syncing with CRM systems (e.g., Salesforce IDs, HubSpot IDs). Integrating with AMS platforms (e.g., Applied Epic, Vertafore). Maintaining references to legacy system identifiers. Format: Any string identifier that is meaningful in your system (e.g., "SF-001234", "LEGACY-9876"). Validation: Must be non-empty, maximum length of 255 characters </td>
+                          <td>External identifier to associate with the entity in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for the specified entity (producer, agency, contact, or organization), enabling bi-directional synchronization between Producerflow and the tenant's system. Purpose: Links Producerflow entities to corresponding entities in external systems. Enables lookups and synchronization across systems. Maintains referential integrity with tenant's internal databases. Usage: Call this RPC after creating an entity if you need to add or update the external reference. This can also be provided during entity creation for producers and contacts. This is independent of Producerflow's internal IDs and the authentication tenant context. Relationship to authentication: The tenant context is determined by the API key used for authentication. This tenant_id field is purely for storing the tenant's own external identifier. Multiple tenants cannot share the same entity; each tenant has their own isolated data. Common use cases: Syncing with CRM systems (e.g., Salesforce IDs, HubSpot IDs). Integrating with AMS platforms (e.g., Applied Epic, Vertafore). Maintaining references to legacy system identifiers. Format: Any string identifier that is meaningful in your system (e.g., "SF-001234", "LEGACY-9876"). Validation: Must be non-empty, maximum length of 255 characters </td>
                         </tr>
                       
                     </tbody>
@@ -40925,8 +43146,7 @@ All fields are optional, allowing partial updates.</div>
                           <td><a href="#string">string</a></td>
                           <td>repeated</td>
                           <td>List of requested appointments for the agency (state codes).
-The list contains a list of two-lettercd  country codes where the appointments are requested.
-The only valid values are the U.S country codes. </td>
+Two-letter US state codes where the appointments are requested. </td>
                         </tr>
                       
                         <tr>
@@ -40947,7 +43167,7 @@ The only valid values are the U.S country codes. </td>
                           <td><code>external_metadata</code></td>
                           <td><a href="#producerflow.producer.v1.UpdateAgencyRequest.Agency.ExternalMetadataEntry">UpdateAgencyRequest.Agency.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
-                          <td>ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+                          <td>ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
 This field allows tenants to attach arbitrary key-value pairs to agencies for their own business logic,
 reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
 Common use cases include:
@@ -41021,6 +43241,24 @@ Update behavior:
 The agency must belong to at most one organization, otherwise the
 organization it is moved from is ambiguous and the request fails with
 FAILED_PRECONDITION. Detaching is exempt, as it removes every membership. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>fein</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td>optional</td>
+                          <td>Federal Employer Identification Number (FEIN) of an agency that has none,
+as 9 digits. NIPR requires it to appoint or terminate the agency in many
+states.
+
+Update behavior:
+- If not provided, empty, or equal to the agency's FEIN: nothing changes
+- If the agency has no FEIN: it is set, unless NIPR registers it under
+  another NPN (INVALID_ARGUMENT) or another agency of the same kind
+  (internal or external) already holds it (ALREADY_EXISTS)
+- If the agency already has a different FEIN: FAILED_PRECONDITION. A set
+  FEIN cannot be changed
+- For a sole proprietor, which has no agency FEIN: INVALID_ARGUMENT </td>
                         </tr>
                       
                     </tbody>
@@ -41305,7 +43543,7 @@ This replaces the entire address. </td>
                           <td><code>external_metadata</code></td>
                           <td><a href="#producerflow.producer.v1.UpdateContactRequest.Contact.ExternalMetadataEntry">UpdateContactRequest.Contact.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
-                          <td>ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+                          <td>ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
 This field allows tenants to attach arbitrary key-value pairs to contacts for their own business logic,
 reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
 Common use cases include:
@@ -41453,7 +43691,7 @@ If provided, must be non-empty. </td>
 If provided, must be a valid email format.
 Must be unique within the tenant.
 An internal producer's email cannot be changed here: it is their login,
-so the producer changes it through email verification in ProducerFlow.
+so the producer changes it through email verification in Producerflow.
 Sending the email they already have is accepted. </td>
                         </tr>
                       
@@ -41525,7 +43763,7 @@ If provided, must be at least 5 characters. </td>
                           <td><code>external_metadata</code></td>
                           <td><a href="#producerflow.producer.v1.UpdateProducerRequest.Producer.ExternalMetadataEntry">UpdateProducerRequest.Producer.ExternalMetadataEntry</a></td>
                           <td>repeated</td>
-                          <td>ExternalMetadata contains additional custom information that the tenant stores in ProducerFlow's data model.
+                          <td>ExternalMetadata contains additional custom information that the tenant stores in Producerflow's data model.
 This field allows tenants to attach arbitrary key-value pairs to agencies for their own business logic,
 reporting, or integration needs. This field is populated programmatically via API calls by the tenant's systems.
 Common use cases include:
@@ -41771,7 +44009,7 @@ Marked optional so the field is always emitted in JSON, even when false. </td>
               
                 <h3 id="producerflow.appointment.v1.Appointment">Appointment</h3>
                 <div class="description-content">Represents a managed appointment for a license, tracked through the
-ProducerFlow appointment lifecycle. Unlike NIPR-sourced appointment data
+Producerflow appointment lifecycle. Unlike NIPR-sourced appointment data
 on the Producer/Agency messages, this represents appointments that are
 actively managed (requested, terminated) through the AppointmentService.</div>
 
@@ -42289,9 +44527,8 @@ Values vary by state as each DOI defines its own license classes. </td>
                           <td><code>is_registry_state</code></td>
                           <td><a href="#bool">bool</a></td>
                           <td></td>
-                          <td>Indicates whether this license is in a registry state. Licenses in
-registry states and capacity carriers are processed automatically without
-going through NIPR. </td>
+                          <td><strong>Deprecated.</strong> Not populated today; always false. To predict whether a request completes
+immediately, use Carrier.has_nipr_integration from GetAppointableCarriers. </td>
                         </tr>
                       
                         <tr>
@@ -42338,7 +44575,10 @@ going through NIPR. </td>
                           <td><code>processing_status</code></td>
                           <td><a href="#producerflow.appointment.v1.ProcessingStatus">ProcessingStatus</a></td>
                           <td>repeated</td>
-                          <td>Optional. Filter results by processing status. </td>
+                          <td>Optional. Filter results by processing status. Without it only
+IN_PROGRESS, APPOINTED, TERMINATED and REJECTED appointments are returned;
+pass TERMINATION_REQUESTED or MISSING_LICENSE explicitly to see those.
+Several values are combined with OR. </td>
                         </tr>
                       
                         <tr>
@@ -42582,20 +44822,20 @@ in this state. </td>
                           <td><code>processing_status</code></td>
                           <td><a href="#producerflow.appointment.v1.ProcessingStatus">ProcessingStatus</a></td>
                           <td></td>
-                          <td>Processing status of the appointment request.
-
-For NIPR-integrated carriers: IN_PROGRESS if accepted, REJECTED if
-rejected.
-
-For registry states or non-NIPR carriers: APPOINTED if successful. </td>
+                          <td>Processing status of the appointment request: IN_PROGRESS when the
+request was filed with NIPR, APPOINTED when it was recorded immediately
+(registry state, carrier without NIPR integration, synthetic appointment).
+A NIPR rejection arrives later as REJECTED through the webhook and the
+read operations. </td>
                         </tr>
                       
                         <tr>
                           <td><code>not_eligible_reasons</code></td>
                           <td><a href="#string">string</a></td>
                           <td>repeated</td>
-                          <td>If the appointment was rejected or ineligible, these reasons explain why.
-Only populated when processing_status is REJECTED. </td>
+                          <td><strong>Deprecated.</strong> Unused. The call fails with an error instead of returning reasons; a
+later NIPR rejection is reported through the appointment.updated webhook
+event. </td>
                         </tr>
                       
                     </tbody>
@@ -42628,9 +44868,11 @@ Only populated when processing_status is REJECTED. </td>
                           <td><code>reason</code></td>
                           <td><a href="#producerflow.appointment.v1.TerminationReason">TerminationReason</a></td>
                           <td></td>
-                          <td>Reason for termination. This must be a valid termination reason for the
-state where the license is issued. Call ListTerminationReasons first to
-get the list of valid reasons for the specific state. </td>
+                          <td>Required. Reason for termination. This must be a valid termination reason
+for the state where the license is issued. Call ListTerminationReasons
+first to get the list of valid reasons for the specific state; a reason
+the state does not accept is refused by NIPR when the termination is
+filed. </td>
                         </tr>
                       
                     </tbody>
@@ -42683,6 +44925,266 @@ For registry states or non-NIPR carriers:
     
       
         <details>
+          <summary>producerflow/event/v2/event.proto - Types</summary>
+          <div class="details-content">
+            
+              
+              
+                <h3 id="producerflow.event.v2.Event">Event</h3>
+                <div class="description-content">Event records that a resource changed: its name, the fields that changed
+and the value each one now holds. It names no other resource; a resource
+the changed one refers to appears as the value of the field that refers to
+it.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>id</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>A UUID, unique and stable: the key to deduplicate on. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>event_type</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>"<object>.<action>", for example "agency.updated". The object is the kind
+of resource the event is about, the singular of the resource in snake
+case, so read the kind here and never from the resource name. Both halves
+can grow: ignore a type you do not handle. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>origin</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Where the change came from: ProducerFlowAPI, ProducerFlowPortal,
+ProducerFlowSupport, ProducerPass, NIPR, Salesforce or BindHQ. More can be
+added. Empty when the change recorded none. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>create_time</code></td>
+                          <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                          <td></td>
+                          <td>Time the change was committed. Events committed together share it, so it
+orders the log but does not name a position in it: the checkpoint does. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>resource</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Resource name of the resource the event is about, for example
+"agencies/5b2f8d1c". </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>changes</code></td>
+                          <td><a href="#producerflow.event.v2.FieldChange">FieldChange</a></td>
+                          <td>repeated</td>
+                          <td>Fields of the resource that changed, each with the value it now holds.
+It can be empty, as on an event that says the resource was deleted. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>event_data</code></td>
+                          <td><a href="#google.protobuf.Struct">google.protobuf.Struct</a></td>
+                          <td></td>
+                          <td>Context of the change that is not a field of the resource, on the event
+types that document it. No event type documents any yet. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.event.v2.FieldChange">FieldChange</h3>
+                <div class="description-content">FieldChange is one field of the resource and the value it now holds.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>field</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Name of the field on the resource, in snake case, for example
+"display_name". </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>value</code></td>
+                          <td><a href="#google.protobuf.Value">google.protobuf.Value</a></td>
+                          <td></td>
+                          <td>Value the field now holds, as a read of the resource returns it. A null
+value means the field was cleared. No value at all means the value is
+withheld: read the resource to get it. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.event.v2.GetEventRequest">GetEventRequest</h3>
+                <div class="description-content">Request message for GetEvent.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>id</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>ID of the event. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.event.v2.GetEventResponse">GetEventResponse</h3>
+                <div class="description-content">Response message for GetEvent.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>event</code></td>
+                          <td><a href="#producerflow.event.v2.Event">Event</a></td>
+                          <td></td>
+                          <td>The event. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.event.v2.ListEventsRequest">ListEventsRequest</h3>
+                <div class="description-content">Request message for ListEvents.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>checkpoint</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Position to read from, as returned by an earlier response. Omit it to
+take the present position. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>page_size</code></td>
+                          <td><a href="#int32">int32</a></td>
+                          <td></td>
+                          <td>Maximum number of events to return. 0 means 100; the maximum is 1000.
+Events committed together are never split across responses, so a
+response can hold more when a single commit does. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.event.v2.ListEventsResponse">ListEventsResponse</h3>
+                <div class="description-content">Response message for ListEvents.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>events</code></td>
+                          <td><a href="#producerflow.event.v2.Event">Event</a></td>
+                          <td>repeated</td>
+                          <td>Events after the requested checkpoint, in log order. Among events
+committed together, an entity's events come before those of the entities
+that belong to it, except deletions, which come last and in the reverse
+order. A consumer that replays an older checkpoint sees events again, so
+deduplicate on id. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>checkpoint</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Position this read reached, set on every response. Persist it and pass it
+back. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>has_more</code></td>
+                          <td><a href="#bool">bool</a></td>
+                          <td></td>
+                          <td>Whether more events follow the returned checkpoint. A response can hold
+no events while it is true: keep reading until it is false. False means
+caught up, not that nothing further will arrive. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+          </div>
+        </details>
+      
+    
+      
+        <details>
           <summary>producerflow/testing/v1/testing.proto - Types</summary>
           <div class="details-content">
             
@@ -42702,8 +45204,8 @@ For registry states or non-NIPR carriers:
                           <td><code>agency_id</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>UUID of the Agencies row to delete. Must belong to the tenant resolved
-from the API key; a cross-tenant or unknown agency_id returns NOT_FOUND. </td>
+                          <td>ID of the agency to delete. Must belong to the tenant resolved from the
+API key; an unknown agency_id, or one of another tenant, returns NOT_FOUND. </td>
                         </tr>
                       
                     </tbody>
@@ -42739,8 +45241,8 @@ from the API key; a cross-tenant or unknown agency_id returns NOT_FOUND. </td>
                           <td><code>appointment_id</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>UUID of the Appointments row to delete. Must belong to the tenant resolved
-from the API key; a cross-tenant or unknown appointment_id returns
+                          <td>ID of the appointment to delete. Must belong to the tenant resolved from
+the API key; an unknown appointment_id, or one of another tenant, returns
 NOT_FOUND. </td>
                         </tr>
                       
@@ -42767,7 +45269,7 @@ NOT_FOUND. </td>
                           <td><code>state</code></td>
                           <td><a href="#string">string</a></td>
                           <td></td>
-                          <td>State of the deleted appointment, echoed back for confirmation. </td>
+                          <td>Two-letter state code of the deleted appointment, echoed back for confirmation. </td>
                         </tr>
                       
                         <tr>
@@ -43021,7 +45523,7 @@ Business Rules for Sole Proprietors:
 - The principal producer IS the agency
 - FEIN is optional
 
-Use this type for independent agents who operate alone.</p></td>
+Use this type for independent producers who operate alone.</p></td>
                     </tr>
                   
                     <tr>
@@ -43035,7 +45537,7 @@ Business Rules for Agencies:
 - The agency is a separate legal entity from its producers
 - Typically has business structure (LLC, Corporation, Partnership, etc.)
 
-Use this type for traditional insurance agencies with multiple agents.</p></td>
+Use this type for traditional insurance agencies with multiple producers.</p></td>
                     </tr>
                   
                     <tr>
@@ -43049,6 +45551,77 @@ and let the user choose.
 
 This value is ONLY valid for CreateAgencyOnboardingURL and will be rejected
 by NewAgency and other direct creation endpoints.</p></td>
+                    </tr>
+                  
+                </tbody>
+              </table>
+            
+              <h3 id="producerflow.producer.v1.GetAgencyFilesResponse.ContractProvider">GetAgencyFilesResponse.ContractProvider</h3>
+              <div class="description-content">ContractProvider is the e-signature provider a contract was sent through.</div>
+              <table class="enum-table">
+                <thead>
+                  <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+                </thead>
+                <tbody>
+                  
+                    <tr>
+                      <td>CONTRACT_PROVIDER_UNSPECIFIED</td>
+                      <td>0</td>
+                      <td><p>The contract was recorded by hand, not sent through a provider.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>CONTRACT_PROVIDER_DOCUSIGN</td>
+                      <td>1</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>CONTRACT_PROVIDER_ADOBE_SIGN</td>
+                      <td>2</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>CONTRACT_PROVIDER_DROPBOX_SIGN</td>
+                      <td>3</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>CONTRACT_PROVIDER_SERTIFI</td>
+                      <td>4</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                </tbody>
+              </table>
+            
+              <h3 id="producerflow.producer.v1.LookupNPNByLicenseResponse.LicenseHolder.Type">LookupNPNByLicenseResponse.LicenseHolder.Type</h3>
+              <div class="description-content">Who NIPR issued the license to. A sole proprietor's own license comes
+back as TYPE_PRODUCER, even though Producerflow onboards it as an agency.</div>
+              <table class="enum-table">
+                <thead>
+                  <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+                </thead>
+                <tbody>
+                  
+                    <tr>
+                      <td>TYPE_UNSPECIFIED</td>
+                      <td>0</td>
+                      <td><p>Default unspecified value. Do not use.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>TYPE_PRODUCER</td>
+                      <td>1</td>
+                      <td><p>An individual producer.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>TYPE_AGENCY</td>
+                      <td>2</td>
+                      <td><p>An agency.</p></td>
                     </tr>
                   
                 </tbody>
@@ -43274,6 +45847,12 @@ This field is only populated when the tenant has enabled the onboarding status f
                       <td><p>Producer has been terminated and is no longer active.</p></td>
                     </tr>
                   
+                    <tr>
+                      <td>ONBOARDING_STATUS_WITHDRAWN</td>
+                      <td>5</td>
+                      <td><p>Producer left the onboarding process before finishing it.</p></td>
+                    </tr>
+                  
                 </tbody>
               </table>
             
@@ -43335,7 +45914,14 @@ processed.
 The appointment type determines the processing behavior:
 - Registry and Synthetic appointments are processed automatically
 - Up-front appointments go through NIPR's standard processing pipeline
-- Just-in-time appointments are created on demand when needed</div>
+- Just-in-time appointments are created on demand when needed
+
+Values:
+  - APPOINTMENT_TYPE_UNSPECIFIED: the type could not be derived.
+  - APPOINTMENT_TYPE_REGISTRY: Registry appointment: Processed automatically for licenses in registry states. Registry states allow appointments without going through NIPR's standard appointment process.
+  - APPOINTMENT_TYPE_UP_FRONT: Up-front appointment: Standard appointment processed through NIPR. These require NIPR approval and may take time to process. The carrier pays appointment fees to NIPR/state.
+  - APPOINTMENT_TYPE_JUST_IN_TIME: Just-in-time appointment: Created on demand when a producer needs to sell a product but doesn't have a pre-existing appointment.
+  - APPOINTMENT_TYPE_SYNTHETIC: Synthetic appointment: Programmatically created for individual producers in states where only agency-level appointments are permitted (CA, DC, HI, KY, LA, MA, MT, UT, WA). They are automatically created when an agency appointment is approved and inherit properties from the parent agency appointment. The parent_appointment_id field links to the parent agency appointment. Synthetic appointments do not require separate regulatory approval and are terminated when the parent appointment is terminated.</div>
               <table class="enum-table">
                 <thead>
                   <tr><td>Name</td><td>Number</td><td>Description</td></tr>
@@ -43389,7 +45975,12 @@ terminated.</p></td>
             
               <h3 id="producerflow.appointment.v1.OperationalStatus">OperationalStatus</h3>
               <div class="description-content">OperationalStatus represents the current operational status of an appointment.
-This indicates whether the appointment is actively functioning or at risk of termination.</div>
+This indicates whether the appointment is actively functioning or at risk of termination.
+
+Values:
+  - OPERATIONAL_STATUS_UNSPECIFIED: the appointment has not been evaluated yet.
+  - OPERATIONAL_STATUS_ACTIVE: Appointment is actively functioning and meeting all requirements.
+  - OPERATIONAL_STATUS_AT_RISK: Appointment is at risk of termination due to various factors.</div>
               <table class="enum-table">
                 <thead>
                   <tr><td>Name</td><td>Number</td><td>Description</td></tr>
@@ -43435,7 +46026,16 @@ For registry states or capacity carriers (no NIPR integration):
   RequestAppointment --> APPOINTED (immediate)
   TerminateAppointment --> TERMINATED (immediate)
 
-Reference: https://pdb.nipr.com/Gateway</div>
+Reference: https://pdb.nipr.com/Gateway
+
+Values:
+  - PROCESSING_STATUS_UNSPECIFIED: never returned for an appointment.
+  - PROCESSING_STATUS_IN_PROGRESS: Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook.
+  - PROCESSING_STATUS_APPOINTED: Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority.
+  - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state.
+  - PROCESSING_STATUS_REJECTED: Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions.
+  - PROCESSING_STATUS_MISSING_LICENSE: The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed.
+  - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook.</div>
               <table class="enum-table">
                 <thead>
                   <tr><td>Name</td><td>Number</td><td>Description</td></tr>
@@ -43472,8 +46072,8 @@ this carrier's products. This is a terminal state.</p></td>
                     <tr>
                       <td>PROCESSING_STATUS_REJECTED</td>
                       <td>4</td>
-                      <td><p>Appointment request was rejected by NIPR. Check not_eligible_reasons for
-details. Common reasons include: missing resident license, unmet
+                      <td><p>Appointment request was rejected by NIPR. The API does not carry the
+reason. Common reasons include: missing resident license, unmet
 continuing education requirements, or outstanding regulatory actions.</p></td>
                     </tr>
                   
@@ -43499,7 +46099,16 @@ will be delivered via webhook.</p></td>
               <h3 id="producerflow.appointment.v1.RiskReason">RiskReason</h3>
               <div class="description-content">RiskReason represents the specific reason why an appointment is considered at risk.
 These reasons correspond to business rules and compliance requirements that may
-trigger operational status changes.</div>
+trigger operational status changes.
+
+Values:
+  - RISK_REASON_LICENSE_INACTIVE: License is inactive (License Active = false).
+  - RISK_REASON_LICENSE_EXPIRED: License has expired (License ExpirationDate < current date).
+  - RISK_REASON_EO_NOT_FOUND: The agency has no E&O in effect. The E&O in effect is the shared coverage of the agency's organization while it shares coverages, the agency's own otherwise.
+  - RISK_REASON_EO_INACTIVE: The agency's E&O in effect is not approved: it is pending review or rejected. There is no "active" E&O status.
+  - RISK_REASON_EO_EXPIRED: E&O coverage has expired (E&O ExpirationDate < current date).
+  - RISK_REASON_STATE_APPOINTMENT_TERMINATED: A state has terminated the appointment (reported via NIPR) while producerflow still shows it as active.
+  - RISK_REASON_REGULATORY_ACTION: An undismissed regulatory action exists (reported via NIPR) against the appointment's producer or agency in the appointment's state.</div>
               <table class="enum-table">
                 <thead>
                   <tr><td>Name</td><td>Number</td><td>Description</td></tr>
@@ -43527,13 +46136,16 @@ trigger operational status changes.</div>
                     <tr>
                       <td>RISK_REASON_EO_NOT_FOUND</td>
                       <td>3</td>
-                      <td><p>No E&O coverage exists for agency.</p></td>
+                      <td><p>The agency has no E&O in effect. The E&O in effect is the shared coverage
+of the agency's organization while it shares coverages, the agency's own
+otherwise.</p></td>
                     </tr>
                   
                     <tr>
                       <td>RISK_REASON_EO_INACTIVE</td>
                       <td>4</td>
-                      <td><p>E&O Status is not "Active".</p></td>
+                      <td><p>The agency's E&O in effect is not approved: it is pending review or
+rejected. There is no "active" E&O status.</p></td>
                     </tr>
                   
                     <tr>
@@ -43567,7 +46179,24 @@ state. Not all reasons are valid in every state - use ListTerminationReasons
 to get the valid reasons for a specific state before calling
 TerminateAppointment.
 
-Reference: https://pdb.nipr.com/Gateway/ValidTerms</div>
+Reference: https://pdb.nipr.com/Gateway/ValidTerms
+
+Values:
+  - TERMINATION_REASON_VOLUNTARY_TERMINATION: Producer or agency voluntarily chose to end the appointment.
+  - TERMINATION_REASON_INADEQUATE_PRODUCTION: Carrier terminated due to insufficient premium production or sales volume.
+  - TERMINATION_REASON_CANCELLED_BY_GENERAL_AGENT: Appointment was cancelled by the managing general agent (MGA).
+  - TERMINATION_REASON_DEATH: Producer has passed away.
+  - TERMINATION_REASON_COMPANY_DEFUNCT_OR_LIQUIDATION: Insurance company has ceased operations or entered liquidation.
+  - TERMINATION_REASON_COMPANY_INDEBTEDNESS: Producer owes money to the insurance company (e.g., unremitted premiums).
+  - TERMINATION_REASON_POOR_POLICYHOLDER_SERVICE: Carrier terminated due to poor service to policyholders.
+  - TERMINATION_REASON_AGENT_MOVED: Producer relocated to a different jurisdiction.
+  - TERMINATION_REASON_APPOINTED_IN_ERROR: Appointment was created in error and is being corrected.
+  - TERMINATION_REASON_CANCELLED: General cancellation without a more specific reason.
+  - TERMINATION_REASON_CANCELLED_FOR_CAUSE: Carrier terminated for cause (e.g., misconduct, policy violations).
+  - TERMINATION_REASON_COMPANY_MERGER: Insurance company merged with another company.
+  - TERMINATION_REASON_REVOKED: Producer's license has been revoked by a regulatory authority.
+  - TERMINATION_REASON_SUSPENDED_FOR_COMPLIANCE: Producer's license has been suspended for compliance issues.
+  - TERMINATION_REASON_REQUEST_REGULATORY_REVIEW: Termination is being submitted for regulatory review by the state DOI.</div>
               <table class="enum-table">
                 <thead>
                   <tr><td>Name</td><td>Number</td><td>Description</td></tr>
@@ -43679,8 +46308,12 @@ Reference: https://pdb.nipr.com/Gateway/ValidTerms</div>
     
       
     
+      
+    
 
     
+    
+      
     
       
     

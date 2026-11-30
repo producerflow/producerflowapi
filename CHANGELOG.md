@@ -5,6 +5,67 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.32] - 2026-11-10
+
+### Added
+
+#### ProducerService
+
+- **`LookupNPNByLicense`** — returns the NPN of every producer and agency NIPR finds holding a state license number (`license_number` + two-letter `state`). Each `LicenseHolder` carries `npn`, `name` and `type` (`TYPE_PRODUCER` or `TYPE_AGENCY`). Free NIPR lookup; `NOT_FOUND` when nobody holds the license in the state
+- **`contracts` on `GetAgencyFilesResponse`** — the agency's signed contracts whose PDF is stored in Producerflow: `contract_id`, `name`, `provider` (`ContractProvider`: DocuSign, Adobe Sign, Dropbox Sign, Sertifi, or unspecified when recorded by hand), `sent_date`, `signed_date` and `download_url`
+- **`other_documents` on `GetAgencyFilesResponse`** — files uploaded to the agency under "Other documents", most recent first: `document_id`, `name`, `updated_at` and `download_url`
+
+### Changed
+
+#### EventService (`producerflow.event.v2`)
+
+- **The log can now be read 30 days back.** A `checkpoint` older than 30 days is `OUT_OF_RANGE`, and `GetEvent` returns `NOT_FOUND` for events older than 30 days. Replaying an older checkpoint returns events again, so deduplicate on `id`
+
+#### AppointmentService
+
+- **`RequestAppointmentResponse.not_eligible_reasons` deprecated** — never populated: a request that cannot be filed fails with an error, and a later NIPR rejection arrives through the `appointment.updated` webhook event
+- **`is_registry_state` deprecated** — always false. Use `Carrier.has_nipr_integration` from `GetAppointableCarriers` to predict whether a request completes immediately
+- Docs now describe the handlers as they behave: eligibility rules for `ListEligibleLicenses`, the errors of `RequestAppointment`, fee quotes for registry states and synthetic appointments, the default `processing_status` filter of `ListAppointments`, and terminations NIPR rejects
+
+#### ProducerService
+
+- Docs now describe the handlers as they behave, including agencies in the NPN lookups
+
+#### TestingService
+
+- `DeleteAgency` docs: the service is available in UAT only, the call also deletes the agency's contacts, locations, onboarding record and uploaded files, and it records `license.deleted` and `agency.deleted` on the Events API
+- Regenerated client libraries with latest proto changes
+
+---
+
+## [1.0.31] - 2026-10-19
+
+### Added
+
+#### EventService (`producerflow.event.v2`)
+
+- **`EventService`** — new service that reads the tenant's change log: which entity changed, which of its fields, and the value each one now holds. Current state still comes from the resource APIs; the log says what to read again
+- **`ListEvents`** — returns events after a `checkpoint`, in log order, with the next `checkpoint` and `has_more`. Without a checkpoint it returns no events and the present position. `page_size` defaults to 100 (max 1000), and events committed together are never split across responses. The log reaches 90 days back: an older checkpoint is `OUT_OF_RANGE`, and an unreadable or future one is `INVALID_ARGUMENT`
+- **`GetEvent`** — returns one event by UUID. `NOT_FOUND` outside the 90-day window
+- **`Event`** — `id` (dedup key), `event_type` (`<object>.<action>`), `origin`, `create_time`, the IDs of the entity and its parents, `organization`, `changes` (`FieldChange`: field path + new value, with sensitive values masked to their last four characters) and `event_data` (transfer and status-transition context)
+
+#### ProducerService
+
+- **`state` on `Agency.NIPR.Appointment` and `Producer.NIPR.Appointment`** — two-letter code of the state that issued the appointment. The same carrier and LOA can appear once per state
+
+### Changed
+
+#### ProducerService
+
+- **`GetAgencyFilesResponse.license_doc_url` and `broker_bond_doc_url` deprecated** — ProducerFlow does not collect these documents, so they are always empty
+
+#### AppointmentService
+
+- `RISK_REASON_EO_NOT_FOUND` and `RISK_REASON_EO_INACTIVE` docs now describe the E&O in effect (the organization's shared coverage when shared, otherwise the agency's own) and say "inactive" means pending review or rejected
+- Regenerated client libraries with latest proto changes
+
+---
+
 ## [1.0.30] - 2026-10-14
 
 ### Added
