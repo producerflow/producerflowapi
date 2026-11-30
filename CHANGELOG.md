@@ -5,6 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.33] - 2026-11-30
+
+### Added
+
+#### ProducerService
+
+- **`created_at` on `Producer`** — time the producer was created in Producerflow. Output only
+- **`ONBOARDING_STATUS_WITHDRAWN`** — the producer left onboarding before finishing it
+
+#### Webhooks
+
+- **`role` on producer events** — the tenant-defined producer role, sent on create and resync when set, and on update only when it changes. An empty string means it was cleared
+- **`reason_note` on `agency.retired`** — what happened, in the user's words, when the reason is `other`
+- **`change_type`** on agency, appointment, contact, organization and producer events — deprecated, kept for early consumers; use `event_type`
+
+### Changed
+
+#### EventService (`producerflow.event.v2`) — breaking
+
+- **An event names one resource.** `Event` now carries `resource`, the resource name (for example `"agencies/5b2f8d1c"`), in place of the per-entity identifiers (`agency_id`, `producer_id`, `npn`, `organization`, …), which are removed along with `EventOrganization`. Read the kind of resource from `event_type`, never from the resource name
+- **The log returns only events for resources the API can read**
+- **`FieldChange.field`** is the snake_case field name on the resource. A `FieldChange` with no value means the value is withheld: read the resource to get it (replaces masked sensitive values)
+- **`event_data`** is documented by no event type yet
+
+#### AppointmentService
+
+- **`GetAppointmentFees` and `GetTerminationFees` quote the state filing fee plus the NIPR transaction fee.** A request that isn't filed with NIPR is quoted 0, including a synthetic agency appointment (previously an empty response). `GetTerminationFees` fails with `FAILED_PRECONDITION` when the license has no appointed appointment or no resident license
+
+#### ProducerService
+
+- **`CreateProducerOnboardingURL`** returns `INVALID_ARGUMENT` for an internal agency
+- **`SyncAgencyWithNIPR`** returns `FAILED_PRECONDITION` while an earlier sync of the agency is still running
+
+#### Webhooks
+
+- **`agency.retired` `reason`** values are now `closed_business`, `acquired_or_merged`, `new_legal_entity`, `stopped_working_with_us`, `low_production`, `license_or_compliance` and `other` (were `acquired`, `merged`)
+- **Appointment `at_risk_reasons`** add `state_appointment_terminated` and `regulatory_action`
+- **`npn`** on producer events and `producer_npn` on appointment events can be empty when the producer has none
+- **Producer `onboarding_status`** adds `ONBOARDING_STATUS_WITHDRAWN`
+
+---
+
 ## [1.0.32] - 2026-11-10
 
 ### Added
