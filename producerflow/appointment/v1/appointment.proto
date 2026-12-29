@@ -21,8 +21,8 @@ option go_package = "github.com/producerflow/mono/gen/go/producerflow/appointmen
 // filing because the state does not appoint that kind of entity: a producer's
 // appointment derived from the agency's in the states that appoint agencies
 // only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-// the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-// WI), each when enabled for your tenant; an internal agency is your own
+// the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+// SC, TN, WI), each when enabled for your tenant; an internal agency is your own
 // tenant's agency. Appointments of
 // internal agencies are served only once Producerflow enables internal
 // appointments for your tenant: until then reads of them fail with
@@ -171,9 +171,10 @@ service AppointmentService {
   // For NIPR-integrated carriers in non-registry states:
   // - The request is submitted to NIPR for processing.
   // - Once NIPR completes processing, the status becomes TERMINATED.
-  // - If NIPR rejects the termination it is not applied: the appointment stays
-  //   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-  //   GetAppointment and contact support to resolve it.
+  // - If NIPR rejects the termination it is not applied: the appointment goes
+  //   back to APPOINTED, and the appointment.updated webhook event reports it.
+  //   A rejection may be reviewed first; until then the appointment stays
+  //   TERMINATION_REQUESTED.
   // - You will receive webhook notifications when the termination is processed
   //   by NIPR.
   //
@@ -188,6 +189,10 @@ service AppointmentService {
   // - Termination reasons must be valid for the specific state where the
   //   license is issued.
   // - Some terminations may incur fees (check GetTerminationFees first).
+  // - Louisiana takes one line of authority per termination. An appointment
+  //   that holds more than one line there cannot be terminated with this call:
+  //   it fails with FAILED_PRECONDITION. End its lines one at a time from the
+  //   portal.
   // - The response indicates whether the termination request was successfully
   //   submitted, not whether the actual termination was completed (since NIPR
   //   processes asynchronously).
@@ -215,6 +220,13 @@ message RequestAppointmentRequest {
 
   // Required. The ID of the carrier to appoint the license with.
   string carrier_id = 2 [(buf.validate.field).string.uuid = true];
+
+  // Optional. The Florida county the appointment is filed for. A Florida
+  // resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+  // FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+  // before anything is sent to NIPR. A non-resident's license files
+  // FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+  FloridaCounty florida_county = 3 [(buf.validate.field).enum.defined_only = true];
 }
 
 message RequestAppointmentResponse {
@@ -532,6 +544,13 @@ message Appointment {
 //         |                  |
 //         v                  v (TerminateAppointment)
 //     REJECTED         TERMINATION_REQUESTED --> TERMINATED
+//                            |
+//                            v (rejected by NIPR)
+//                        APPOINTED
+//
+// Requesting a REJECTED or TERMINATED appointment again moves the same
+// appointment back to IN_PROGRESS, or to APPOINTED when nothing is filed with
+// NIPR.
 //
 // For registry states or capacity carriers (no NIPR integration):
 //   RequestAppointment --> APPOINTED (immediate)
@@ -543,10 +562,10 @@ message Appointment {
 //   - PROCESSING_STATUS_UNSPECIFIED: never returned for an appointment.
 //   - PROCESSING_STATUS_IN_PROGRESS: Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook.
 //   - PROCESSING_STATUS_APPOINTED: Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority.
-//   - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state.
+//   - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. It can be requested again with RequestAppointment.
 //   - PROCESSING_STATUS_REJECTED: Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions.
 //   - PROCESSING_STATUS_MISSING_LICENSE: The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed.
-//   - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook.
+//   - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED, or APPOINTED if NIPR rejects it) will be delivered via webhook.
 enum ProcessingStatus {
   PROCESSING_STATUS_UNSPECIFIED = 0;
 
@@ -559,7 +578,7 @@ enum ProcessingStatus {
   PROCESSING_STATUS_APPOINTED = 2;
 
   // Appointment has been terminated. The producer/agency can no longer sell
-  // this carrier's products. This is a terminal state.
+  // this carrier's products. It can be requested again with RequestAppointment.
   PROCESSING_STATUS_TERMINATED = 3;
 
   // Appointment request was rejected by NIPR. The API does not carry the
@@ -573,8 +592,8 @@ enum ProcessingStatus {
   PROCESSING_STATUS_MISSING_LICENSE = 5;
 
   // A termination request has been submitted to NIPR and is awaiting
-  // processing. This is a transient state; the final result (TERMINATED)
-  // will be delivered via webhook.
+  // processing. This is a transient state; the final result (TERMINATED, or
+  // APPOINTED if NIPR rejects it) will be delivered via webhook.
   PROCESSING_STATUS_TERMINATION_REQUESTED = 6;
 }
 
@@ -678,6 +697,86 @@ message ListTerminationReasonsResponse {
   // reasons can be used when calling TerminateAppointment for licenses issued
   // in this state.
   repeated TerminationReason termination_reasons = 1;
+}
+
+// A Florida county, for an appointment filed in Florida. Florida numbers its
+// counties itself, and NIPR takes those numbers; they are not FIPS codes.
+enum FloridaCounty {
+  // No county given.
+  FLORIDA_COUNTY_UNSPECIFIED = 0;
+  // Miami-Dade.
+  FLORIDA_COUNTY_MIAMI_DADE = 1;
+  FLORIDA_COUNTY_DUVAL = 2;
+  FLORIDA_COUNTY_HILLSBOROUGH = 3;
+  FLORIDA_COUNTY_PINELLAS = 4;
+  FLORIDA_COUNTY_POLK = 5;
+  FLORIDA_COUNTY_PALM_BEACH = 6;
+  FLORIDA_COUNTY_ORANGE = 7;
+  FLORIDA_COUNTY_VOLUSIA = 8;
+  FLORIDA_COUNTY_ESCAMBIA = 9;
+  FLORIDA_COUNTY_BROWARD = 10;
+  FLORIDA_COUNTY_ALACHUA = 11;
+  FLORIDA_COUNTY_LAKE = 12;
+  FLORIDA_COUNTY_LEON = 13;
+  FLORIDA_COUNTY_MARION = 14;
+  FLORIDA_COUNTY_MANATEE = 15;
+  FLORIDA_COUNTY_SARASOTA = 16;
+  FLORIDA_COUNTY_SEMINOLE = 17;
+  FLORIDA_COUNTY_LEE = 18;
+  FLORIDA_COUNTY_BREVARD = 19;
+  FLORIDA_COUNTY_ST_JOHNS = 20;
+  FLORIDA_COUNTY_GADSDEN = 21;
+  FLORIDA_COUNTY_PUTNAM = 22;
+  FLORIDA_COUNTY_BAY = 23;
+  FLORIDA_COUNTY_ST_LUCIE = 24;
+  FLORIDA_COUNTY_JACKSON = 25;
+  FLORIDA_COUNTY_OSCEOLA = 26;
+  FLORIDA_COUNTY_HIGHLANDS = 27;
+  FLORIDA_COUNTY_PASCO = 28;
+  FLORIDA_COUNTY_COLUMBIA = 29;
+  FLORIDA_COUNTY_HARDEE = 30;
+  FLORIDA_COUNTY_SUWANEE = 31;
+  FLORIDA_COUNTY_INDIAN_RIVER = 32;
+  FLORIDA_COUNTY_SANTA_ROSA = 33;
+  FLORIDA_COUNTY_DE_SOTO = 34;
+  FLORIDA_COUNTY_MADISON = 35;
+  FLORIDA_COUNTY_WALTON = 36;
+  FLORIDA_COUNTY_TAYLOR = 37;
+  FLORIDA_COUNTY_MONROE = 38;
+  FLORIDA_COUNTY_LEVY = 39;
+  FLORIDA_COUNTY_HERNANDO = 40;
+  FLORIDA_COUNTY_NASSAU = 41;
+  FLORIDA_COUNTY_MARTIN = 42;
+  FLORIDA_COUNTY_OKALOOSA = 43;
+  FLORIDA_COUNTY_SUMTER = 44;
+  FLORIDA_COUNTY_BRADFORD = 45;
+  FLORIDA_COUNTY_JEFFERSON = 46;
+  FLORIDA_COUNTY_CITRUS = 47;
+  FLORIDA_COUNTY_CLAY = 48;
+  FLORIDA_COUNTY_HENDRY = 49;
+  FLORIDA_COUNTY_WASHINGTON = 50;
+  FLORIDA_COUNTY_HOLMES = 51;
+  FLORIDA_COUNTY_BAKER = 52;
+  FLORIDA_COUNTY_CHARLOTTE = 53;
+  FLORIDA_COUNTY_DIXIE = 54;
+  FLORIDA_COUNTY_GILCHRIST = 55;
+  FLORIDA_COUNTY_HAMILTON = 56;
+  FLORIDA_COUNTY_OKEECHOBEE = 57;
+  FLORIDA_COUNTY_CALHOUN = 58;
+  FLORIDA_COUNTY_FRANKLIN = 59;
+  FLORIDA_COUNTY_GLADES = 60;
+  FLORIDA_COUNTY_FLAGLER = 61;
+  FLORIDA_COUNTY_LAFAYETTE = 62;
+  FLORIDA_COUNTY_UNION = 63;
+  FLORIDA_COUNTY_COLLIER = 64;
+  FLORIDA_COUNTY_WAKULLA = 65;
+  FLORIDA_COUNTY_GULF = 66;
+  FLORIDA_COUNTY_LIBERTY = 67;
+  // Every county. Not valid for a Florida resident.
+  FLORIDA_COUNTY_ALL = 99;
+  // No county: the state appointment a non-resident starts with. Not valid
+  // for a Florida resident.
+  FLORIDA_COUNTY_NONE = 100;
 }
 
 // TerminationReason represents the reason for the termination of an appointment.
