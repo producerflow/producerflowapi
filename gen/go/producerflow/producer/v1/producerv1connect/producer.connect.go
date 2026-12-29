@@ -255,7 +255,7 @@ type ProducerServiceClient interface {
 	// - Required fields are present and valid
 	// - Email addresses are unique within tenant
 	// - Agency NPN exists in NIPR (if provided)
-	// - Principal NPN exists in NIPR
+	// - Principal NPN exists in NIPR (if provided)
 	// - Entity type rules are followed
 	// - Principal and subsequent producers last names must match NIPR records for the given NPN
 	//
@@ -274,7 +274,7 @@ type ProducerServiceClient interface {
 	//   - principal.first_name: Required, must be non-empty
 	//   - principal.last_name: Required, must be non-empty
 	//   - principal.email: Required, must be a valid email format
-	//   - principal.npn: Required, must be 1-10 characters
+	//   - principal.npn: Optional, at most 10 characters
 	//   - principal.phone: Optional, if provided must match E.164 pattern
 	//   - principal.tenant_id: Optional, maximum 255 characters
 	//   - agency.bank_account (optional, if provided all subfields are required):
@@ -302,11 +302,13 @@ type ProducerServiceClient interface {
 	//   - agency.locations: Optional, maximum 100 locations
 	//
 	// Business logic validation:
-	// - agency.email: Must be unique within the tenant
-	// - agency.npn: If provided, must exist in NIPR (validated via free NIPR lookup)
-	// - principal.email: Must be unique within the tenant
-	// - principal.npn: Must exist in NIPR (validated via free NIPR lookup)
-	// - All producer emails must be unique within the tenant
+	//   - agency.email: Must be unique within the tenant
+	//   - agency.npn: If provided, must exist in NIPR (validated via free NIPR lookup)
+	//   - principal.email: Must be unique within the tenant
+	//   - principal.npn: Required, except for a sole proprietor when Producerflow has
+	//     enabled producers without an NPN for your tenant. Must exist in NIPR when
+	//     provided (validated via free NIPR lookup)
+	//   - All producer emails must be unique within the tenant
 	//
 	// Returns:
 	// IDs of the created agency, principal, optional producers, and locations (if provided).
@@ -343,6 +345,10 @@ type ProducerServiceClient interface {
 	// - Agency Type: Filter by internal (tenant) vs external agencies
 	// - Entity Type: Filter by sole proprietor vs standard agency
 	// - NIPR Sync Status: Filter by values from NIPRSyncState
+	//
+	// By default, the list returns only the agencies without a retirement. Set
+	// retired to list only the retired agencies and the agencies with a
+	// retirement in progress. GetAgency returns both.
 	//
 	// The response is paginated (the token encodes an offset, so an agency
 	// created while you paginate can appear on two pages):
@@ -581,7 +587,10 @@ type ProducerServiceClient interface {
 	//
 	// Returns:
 	// One page of the producers associated with the specified agency and the
-	// next_page_token, empty on the last page. A malformed page token fails
+	// next_page_token, empty on the last page. By default, the page holds only
+	// the producers without a retirement. Set retired to read only the retired
+	// producers and the producers with a retirement in progress. This also
+	// applies to a retired agency. A malformed page token fails
 	// with INVALID_ARGUMENT.
 	//
 	// Common Error Codes:
@@ -2219,7 +2228,7 @@ type ProducerServiceHandler interface {
 	// - Required fields are present and valid
 	// - Email addresses are unique within tenant
 	// - Agency NPN exists in NIPR (if provided)
-	// - Principal NPN exists in NIPR
+	// - Principal NPN exists in NIPR (if provided)
 	// - Entity type rules are followed
 	// - Principal and subsequent producers last names must match NIPR records for the given NPN
 	//
@@ -2238,7 +2247,7 @@ type ProducerServiceHandler interface {
 	//   - principal.first_name: Required, must be non-empty
 	//   - principal.last_name: Required, must be non-empty
 	//   - principal.email: Required, must be a valid email format
-	//   - principal.npn: Required, must be 1-10 characters
+	//   - principal.npn: Optional, at most 10 characters
 	//   - principal.phone: Optional, if provided must match E.164 pattern
 	//   - principal.tenant_id: Optional, maximum 255 characters
 	//   - agency.bank_account (optional, if provided all subfields are required):
@@ -2266,11 +2275,13 @@ type ProducerServiceHandler interface {
 	//   - agency.locations: Optional, maximum 100 locations
 	//
 	// Business logic validation:
-	// - agency.email: Must be unique within the tenant
-	// - agency.npn: If provided, must exist in NIPR (validated via free NIPR lookup)
-	// - principal.email: Must be unique within the tenant
-	// - principal.npn: Must exist in NIPR (validated via free NIPR lookup)
-	// - All producer emails must be unique within the tenant
+	//   - agency.email: Must be unique within the tenant
+	//   - agency.npn: If provided, must exist in NIPR (validated via free NIPR lookup)
+	//   - principal.email: Must be unique within the tenant
+	//   - principal.npn: Required, except for a sole proprietor when Producerflow has
+	//     enabled producers without an NPN for your tenant. Must exist in NIPR when
+	//     provided (validated via free NIPR lookup)
+	//   - All producer emails must be unique within the tenant
 	//
 	// Returns:
 	// IDs of the created agency, principal, optional producers, and locations (if provided).
@@ -2307,6 +2318,10 @@ type ProducerServiceHandler interface {
 	// - Agency Type: Filter by internal (tenant) vs external agencies
 	// - Entity Type: Filter by sole proprietor vs standard agency
 	// - NIPR Sync Status: Filter by values from NIPRSyncState
+	//
+	// By default, the list returns only the agencies without a retirement. Set
+	// retired to list only the retired agencies and the agencies with a
+	// retirement in progress. GetAgency returns both.
 	//
 	// The response is paginated (the token encodes an offset, so an agency
 	// created while you paginate can appear on two pages):
@@ -2545,7 +2560,10 @@ type ProducerServiceHandler interface {
 	//
 	// Returns:
 	// One page of the producers associated with the specified agency and the
-	// next_page_token, empty on the last page. A malformed page token fails
+	// next_page_token, empty on the last page. By default, the page holds only
+	// the producers without a retirement. Set retired to read only the retired
+	// producers and the producers with a retirement in progress. This also
+	// applies to a retired agency. A malformed page token fails
 	// with INVALID_ARGUMENT.
 	//
 	// Common Error Codes:

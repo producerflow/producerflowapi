@@ -761,4 +761,34 @@ java.lang.String defaultValue);
    * <code>.google.protobuf.Timestamp created_at = 48 [json_name = "createdAt"];</code>
    */
   com.google.protobuf.TimestampOrBuilder getCreatedAtOrBuilder();
+
+  /**
+   * <pre>
+   * Date the producer's continuing education expires. Output only.
+   * Unset when the producer has no date recorded.
+   * </pre>
+   *
+   * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+   * @return Whether the continuingEducationExpirationDate field is set.
+   */
+  boolean hasContinuingEducationExpirationDate();
+  /**
+   * <pre>
+   * Date the producer's continuing education expires. Output only.
+   * Unset when the producer has no date recorded.
+   * </pre>
+   *
+   * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+   * @return The continuingEducationExpirationDate.
+   */
+  com.google.type.Date getContinuingEducationExpirationDate();
+  /**
+   * <pre>
+   * Date the producer's continuing education expires. Output only.
+   * Unset when the producer has no date recorded.
+   * </pre>
+   *
+   * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+   */
+  com.google.type.DateOrBuilder getContinuingEducationExpirationDateOrBuilder();
 }

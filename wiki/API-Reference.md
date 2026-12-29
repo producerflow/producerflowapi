@@ -270,7 +270,7 @@ Validation Performed:
 - Required fields are present and valid
 - Email addresses are unique within tenant
 - Agency NPN exists in NIPR (if provided)
-- Principal NPN exists in NIPR
+- Principal NPN exists in NIPR (if provided)
 - Entity type rules are followed
 - Principal and subsequent producers last names must match NIPR records for the given NPN
 
@@ -289,7 +289,7 @@ Proto validation (format checks):
   - principal.first_name: Required, must be non-empty
   - principal.last_name: Required, must be non-empty
   - principal.email: Required, must be a valid email format
-  - principal.npn: Required, must be 1-10 characters
+  - principal.npn: Optional, at most 10 characters
   - principal.phone: Optional, if provided must match E.164 pattern
   - principal.tenant_id: Optional, maximum 255 characters
 - agency.bank_account (optional, if provided all subfields are required):
@@ -320,7 +320,9 @@ Business logic validation:
 - agency.email: Must be unique within the tenant
 - agency.npn: If provided, must exist in NIPR (validated via free NIPR lookup)
 - principal.email: Must be unique within the tenant
-- principal.npn: Must exist in NIPR (validated via free NIPR lookup)
+- principal.npn: Required, except for a sole proprietor when Producerflow has
+  enabled producers without an NPN for your tenant. Must exist in NIPR when
+  provided (validated via free NIPR lookup)
 - All producer emails must be unique within the tenant
 
 Returns:
@@ -388,6 +390,10 @@ Filtering Capabilities:
 - Entity Type: Filter by sole proprietor vs standard agency
 - NIPR Sync Status: Filter by values from NIPRSyncState
 
+By default, the list returns only the agencies without a retirement. Set
+retired to list only the retired agencies and the agencies with a
+retirement in progress. GetAgency returns both.
+
 The response is paginated (the token encodes an offset, so an agency
 created while you paginate can appear on two pages):
 - Default page size is 50 if not specified
@@ -437,6 +443,7 @@ Example Use Cases:
 | `nipr_sync_statuses` | [NIPRSyncState](#niprsyncstate) | repeated | Optional. Filter by NIPR synchronization status. Multiple statuses can be specified to match agencies in any of those states. Useful for monitoring sync health and identifying agencies needing attention. See NIPRSyncState for valid values. If empty, returns agencies in all sync states. |
 | `resident_states` | [string](#string) | repeated | Optional. Filter by resident license state. Returns agencies whose resident license is in the selected state(s). Multiple states can be specified (OR logic within this filter). |
 | `licensed_states` | [string](#string) | repeated | Optional. Filter by any active license state. Returns agencies that hold any active license (resident or non-resident) in the selected state(s). Multiple states can be specified (OR logic within this filter). |
+| `retired` | [bool](#bool) |  | Optional. If true, the list returns only the retired agencies and the agencies with a retirement in progress. By default, it returns only the agencies without a retirement. |
 
 #### Response: `ListAgenciesResponse`
 
@@ -904,7 +911,10 @@ Proto validation (format checks):
 
 Returns:
 One page of the producers associated with the specified agency and the
-next_page_token, empty on the last page. A malformed page token fails
+next_page_token, empty on the last page. By default, the page holds only
+the producers without a retirement. Set retired to read only the retired
+producers and the producers with a retirement in progress. This also
+applies to a retired agency. A malformed page token fails
 with INVALID_ARGUMENT.
 
 Common Error Codes:
@@ -919,6 +929,7 @@ GetAgencyProducersRequest requests all producers associated with an agency.
 |-------|------|-------|-------------|
 | `agency_id` | [string](#string) |  | The UUID of the agency to retrieve producers for. Must be a valid UUID format. |
 | `pagination` | [Pagination](#pagination) |  | Optional. Pagination parameters for controlling result set size and navigation. If not provided, defaults to page_size=50. Maximum page_size is 200. |
+| `retired` | [bool](#bool) |  | Optional. If true, the list returns only the retired producers and the producers with a retirement in progress. By default, it returns only the producers without a retirement, also for a retired agency. |
 
 #### Response: `GetAgencyProducersResponse`
 
@@ -2713,8 +2724,8 @@ way; a synthetic appointment is one recorded in Producerflow without a
 filing because the state does not appoint that kind of entity: a producer's
 appointment derived from the agency's in the states that appoint agencies
 only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-WI), each when enabled for your tenant; an internal agency is your own
+the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+SC, TN, WI), each when enabled for your tenant; an internal agency is your own
 tenant's agency. Appointments of
 internal agencies are served only once Producerflow enables internal
 appointments for your tenant: until then reads of them fail with
@@ -2993,6 +3004,7 @@ Request to create a new appointment.
 |-------|------|-------|-------------|
 | `license_id` | [string](#string) |  | Required. The ID of the license to appoint. |
 | `carrier_id` | [string](#string) |  | Required. The ID of the carrier to appoint the license with. |
+| `florida_county` | [FloridaCounty](#floridacounty) |  | Optional. The Florida county the appointment is filed for. A Florida resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION before anything is sent to NIPR. A non-resident's license files FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state. |
 
 #### Response: `RequestAppointmentResponse`
 
@@ -3024,9 +3036,10 @@ integration:
 For NIPR-integrated carriers in non-registry states:
 - The request is submitted to NIPR for processing.
 - Once NIPR completes processing, the status becomes TERMINATED.
-- If NIPR rejects the termination it is not applied: the appointment stays
-  TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-  GetAppointment and contact support to resolve it.
+- If NIPR rejects the termination it is not applied: the appointment goes
+  back to APPOINTED, and the appointment.updated webhook event reports it.
+  A rejection may be reviewed first; until then the appointment stays
+  TERMINATION_REQUESTED.
 - You will receive webhook notifications when the termination is processed
   by NIPR.
 
@@ -3041,6 +3054,10 @@ Important considerations:
 - Termination reasons must be valid for the specific state where the
   license is issued.
 - Some terminations may incur fees (check GetTerminationFees first).
+- Louisiana takes one line of authority per termination. An appointment
+  that holds more than one line there cannot be terminated with this call:
+  it fails with FAILED_PRECONDITION. End its lines one at a time from the
+  portal.
 - The response indicates whether the termination request was successfully
   submitted, not whether the actual termination was completed (since NIPR
   processes asynchronously).
@@ -3213,9 +3230,8 @@ production are always rejected with PERMISSION_DENIED.
 
 The agency must belong to the tenant resolved from the request's API key.
 Your own internal agency (the one that represents your organization)
-cannot be deleted. The operation is irreversible. It records one
-license.deleted per NIPR license the agency held and then agency.deleted
-on the Events API.
+cannot be deleted. The operation is irreversible. It records
+agency.deleted on the Events API.
 
 Errors:
 - NOT_FOUND: no agency with the given ID exists for the tenant.
@@ -3255,10 +3271,9 @@ UAT ONLY: this method is not available in production. Calls made in
 production are always rejected with PERMISSION_DENIED.
 
 The appointment must belong to the tenant resolved from the request's API
-key. The operation is irreversible, records appointment.deleted on the
-Events API, and sends nothing to NIPR: a filing already made for an
-IN_PROGRESS or TERMINATION_REQUESTED appointment is not withdrawn, so
-delete settled appointments only.
+key. The operation is irreversible and sends nothing to NIPR: a filing
+already made for an IN_PROGRESS or TERMINATION_REQUESTED appointment is
+not withdrawn, so delete settled appointments only.
 
 Errors:
 - NOT_FOUND: no appointment with the given ID exists for the tenant.
@@ -3975,6 +3990,7 @@ GetAgencyProducersRequest requests all producers associated with an agency.
 |-------|------|-------|-------------|
 | `agency_id` | [string](#string) |  | The UUID of the agency to retrieve producers for. Must be a valid UUID format. |
 | `pagination` | [Pagination](#pagination) |  | Optional. Pagination parameters for controlling result set size and navigation. If not provided, defaults to page_size=50. Maximum page_size is 200. |
+| `retired` | [bool](#bool) |  | Optional. If true, the list returns only the retired producers and the producers with a retirement in progress. By default, it returns only the producers without a retirement, also for a retired agency. |
 
 #### GetAgencyProducersResponse
 
@@ -4150,6 +4166,7 @@ Example Use Cases:
 | `nipr_sync_statuses` | [NIPRSyncState](#niprsyncstate) | repeated | Optional. Filter by NIPR synchronization status. Multiple statuses can be specified to match agencies in any of those states. Useful for monitoring sync health and identifying agencies needing attention. See NIPRSyncState for valid values. If empty, returns agencies in all sync states. |
 | `resident_states` | [string](#string) | repeated | Optional. Filter by resident license state. Returns agencies whose resident license is in the selected state(s). Multiple states can be specified (OR logic within this filter). |
 | `licensed_states` | [string](#string) | repeated | Optional. Filter by any active license state. Returns agencies that hold any active license (resident or non-resident) in the selected state(s). Multiple states can be specified (OR logic within this filter). |
+| `retired` | [bool](#bool) |  | Optional. If true, the list returns only the retired agencies and the agencies with a retirement in progress. By default, it returns only the agencies without a retirement. |
 
 #### ListAgenciesResponse
 
@@ -4486,12 +4503,12 @@ The principal is usually the CEO or CFO of the agency.nThe principal is also kno
 | `middle_name` | [string](#string) |  | The middle name of the principal. |
 | `email` | [string](#string) |  | The email address of the principal. |
 | `phone` | [string](#string) | optional | The phone number of the principal. |
-| `npn` | [string](#string) |  | National Producer Number (NPN) of the principal. A unique NAIC identifier assigned to individuals during the licensing application process and stored in the NIPR Producer Database (PDB). Format: 1-10 digit numeric string. Example: "1234567890" Required. Validated against NIPR's database via free NIPR NPN Lookup API. Reference: https://nipr.com |
+| `npn` | [string](#string) |  | National Producer Number (NPN) of the principal. A unique NAIC identifier assigned to individuals during the licensing application process and stored in the NIPR Producer Database (PDB). Format: up to 10 digit numeric string. Example: "1234567890" Required, except for a sole proprietor's principal when Producerflow has enabled producers without an NPN for your tenant. Validated against NIPR's database via free NIPR NPN Lookup API when provided. Reference: https://nipr.com |
 | `tenant_id` | [string](#string) |  | Optional. External identifier for the principal in the tenant's system. This field allows tenants to maintain a reference to their own internal ID for this principal, enabling bi-directional synchronization between Producerflow and the tenant's system. Usage: Provide this when you have an existing identifier for the principal in your system. Omit if you don't need to track a reference to your internal system. This is independent of Producerflow's internal IDs and the authentication tenant context. Format: Any string identifier that is meaningful in your system (e.g., "USR-12345", "uuid"). Validation: Maximum length of 255 characters. |
 | `sync_with_nipr` | [bool](#bool) | optional | Optional. Controls whether the principal should be validated and synced with NIPR. If set to false, the principal's NPN will not be validated against NIPR and the principal will not be synced with NIPR. Defaults to true if not specified. |
 | `tenant_additional_questions` | [NewAgencyRequest.Agency.Principal.TenantAdditionalQuestionsEntry](#newagencyrequestagencyprincipaltenantadditionalquestionsentry) | repeated | tenant_additional_questions contains tenant-specific custom questions configured by Producerflow and their corresponding responses. Keys are question identifiers or text, values are the answers provided. |
 | `mailing_address` | [Address](#address) |  | The mailing address of the principal. This is where correspondence for the principal will be sent. |
-| `external_metadata` | [NewAgencyRequest.Agency.Principal.ExternalMetadataEntry](#newagencyrequestagencyprincipalexternalmetadataentry) | repeated | ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model, populated programmatically via API. Keys are trimmed before storage. At creation an absent or empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it). Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the principal is unlicensed (no NPN), the metadata is stored on the principal Contact. |
+| `external_metadata` | [NewAgencyRequest.Agency.Principal.ExternalMetadataEntry](#newagencyrequestagencyprincipalexternalmetadataentry) | repeated | ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model, populated programmatically via API. Keys are trimmed before storage. At creation an absent or empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it). Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. |
 
 #### NewAgencyRequest.Agency.Principal.ExternalMetadataEntry
 
@@ -4849,6 +4866,7 @@ Use Cases:
 | `role` | [string](#string) |  | Tenant-defined role label for the producer (e.g. "Licensed Producer", "CSR", "Agency Principal").  Reflects the role assigned during NewProducer / onboarding or via UpdateProducer. Empty when the producer has no role assigned, or when the tenant has not configured any role labels. |
 | `organization` | [Organization](#organization) |  | Organization that the producer's agency belongs to. This field contains the full organization details including id, name, and contact information. Unset when the producer's agency does not belong to any organization. |
 | `created_at` | [google.protobuf.Timestamp](#googleprotobuftimestamp) |  | Time the producer was created in Producerflow. Output only. |
+| `continuing_education_expiration_date` | [google.type.Date](#googletypedate) |  | Date the producer's continuing education expires. Output only. Unset when the producer has no date recorded. |
 
 #### Producer.Address
 
@@ -5677,6 +5695,7 @@ Request to create a new appointment.
 |-------|------|-------|-------------|
 | `license_id` | [string](#string) |  | Required. The ID of the license to appoint. |
 | `carrier_id` | [string](#string) |  | Required. The ID of the carrier to appoint the license with. |
+| `florida_county` | [FloridaCounty](#floridacounty) |  | Optional. The Florida county the appointment is filed for. A Florida resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION before anything is sent to NIPR. A non-resident's license files FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state. |
 
 #### RequestAppointmentResponse
 
@@ -5711,19 +5730,29 @@ Request to terminate an appointment.
 #### Event
 
 Event records that a resource changed: its name, the fields that changed
-and the value each one now holds. It names no other resource; a resource
-the changed one refers to appears as the value of the field that refers to
-it.
+and the value each one now holds. A resource the changed one refers to
+appears as the value of the field that refers to it. An event names another
+resource only in the event data its type documents.
 
 | Field | Type | Label | Description |
 |-------|------|-------|-------------|
 | `id` | [string](#string) |  | A UUID, unique and stable: the key to deduplicate on. |
-| `event_type` | [string](#string) |  | "<object>.<action>", for example "agency.updated". The object is the kind of resource the event is about, the singular of the resource in snake case, so read the kind here and never from the resource name. Both halves can grow: ignore a type you do not handle. |
+| `event_type` | [string](#string) |  | "<object>.<action>", for example "agency.updated". The object is the kind of resource the event is about, the singular of the resource in snake case, so read the kind here and never from the resource name. Both halves can grow: ignore a type you do not handle.  A producer has "created", "updated" and "ended" events and no "deleted" one: a producer that ended is still read. The producers of a deleted agency go with it and have no event of their own. "producer.created" says a person started producing for an agency, "producer.updated" that a field of the producer changed, and "producer.ended" that an end was recorded for the producer, with the end_date it now holds. A transfer of a person to another agency ends one producer and creates another, in two events committed together. A producer's retirement ends it too, with a "producer.ended" event: every way a producer stops is one.  An agency has "created", "updated", "deleted" and "ended" events. "agency.ended" says the agency's retirement completed, and carries the end_date it now holds. Each of its producers retired with it has a "producer.ended" event of its own.  A license has "created" and "updated" events, sent when a synchronization with the registry, in full or from its daily alerts, finds the license new or changed, and "deleted" when it is removed, as when its holder's NPN changes. A license's state changes when its expiration date passes without any event: judge it from expiration_date.  An appointment has "created", "updated" and "deleted" events, for an agency's appointment, a person's and one a person holds through an agency alike. "appointment.updated" lists the fields of the appointment that changed: its state, its dates, its termination reasons, and its operational status, as "operational_status.state" and "operational_status.risk_reasons". A change to carrier_display_name, cocode or type has no event. "appointment.deleted" says the appointment no longer exists, as when a person's transfer to another agency removes the appointments held through the agency they left. An appointment that passes to another holder has "appointment.deleted" followed by "appointment.created" under the same name. The appointments of a deleted agency go with it and have no event of their own. |
 | `origin` | [string](#string) |  | Where the change came from: ProducerFlowAPI, ProducerFlowPortal, ProducerFlowSupport, ProducerPass, NIPR, Salesforce or BindHQ. More can be added. Empty when the change recorded none. |
 | `create_time` | [google.protobuf.Timestamp](#googleprotobuftimestamp) |  | Time the change was committed. Events committed together share it, so it orders the log but does not name a position in it: the checkpoint does. |
 | `resource` | [string](#string) |  | Resource name of the resource the event is about, for example "agencies/5b2f8d1c". |
 | `changes` | [FieldChange](#fieldchange) | repeated | Fields of the resource that changed, each with the value it now holds. It can be empty, as on an event that says the resource was deleted. |
-| `event_data` | [google.protobuf.Struct](#googleprotobufstruct) |  | Context of the change that is not a field of the resource, on the event types that document it. No event type documents any yet. |
+| `event_data` | [google.protobuf.Struct](#googleprotobufstruct) |  | Context of the change that is not a field of the resource, on the event types that document it. The events of a transfer document one key each: "producer.ended" carries "transferred_to", the resource name of the producer the transfer created, and "producer.created" carries "transferred_from", the resource name of the producer it ended, both in the form "producers/{producer}". A key is absent when the other producer cannot be read.  The "producer.ended" of a retirement carries "retired", an object whose "reason" says why the producer retired, and "agency.ended" carries "reason", why the agency retired. For a producer it is one of "retired_or_left_industry", "joined_outside_agency", "passed_away", "low_production", "license_or_compliance" or "other"; for an agency one of "closed_business", "acquired_or_merged", "new_legal_entity", "stopped_working_with_us", "low_production", "license_or_compliance" or "other". A producer retired with its agency carries the agency's reason. More can be added. "agency.ended" also carries "replacement_agency", the resource name of the agency named to take over its business, in the form "agencies/{agency}", absent when none was named or it cannot be read. No other event type documents any. |
+
+#### EventDelivery
+
+One webhook delivery: a page of the event log.
+
+| Field | Type | Label | Description |
+|-------|------|-------|-------------|
+| `id` | [string](#string) |  | Identifies the delivery. A delivery sent again carries the same id and the same checkpoint, and covers the same range of the tenant's events. |
+| `events` | [Event](#event) | repeated | The events, in the order ListEvents returns them. |
+| `checkpoint` | [string](#string) |  | The position after the last event, as a checkpoint ListEvents accepts while it is within the read window. |
 
 #### FieldChange
 
@@ -6031,6 +6060,85 @@ Values:
 | `APPOINTMENT_TYPE_SYNTHETIC` | 4 | Synthetic appointment: Programmatically created for individual producers in states where only agency-level appointments are permitted (CA, DC, HI, KY, LA, MA, MT, UT, WA). They are automatically created when an agency appointment is approved and inherit properties from the parent agency appointment. The parent_appointment_id field links to the parent agency appointment. Synthetic appointments do not require separate regulatory approval and are terminated when the parent appointment is terminated. |
 
 
+#### FloridaCounty
+
+A Florida county, for an appointment filed in Florida. Florida numbers its
+counties itself, and NIPR takes those numbers; they are not FIPS codes.
+
+| Name | Number | Description |
+|------|--------|-------------|
+| `FLORIDA_COUNTY_UNSPECIFIED` | 0 | No county given. |
+| `FLORIDA_COUNTY_MIAMI_DADE` | 1 | Miami-Dade. |
+| `FLORIDA_COUNTY_DUVAL` | 2 |  |
+| `FLORIDA_COUNTY_HILLSBOROUGH` | 3 |  |
+| `FLORIDA_COUNTY_PINELLAS` | 4 |  |
+| `FLORIDA_COUNTY_POLK` | 5 |  |
+| `FLORIDA_COUNTY_PALM_BEACH` | 6 |  |
+| `FLORIDA_COUNTY_ORANGE` | 7 |  |
+| `FLORIDA_COUNTY_VOLUSIA` | 8 |  |
+| `FLORIDA_COUNTY_ESCAMBIA` | 9 |  |
+| `FLORIDA_COUNTY_BROWARD` | 10 |  |
+| `FLORIDA_COUNTY_ALACHUA` | 11 |  |
+| `FLORIDA_COUNTY_LAKE` | 12 |  |
+| `FLORIDA_COUNTY_LEON` | 13 |  |
+| `FLORIDA_COUNTY_MARION` | 14 |  |
+| `FLORIDA_COUNTY_MANATEE` | 15 |  |
+| `FLORIDA_COUNTY_SARASOTA` | 16 |  |
+| `FLORIDA_COUNTY_SEMINOLE` | 17 |  |
+| `FLORIDA_COUNTY_LEE` | 18 |  |
+| `FLORIDA_COUNTY_BREVARD` | 19 |  |
+| `FLORIDA_COUNTY_ST_JOHNS` | 20 |  |
+| `FLORIDA_COUNTY_GADSDEN` | 21 |  |
+| `FLORIDA_COUNTY_PUTNAM` | 22 |  |
+| `FLORIDA_COUNTY_BAY` | 23 |  |
+| `FLORIDA_COUNTY_ST_LUCIE` | 24 |  |
+| `FLORIDA_COUNTY_JACKSON` | 25 |  |
+| `FLORIDA_COUNTY_OSCEOLA` | 26 |  |
+| `FLORIDA_COUNTY_HIGHLANDS` | 27 |  |
+| `FLORIDA_COUNTY_PASCO` | 28 |  |
+| `FLORIDA_COUNTY_COLUMBIA` | 29 |  |
+| `FLORIDA_COUNTY_HARDEE` | 30 |  |
+| `FLORIDA_COUNTY_SUWANEE` | 31 |  |
+| `FLORIDA_COUNTY_INDIAN_RIVER` | 32 |  |
+| `FLORIDA_COUNTY_SANTA_ROSA` | 33 |  |
+| `FLORIDA_COUNTY_DE_SOTO` | 34 |  |
+| `FLORIDA_COUNTY_MADISON` | 35 |  |
+| `FLORIDA_COUNTY_WALTON` | 36 |  |
+| `FLORIDA_COUNTY_TAYLOR` | 37 |  |
+| `FLORIDA_COUNTY_MONROE` | 38 |  |
+| `FLORIDA_COUNTY_LEVY` | 39 |  |
+| `FLORIDA_COUNTY_HERNANDO` | 40 |  |
+| `FLORIDA_COUNTY_NASSAU` | 41 |  |
+| `FLORIDA_COUNTY_MARTIN` | 42 |  |
+| `FLORIDA_COUNTY_OKALOOSA` | 43 |  |
+| `FLORIDA_COUNTY_SUMTER` | 44 |  |
+| `FLORIDA_COUNTY_BRADFORD` | 45 |  |
+| `FLORIDA_COUNTY_JEFFERSON` | 46 |  |
+| `FLORIDA_COUNTY_CITRUS` | 47 |  |
+| `FLORIDA_COUNTY_CLAY` | 48 |  |
+| `FLORIDA_COUNTY_HENDRY` | 49 |  |
+| `FLORIDA_COUNTY_WASHINGTON` | 50 |  |
+| `FLORIDA_COUNTY_HOLMES` | 51 |  |
+| `FLORIDA_COUNTY_BAKER` | 52 |  |
+| `FLORIDA_COUNTY_CHARLOTTE` | 53 |  |
+| `FLORIDA_COUNTY_DIXIE` | 54 |  |
+| `FLORIDA_COUNTY_GILCHRIST` | 55 |  |
+| `FLORIDA_COUNTY_HAMILTON` | 56 |  |
+| `FLORIDA_COUNTY_OKEECHOBEE` | 57 |  |
+| `FLORIDA_COUNTY_CALHOUN` | 58 |  |
+| `FLORIDA_COUNTY_FRANKLIN` | 59 |  |
+| `FLORIDA_COUNTY_GLADES` | 60 |  |
+| `FLORIDA_COUNTY_FLAGLER` | 61 |  |
+| `FLORIDA_COUNTY_LAFAYETTE` | 62 |  |
+| `FLORIDA_COUNTY_UNION` | 63 |  |
+| `FLORIDA_COUNTY_COLLIER` | 64 |  |
+| `FLORIDA_COUNTY_WAKULLA` | 65 |  |
+| `FLORIDA_COUNTY_GULF` | 66 |  |
+| `FLORIDA_COUNTY_LIBERTY` | 67 |  |
+| `FLORIDA_COUNTY_ALL` | 99 | Every county. Not valid for a Florida resident. |
+| `FLORIDA_COUNTY_NONE` | 100 | No county: the state appointment a non-resident starts with. Not valid for a Florida resident. |
+
+
 #### OperationalStatus
 
 OperationalStatus represents the current operational status of an appointment.
@@ -6062,6 +6170,13 @@ Appointment Lifecycle:
         |                  |
         v                  v (TerminateAppointment)
     REJECTED         TERMINATION_REQUESTED --> TERMINATED
+                           |
+                           v (rejected by NIPR)
+                       APPOINTED
+
+Requesting a REJECTED or TERMINATED appointment again moves the same
+appointment back to IN_PROGRESS, or to APPOINTED when nothing is filed with
+NIPR.
 
 For registry states or capacity carriers (no NIPR integration):
   RequestAppointment --> APPOINTED (immediate)
@@ -6073,20 +6188,20 @@ Values:
   - PROCESSING_STATUS_UNSPECIFIED: never returned for an appointment.
   - PROCESSING_STATUS_IN_PROGRESS: Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook.
   - PROCESSING_STATUS_APPOINTED: Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority.
-  - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state.
+  - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. It can be requested again with RequestAppointment.
   - PROCESSING_STATUS_REJECTED: Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions.
   - PROCESSING_STATUS_MISSING_LICENSE: The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed.
-  - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook.
+  - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED, or APPOINTED if NIPR rejects it) will be delivered via webhook.
 
 | Name | Number | Description |
 |------|--------|-------------|
 | `PROCESSING_STATUS_UNSPECIFIED` | 0 |  |
 | `PROCESSING_STATUS_IN_PROGRESS` | 1 | Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook. |
 | `PROCESSING_STATUS_APPOINTED` | 2 | Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority. |
-| `PROCESSING_STATUS_TERMINATED` | 3 | Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state. |
+| `PROCESSING_STATUS_TERMINATED` | 3 | Appointment has been terminated. The producer/agency can no longer sell this carrier's products. It can be requested again with RequestAppointment. |
 | `PROCESSING_STATUS_REJECTED` | 4 | Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions. |
 | `PROCESSING_STATUS_MISSING_LICENSE` | 5 | The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed. |
-| `PROCESSING_STATUS_TERMINATION_REQUESTED` | 6 | A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook. |
+| `PROCESSING_STATUS_TERMINATION_REQUESTED` | 6 | A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED, or APPOINTED if NIPR rejects it) will be delivered via webhook. |
 
 
 #### RiskReason

@@ -33,6 +33,7 @@ private static final long serialVersionUID = 0L;
   private RequestAppointmentRequest() {
     licenseId_ = "";
     carrierId_ = "";
+    floridaCounty_ = 0;
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -142,6 +143,40 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int FLORIDA_COUNTY_FIELD_NUMBER = 3;
+  private int floridaCounty_ = 0;
+  /**
+   * <pre>
+   * Optional. The Florida county the appointment is filed for. A Florida
+   * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+   * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+   * before anything is sent to NIPR. A non-resident's license files
+   * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+   * </pre>
+   *
+   * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+   * @return The enum numeric value on the wire for floridaCounty.
+   */
+  @java.lang.Override public int getFloridaCountyValue() {
+    return floridaCounty_;
+  }
+  /**
+   * <pre>
+   * Optional. The Florida county the appointment is filed for. A Florida
+   * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+   * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+   * before anything is sent to NIPR. A non-resident's license files
+   * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+   * </pre>
+   *
+   * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+   * @return The floridaCounty.
+   */
+  @java.lang.Override public com.producerflow.appointment.v1.FloridaCounty getFloridaCounty() {
+    com.producerflow.appointment.v1.FloridaCounty result = com.producerflow.appointment.v1.FloridaCounty.forNumber(floridaCounty_);
+    return result == null ? com.producerflow.appointment.v1.FloridaCounty.UNRECOGNIZED : result;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -162,6 +197,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(carrierId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, carrierId_);
     }
+    if (floridaCounty_ != com.producerflow.appointment.v1.FloridaCounty.FLORIDA_COUNTY_UNSPECIFIED.getNumber()) {
+      output.writeEnum(3, floridaCounty_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -176,6 +214,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(carrierId_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(2, carrierId_);
+    }
+    if (floridaCounty_ != com.producerflow.appointment.v1.FloridaCounty.FLORIDA_COUNTY_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(3, floridaCounty_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -196,6 +238,7 @@ private static final long serialVersionUID = 0L;
         .equals(other.getLicenseId())) return false;
     if (!getCarrierId()
         .equals(other.getCarrierId())) return false;
+    if (floridaCounty_ != other.floridaCounty_) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -211,6 +254,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getLicenseId().hashCode();
     hash = (37 * hash) + CARRIER_ID_FIELD_NUMBER;
     hash = (53 * hash) + getCarrierId().hashCode();
+    hash = (37 * hash) + FLORIDA_COUNTY_FIELD_NUMBER;
+    hash = (53 * hash) + floridaCounty_;
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -348,6 +393,7 @@ private static final long serialVersionUID = 0L;
       bitField0_ = 0;
       licenseId_ = "";
       carrierId_ = "";
+      floridaCounty_ = 0;
       return this;
     }
 
@@ -387,6 +433,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.carrierId_ = carrierId_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.floridaCounty_ = floridaCounty_;
+      }
     }
 
     @java.lang.Override
@@ -410,6 +459,9 @@ private static final long serialVersionUID = 0L;
         carrierId_ = other.carrierId_;
         bitField0_ |= 0x00000002;
         onChanged();
+      }
+      if (other.floridaCounty_ != 0) {
+        setFloridaCountyValue(other.getFloridaCountyValue());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -447,6 +499,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 24: {
+              floridaCounty_ = input.readEnum();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -644,6 +701,99 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       carrierId_ = value;
       bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+
+    private int floridaCounty_ = 0;
+    /**
+     * <pre>
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * </pre>
+     *
+     * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+     * @return The enum numeric value on the wire for floridaCounty.
+     */
+    @java.lang.Override public int getFloridaCountyValue() {
+      return floridaCounty_;
+    }
+    /**
+     * <pre>
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * </pre>
+     *
+     * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+     * @param value The enum numeric value on the wire for floridaCounty to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFloridaCountyValue(int value) {
+      floridaCounty_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * </pre>
+     *
+     * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+     * @return The floridaCounty.
+     */
+    @java.lang.Override
+    public com.producerflow.appointment.v1.FloridaCounty getFloridaCounty() {
+      com.producerflow.appointment.v1.FloridaCounty result = com.producerflow.appointment.v1.FloridaCounty.forNumber(floridaCounty_);
+      return result == null ? com.producerflow.appointment.v1.FloridaCounty.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * </pre>
+     *
+     * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+     * @param value The floridaCounty to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFloridaCounty(com.producerflow.appointment.v1.FloridaCounty value) {
+      if (value == null) {
+        throw new NullPointerException();
+      }
+      bitField0_ |= 0x00000004;
+      floridaCounty_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * </pre>
+     *
+     * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearFloridaCounty() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      floridaCounty_ = 0;
       onChanged();
       return this;
     }

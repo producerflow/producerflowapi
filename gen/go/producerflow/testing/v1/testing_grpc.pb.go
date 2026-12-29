@@ -57,9 +57,8 @@ type TestingServiceClient interface {
 	//
 	// The agency must belong to the tenant resolved from the request's API key.
 	// Your own internal agency (the one that represents your organization)
-	// cannot be deleted. The operation is irreversible. It records one
-	// license.deleted per NIPR license the agency held and then agency.deleted
-	// on the Events API.
+	// cannot be deleted. The operation is irreversible. It records
+	// agency.deleted on the Events API.
 	//
 	// Errors:
 	// - NOT_FOUND: no agency with the given ID exists for the tenant.
@@ -78,10 +77,9 @@ type TestingServiceClient interface {
 	// production are always rejected with PERMISSION_DENIED.
 	//
 	// The appointment must belong to the tenant resolved from the request's API
-	// key. The operation is irreversible, records appointment.deleted on the
-	// Events API, and sends nothing to NIPR: a filing already made for an
-	// IN_PROGRESS or TERMINATION_REQUESTED appointment is not withdrawn, so
-	// delete settled appointments only.
+	// key. The operation is irreversible and sends nothing to NIPR: a filing
+	// already made for an IN_PROGRESS or TERMINATION_REQUESTED appointment is
+	// not withdrawn, so delete settled appointments only.
 	//
 	// Errors:
 	// - NOT_FOUND: no appointment with the given ID exists for the tenant.
@@ -152,9 +150,8 @@ type TestingServiceServer interface {
 	//
 	// The agency must belong to the tenant resolved from the request's API key.
 	// Your own internal agency (the one that represents your organization)
-	// cannot be deleted. The operation is irreversible. It records one
-	// license.deleted per NIPR license the agency held and then agency.deleted
-	// on the Events API.
+	// cannot be deleted. The operation is irreversible. It records
+	// agency.deleted on the Events API.
 	//
 	// Errors:
 	// - NOT_FOUND: no agency with the given ID exists for the tenant.
@@ -173,10 +170,9 @@ type TestingServiceServer interface {
 	// production are always rejected with PERMISSION_DENIED.
 	//
 	// The appointment must belong to the tenant resolved from the request's API
-	// key. The operation is irreversible, records appointment.deleted on the
-	// Events API, and sends nothing to NIPR: a filing already made for an
-	// IN_PROGRESS or TERMINATION_REQUESTED appointment is not withdrawn, so
-	// delete settled appointments only.
+	// key. The operation is irreversible and sends nothing to NIPR: a filing
+	// already made for an IN_PROGRESS or TERMINATION_REQUESTED appointment is
+	// not withdrawn, so delete settled appointments only.
 	//
 	// Errors:
 	// - NOT_FOUND: no appointment with the given ID exists for the tenant.

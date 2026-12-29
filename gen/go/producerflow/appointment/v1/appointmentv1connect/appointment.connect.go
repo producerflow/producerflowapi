@@ -178,9 +178,10 @@ type AppointmentServiceClient interface {
 	// For NIPR-integrated carriers in non-registry states:
 	//   - The request is submitted to NIPR for processing.
 	//   - Once NIPR completes processing, the status becomes TERMINATED.
-	//   - If NIPR rejects the termination it is not applied: the appointment stays
-	//     TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-	//     GetAppointment and contact support to resolve it.
+	//   - If NIPR rejects the termination it is not applied: the appointment goes
+	//     back to APPOINTED, and the appointment.updated webhook event reports it.
+	//     A rejection may be reviewed first; until then the appointment stays
+	//     TERMINATION_REQUESTED.
 	//   - You will receive webhook notifications when the termination is processed
 	//     by NIPR.
 	//
@@ -195,6 +196,10 @@ type AppointmentServiceClient interface {
 	//   - Termination reasons must be valid for the specific state where the
 	//     license is issued.
 	//   - Some terminations may incur fees (check GetTerminationFees first).
+	//   - Louisiana takes one line of authority per termination. An appointment
+	//     that holds more than one line there cannot be terminated with this call:
+	//     it fails with FAILED_PRECONDITION. End its lines one at a time from the
+	//     portal.
 	//   - The response indicates whether the termination request was successfully
 	//     submitted, not whether the actual termination was completed (since NIPR
 	//     processes asynchronously).
@@ -459,9 +464,10 @@ type AppointmentServiceHandler interface {
 	// For NIPR-integrated carriers in non-registry states:
 	//   - The request is submitted to NIPR for processing.
 	//   - Once NIPR completes processing, the status becomes TERMINATED.
-	//   - If NIPR rejects the termination it is not applied: the appointment stays
-	//     TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-	//     GetAppointment and contact support to resolve it.
+	//   - If NIPR rejects the termination it is not applied: the appointment goes
+	//     back to APPOINTED, and the appointment.updated webhook event reports it.
+	//     A rejection may be reviewed first; until then the appointment stays
+	//     TERMINATION_REQUESTED.
 	//   - You will receive webhook notifications when the termination is processed
 	//     by NIPR.
 	//
@@ -476,6 +482,10 @@ type AppointmentServiceHandler interface {
 	//   - Termination reasons must be valid for the specific state where the
 	//     license is issued.
 	//   - Some terminations may incur fees (check GetTerminationFees first).
+	//   - Louisiana takes one line of authority per termination. An appointment
+	//     that holds more than one line there cannot be terminated with this call:
+	//     it fails with FAILED_PRECONDITION. End its lines one at a time from the
+	//     portal.
 	//   - The response indicates whether the termination request was successfully
 	//     submitted, not whether the actual termination was completed (since NIPR
 	//     processes asynchronously).

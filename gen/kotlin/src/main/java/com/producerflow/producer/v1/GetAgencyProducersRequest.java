@@ -138,6 +138,23 @@ private static final long serialVersionUID = 0L;
     return pagination_ == null ? com.producerflow.producer.v1.Pagination.getDefaultInstance() : pagination_;
   }
 
+  public static final int RETIRED_FIELD_NUMBER = 3;
+  private boolean retired_ = false;
+  /**
+   * <pre>
+   * Optional. If true, the list returns only the retired producers and the
+   * producers with a retirement in progress. By default, it returns only the
+   * producers without a retirement, also for a retired agency.
+   * </pre>
+   *
+   * <code>bool retired = 3 [json_name = "retired"];</code>
+   * @return The retired.
+   */
+  @java.lang.Override
+  public boolean getRetired() {
+    return retired_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -158,6 +175,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(2, getPagination());
     }
+    if (retired_ != false) {
+      output.writeBool(3, retired_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -173,6 +193,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(2, getPagination());
+    }
+    if (retired_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(3, retired_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -196,6 +220,8 @@ private static final long serialVersionUID = 0L;
       if (!getPagination()
           .equals(other.getPagination())) return false;
     }
+    if (getRetired()
+        != other.getRetired()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -213,6 +239,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + PAGINATION_FIELD_NUMBER;
       hash = (53 * hash) + getPagination().hashCode();
     }
+    hash = (37 * hash) + RETIRED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getRetired());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -360,6 +389,7 @@ private static final long serialVersionUID = 0L;
         paginationBuilder_.dispose();
         paginationBuilder_ = null;
       }
+      retired_ = false;
       return this;
     }
 
@@ -403,6 +433,9 @@ private static final long serialVersionUID = 0L;
             : paginationBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.retired_ = retired_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -425,6 +458,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasPagination()) {
         mergePagination(other.getPagination());
+      }
+      if (other.getRetired() != false) {
+        setRetired(other.getRetired());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -464,6 +500,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 24: {
+              retired_ = input.readBool();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -742,6 +783,56 @@ private static final long serialVersionUID = 0L;
         pagination_ = null;
       }
       return paginationBuilder_;
+    }
+
+    private boolean retired_ ;
+    /**
+     * <pre>
+     * Optional. If true, the list returns only the retired producers and the
+     * producers with a retirement in progress. By default, it returns only the
+     * producers without a retirement, also for a retired agency.
+     * </pre>
+     *
+     * <code>bool retired = 3 [json_name = "retired"];</code>
+     * @return The retired.
+     */
+    @java.lang.Override
+    public boolean getRetired() {
+      return retired_;
+    }
+    /**
+     * <pre>
+     * Optional. If true, the list returns only the retired producers and the
+     * producers with a retirement in progress. By default, it returns only the
+     * producers without a retirement, also for a retired agency.
+     * </pre>
+     *
+     * <code>bool retired = 3 [json_name = "retired"];</code>
+     * @param value The retired to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRetired(boolean value) {
+
+      retired_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional. If true, the list returns only the retired producers and the
+     * producers with a retirement in progress. By default, it returns only the
+     * producers without a retirement, also for a retired agency.
+     * </pre>
+     *
+     * <code>bool retired = 3 [json_name = "retired"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRetired() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      retired_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:producerflow.producer.v1.GetAgencyProducersRequest)

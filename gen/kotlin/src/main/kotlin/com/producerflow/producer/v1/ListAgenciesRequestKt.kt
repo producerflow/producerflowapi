@@ -626,7 +626,36 @@ public object ListAgenciesRequestKt {
     @kotlin.jvm.JvmName("clearLicensedStates")
     public fun com.google.protobuf.kotlin.DslList<kotlin.String, LicensedStatesProxy>.clear() {
       _builder.clearLicensedStates()
-    }}
+    }
+    /**
+     * ```
+     * Optional. If true, the list returns only the retired agencies and the
+     * agencies with a retirement in progress. By default, it returns only the
+     * agencies without a retirement.
+     * ```
+     *
+     * `bool retired = 9 [json_name = "retired"];`
+     */
+    public var retired: kotlin.Boolean
+      @JvmName("getRetired")
+      get() = _builder.retired
+      @JvmName("setRetired")
+      set(value) {
+        _builder.retired = value
+      }
+    /**
+     * ```
+     * Optional. If true, the list returns only the retired agencies and the
+     * agencies with a retirement in progress. By default, it returns only the
+     * agencies without a retirement.
+     * ```
+     *
+     * `bool retired = 9 [json_name = "retired"];`
+     */
+    public fun clearRetired() {
+      _builder.clearRetired()
+    }
+  }
 }
 @kotlin.jvm.JvmSynthetic
 public inline fun com.producerflow.producer.v1.ListAgenciesRequest.copy(block: `com.producerflow.producer.v1`.ListAgenciesRequestKt.Dsl.() -> kotlin.Unit): com.producerflow.producer.v1.ListAgenciesRequest =

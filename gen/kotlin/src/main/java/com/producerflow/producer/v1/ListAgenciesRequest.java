@@ -560,6 +560,23 @@ private static final long serialVersionUID = 0L;
     return licensedStates_.getByteString(index);
   }
 
+  public static final int RETIRED_FIELD_NUMBER = 9;
+  private boolean retired_ = false;
+  /**
+   * <pre>
+   * Optional. If true, the list returns only the retired agencies and the
+   * agencies with a retirement in progress. By default, it returns only the
+   * agencies without a retirement.
+   * </pre>
+   *
+   * <code>bool retired = 9 [json_name = "retired"];</code>
+   * @return The retired.
+   */
+  @java.lang.Override
+  public boolean getRetired() {
+    return retired_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -602,6 +619,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < licensedStates_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 8, licensedStates_.getRaw(i));
+    }
+    if (retired_ != false) {
+      output.writeBool(9, retired_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -658,6 +678,10 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 1 * getLicensedStatesList().size();
     }
+    if (retired_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(9, retired_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -701,6 +725,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getResidentStatesList())) return false;
     if (!getLicensedStatesList()
         .equals(other.getLicensedStatesList())) return false;
+    if (getRetired()
+        != other.getRetired()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -744,6 +770,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + LICENSED_STATES_FIELD_NUMBER;
       hash = (53 * hash) + getLicensedStatesList().hashCode();
     }
+    hash = (37 * hash) + RETIRED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getRetired());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -912,6 +941,7 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       licensedStates_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      retired_ = false;
       return this;
     }
 
@@ -985,6 +1015,9 @@ private static final long serialVersionUID = 0L;
         licensedStates_.makeImmutable();
         result.licensedStates_ = licensedStates_;
       }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.retired_ = retired_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1048,6 +1081,9 @@ private static final long serialVersionUID = 0L;
           licensedStates_.addAll(other.licensedStates_);
         }
         onChanged();
+      }
+      if (other.getRetired() != false) {
+        setRetired(other.getRetired());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1131,6 +1167,11 @@ private static final long serialVersionUID = 0L;
               licensedStates_.add(s);
               break;
             } // case 66
+            case 72: {
+              retired_ = input.readBool();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 72
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2331,6 +2372,56 @@ private static final long serialVersionUID = 0L;
       ensureLicensedStatesIsMutable();
       licensedStates_.add(value);
       bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+
+    private boolean retired_ ;
+    /**
+     * <pre>
+     * Optional. If true, the list returns only the retired agencies and the
+     * agencies with a retirement in progress. By default, it returns only the
+     * agencies without a retirement.
+     * </pre>
+     *
+     * <code>bool retired = 9 [json_name = "retired"];</code>
+     * @return The retired.
+     */
+    @java.lang.Override
+    public boolean getRetired() {
+      return retired_;
+    }
+    /**
+     * <pre>
+     * Optional. If true, the list returns only the retired agencies and the
+     * agencies with a retirement in progress. By default, it returns only the
+     * agencies without a retirement.
+     * </pre>
+     *
+     * <code>bool retired = 9 [json_name = "retired"];</code>
+     * @param value The retired to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRetired(boolean value) {
+
+      retired_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional. If true, the list returns only the retired agencies and the
+     * agencies with a retirement in progress. By default, it returns only the
+     * agencies without a retirement.
+     * </pre>
+     *
+     * <code>bool retired = 9 [json_name = "retired"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRetired() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      retired_ = false;
       onChanged();
       return this;
     }

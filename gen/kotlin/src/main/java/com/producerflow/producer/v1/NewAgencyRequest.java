@@ -1027,9 +1027,11 @@ java.lang.String defaultValue);
        * National Producer Number (NPN) of the principal.
        * A unique NAIC identifier assigned to individuals during the licensing
        * application process and stored in the NIPR Producer Database (PDB).
-       * Format: 1-10 digit numeric string.
+       * Format: up to 10 digit numeric string.
        * Example: "1234567890"
-       * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+       * Required, except for a sole proprietor's principal when Producerflow has
+       * enabled producers without an NPN for your tenant. Validated against
+       * NIPR's database via free NIPR NPN Lookup API when provided.
        * Reference: https://nipr.com
        * </pre>
        *
@@ -1042,9 +1044,11 @@ java.lang.String defaultValue);
        * National Producer Number (NPN) of the principal.
        * A unique NAIC identifier assigned to individuals during the licensing
        * application process and stored in the NIPR Producer Database (PDB).
-       * Format: 1-10 digit numeric string.
+       * Format: up to 10 digit numeric string.
        * Example: "1234567890"
-       * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+       * Required, except for a sole proprietor's principal when Producerflow has
+       * enabled producers without an NPN for your tenant. Validated against
+       * NIPR's database via free NIPR NPN Lookup API when provided.
        * Reference: https://nipr.com
        * </pre>
        *
@@ -1196,8 +1200,7 @@ java.lang.String defaultValue);
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1208,8 +1211,7 @@ java.lang.String defaultValue);
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1227,8 +1229,7 @@ java.lang.String defaultValue);
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1240,8 +1241,7 @@ java.lang.String defaultValue);
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1256,8 +1256,7 @@ java.lang.String defaultValue);
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1585,9 +1584,11 @@ java.lang.String defaultValue);
        * National Producer Number (NPN) of the principal.
        * A unique NAIC identifier assigned to individuals during the licensing
        * application process and stored in the NIPR Producer Database (PDB).
-       * Format: 1-10 digit numeric string.
+       * Format: up to 10 digit numeric string.
        * Example: "1234567890"
-       * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+       * Required, except for a sole proprietor's principal when Producerflow has
+       * enabled producers without an NPN for your tenant. Validated against
+       * NIPR's database via free NIPR NPN Lookup API when provided.
        * Reference: https://nipr.com
        * </pre>
        *
@@ -1612,9 +1613,11 @@ java.lang.String defaultValue);
        * National Producer Number (NPN) of the principal.
        * A unique NAIC identifier assigned to individuals during the licensing
        * application process and stored in the NIPR Producer Database (PDB).
-       * Format: 1-10 digit numeric string.
+       * Format: up to 10 digit numeric string.
        * Example: "1234567890"
-       * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+       * Required, except for a sole proprietor's principal when Producerflow has
+       * enabled producers without an NPN for your tenant. Validated against
+       * NIPR's database via free NIPR NPN Lookup API when provided.
        * Reference: https://nipr.com
        * </pre>
        *
@@ -1889,8 +1892,7 @@ java.lang.String defaultValue) {
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1914,8 +1916,7 @@ java.lang.String defaultValue) {
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1929,8 +1930,7 @@ java.lang.String defaultValue) {
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -1951,8 +1951,7 @@ java.lang.String defaultValue) {
        * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
        * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
        * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-       * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+       * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
        * </pre>
        *
        * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3075,9 +3074,11 @@ java.lang.String defaultValue) {
          * National Producer Number (NPN) of the principal.
          * A unique NAIC identifier assigned to individuals during the licensing
          * application process and stored in the NIPR Producer Database (PDB).
-         * Format: 1-10 digit numeric string.
+         * Format: up to 10 digit numeric string.
          * Example: "1234567890"
-         * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+         * Required, except for a sole proprietor's principal when Producerflow has
+         * enabled producers without an NPN for your tenant. Validated against
+         * NIPR's database via free NIPR NPN Lookup API when provided.
          * Reference: https://nipr.com
          * </pre>
          *
@@ -3101,9 +3102,11 @@ java.lang.String defaultValue) {
          * National Producer Number (NPN) of the principal.
          * A unique NAIC identifier assigned to individuals during the licensing
          * application process and stored in the NIPR Producer Database (PDB).
-         * Format: 1-10 digit numeric string.
+         * Format: up to 10 digit numeric string.
          * Example: "1234567890"
-         * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+         * Required, except for a sole proprietor's principal when Producerflow has
+         * enabled producers without an NPN for your tenant. Validated against
+         * NIPR's database via free NIPR NPN Lookup API when provided.
          * Reference: https://nipr.com
          * </pre>
          *
@@ -3128,9 +3131,11 @@ java.lang.String defaultValue) {
          * National Producer Number (NPN) of the principal.
          * A unique NAIC identifier assigned to individuals during the licensing
          * application process and stored in the NIPR Producer Database (PDB).
-         * Format: 1-10 digit numeric string.
+         * Format: up to 10 digit numeric string.
          * Example: "1234567890"
-         * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+         * Required, except for a sole proprietor's principal when Producerflow has
+         * enabled producers without an NPN for your tenant. Validated against
+         * NIPR's database via free NIPR NPN Lookup API when provided.
          * Reference: https://nipr.com
          * </pre>
          *
@@ -3151,9 +3156,11 @@ java.lang.String defaultValue) {
          * National Producer Number (NPN) of the principal.
          * A unique NAIC identifier assigned to individuals during the licensing
          * application process and stored in the NIPR Producer Database (PDB).
-         * Format: 1-10 digit numeric string.
+         * Format: up to 10 digit numeric string.
          * Example: "1234567890"
-         * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+         * Required, except for a sole proprietor's principal when Producerflow has
+         * enabled producers without an NPN for your tenant. Validated against
+         * NIPR's database via free NIPR NPN Lookup API when provided.
          * Reference: https://nipr.com
          * </pre>
          *
@@ -3171,9 +3178,11 @@ java.lang.String defaultValue) {
          * National Producer Number (NPN) of the principal.
          * A unique NAIC identifier assigned to individuals during the licensing
          * application process and stored in the NIPR Producer Database (PDB).
-         * Format: 1-10 digit numeric string.
+         * Format: up to 10 digit numeric string.
          * Example: "1234567890"
-         * Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+         * Required, except for a sole proprietor's principal when Producerflow has
+         * enabled producers without an NPN for your tenant. Validated against
+         * NIPR's database via free NIPR NPN Lookup API when provided.
          * Reference: https://nipr.com
          * </pre>
          *
@@ -3713,8 +3722,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3738,8 +3746,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3753,8 +3760,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3775,8 +3781,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3803,8 +3808,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3830,8 +3834,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>
@@ -3851,8 +3854,7 @@ java.lang.String defaultValue) {
          * ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
          * populated programmatically via API. Keys are trimmed before storage. At creation an absent or
          * empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-         * principal is unlicensed (no NPN), the metadata is stored on the principal Contact.
+         * Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id.
          * </pre>
          *
          * <code>map&lt;string, string&gt; external_metadata = 14 [json_name = "externalMetadata"];</code>

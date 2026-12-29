@@ -48,4 +48,31 @@ public interface RequestAppointmentRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getCarrierIdBytes();
+
+  /**
+   * <pre>
+   * Optional. The Florida county the appointment is filed for. A Florida
+   * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+   * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+   * before anything is sent to NIPR. A non-resident's license files
+   * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+   * </pre>
+   *
+   * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+   * @return The enum numeric value on the wire for floridaCounty.
+   */
+  int getFloridaCountyValue();
+  /**
+   * <pre>
+   * Optional. The Florida county the appointment is filed for. A Florida
+   * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+   * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+   * before anything is sent to NIPR. A non-resident's license files
+   * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+   * </pre>
+   *
+   * <code>.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }</code>
+   * @return The floridaCounty.
+   */
+  com.producerflow.appointment.v1.FloridaCounty getFloridaCounty();
 }

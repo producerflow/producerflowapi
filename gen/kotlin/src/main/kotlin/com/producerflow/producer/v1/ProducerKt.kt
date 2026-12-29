@@ -1181,6 +1181,47 @@ public object ProducerKt {
     }
     public val ProducerKt.Dsl.createdAtOrNull: com.google.protobuf.Timestamp?
       get() = _builder.createdAtOrNull
+
+    /**
+     * ```
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * ```
+     *
+     * `.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];`
+     */
+    public var continuingEducationExpirationDate: com.google.type.Date
+      @JvmName("getContinuingEducationExpirationDate")
+      get() = _builder.continuingEducationExpirationDate
+      @JvmName("setContinuingEducationExpirationDate")
+      set(value) {
+        _builder.continuingEducationExpirationDate = value
+      }
+    /**
+     * ```
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * ```
+     *
+     * `.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];`
+     */
+    public fun clearContinuingEducationExpirationDate() {
+      _builder.clearContinuingEducationExpirationDate()
+    }
+    /**
+     * ```
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * ```
+     *
+     * `.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];`
+     * @return Whether the continuingEducationExpirationDate field is set.
+     */
+    public fun hasContinuingEducationExpirationDate(): kotlin.Boolean {
+      return _builder.hasContinuingEducationExpirationDate()
+    }
+    public val ProducerKt.Dsl.continuingEducationExpirationDateOrNull: com.google.type.Date?
+      get() = _builder.continuingEducationExpirationDateOrNull
   }
   @kotlin.jvm.JvmName("-initializeagency")
   public inline fun agency(block: com.producerflow.producer.v1.ProducerKt.AgencyKt.Dsl.() -> kotlin.Unit): com.producerflow.producer.v1.Producer.Agency =
@@ -4305,4 +4346,7 @@ public val com.producerflow.producer.v1.ProducerOrBuilder.organizationOrNull: co
 
 public val com.producerflow.producer.v1.ProducerOrBuilder.createdAtOrNull: com.google.protobuf.Timestamp?
   get() = if (hasCreatedAt()) getCreatedAt() else null
+
+public val com.producerflow.producer.v1.ProducerOrBuilder.continuingEducationExpirationDateOrNull: com.google.type.Date?
+  get() = if (hasContinuingEducationExpirationDate()) getContinuingEducationExpirationDate() else null
 

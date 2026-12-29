@@ -370,7 +370,7 @@ public enum TerminationReason
   }
   public static final com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return com.producerflow.appointment.v1.AppointmentProto.getDescriptor().getEnumTypes().get(4);
+    return com.producerflow.appointment.v1.AppointmentProto.getDescriptor().getEnumTypes().get(5);
   }
 
   private static final TerminationReason[] VALUES = values();

@@ -358,4 +358,16 @@ public interface ListAgenciesRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getLicensedStatesBytes(int index);
+
+  /**
+   * <pre>
+   * Optional. If true, the list returns only the retired agencies and the
+   * agencies with a retirement in progress. By default, it returns only the
+   * agencies without a retirement.
+   * </pre>
+   *
+   * <code>bool retired = 9 [json_name = "retired"];</code>
+   * @return The retired.
+   */
+  boolean getRetired();
 }

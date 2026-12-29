@@ -1875,7 +1875,7 @@ java.lang.String defaultValue) {
        *
        * <code>.google.protobuf.Timestamp expiration_date = 6 [json_name = "expirationDate", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.License.expiration_date is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3692
+       *     See producerflow/producer/v1/producer.proto;l=3704
        * @return Whether the expirationDate field is set.
        */
       @java.lang.Deprecated boolean hasExpirationDate();
@@ -1886,7 +1886,7 @@ java.lang.String defaultValue) {
        *
        * <code>.google.protobuf.Timestamp expiration_date = 6 [json_name = "expirationDate", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.License.expiration_date is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3692
+       *     See producerflow/producer/v1/producer.proto;l=3704
        * @return The expirationDate.
        */
       @java.lang.Deprecated com.google.protobuf.Timestamp getExpirationDate();
@@ -2435,7 +2435,7 @@ java.lang.String defaultValue) {
          *
          * <code>.google.protobuf.Timestamp issue_date = 3 [json_name = "issueDate", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.License.LineOfAuthority.issue_date is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3742
+         *     See producerflow/producer/v1/producer.proto;l=3754
          * @return Whether the issueDate field is set.
          */
         @java.lang.Deprecated boolean hasIssueDate();
@@ -2446,7 +2446,7 @@ java.lang.String defaultValue) {
          *
          * <code>.google.protobuf.Timestamp issue_date = 3 [json_name = "issueDate", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.License.LineOfAuthority.issue_date is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3742
+         *     See producerflow/producer/v1/producer.proto;l=3754
          * @return The issueDate.
          */
         @java.lang.Deprecated com.google.protobuf.Timestamp getIssueDate();
@@ -2654,7 +2654,7 @@ java.lang.String defaultValue) {
          *
          * <code>.google.protobuf.Timestamp issue_date = 3 [json_name = "issueDate", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.License.LineOfAuthority.issue_date is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3742
+         *     See producerflow/producer/v1/producer.proto;l=3754
          * @return Whether the issueDate field is set.
          */
         @java.lang.Override
@@ -2668,7 +2668,7 @@ java.lang.String defaultValue) {
          *
          * <code>.google.protobuf.Timestamp issue_date = 3 [json_name = "issueDate", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.License.LineOfAuthority.issue_date is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3742
+         *     See producerflow/producer/v1/producer.proto;l=3754
          * @return The issueDate.
          */
         @java.lang.Override
@@ -3377,7 +3377,7 @@ java.lang.String defaultValue) {
            *
            * <code>.google.protobuf.Timestamp issue_date = 3 [json_name = "issueDate", deprecated = true];</code>
            * @deprecated producerflow.producer.v1.Producer.NIPR.License.LineOfAuthority.issue_date is deprecated.
-           *     See producerflow/producer/v1/producer.proto;l=3742
+           *     See producerflow/producer/v1/producer.proto;l=3754
            * @return Whether the issueDate field is set.
            */
           @java.lang.Deprecated public boolean hasIssueDate() {
@@ -3390,7 +3390,7 @@ java.lang.String defaultValue) {
            *
            * <code>.google.protobuf.Timestamp issue_date = 3 [json_name = "issueDate", deprecated = true];</code>
            * @deprecated producerflow.producer.v1.Producer.NIPR.License.LineOfAuthority.issue_date is deprecated.
-           *     See producerflow/producer/v1/producer.proto;l=3742
+           *     See producerflow/producer/v1/producer.proto;l=3754
            * @return The issueDate.
            */
           @java.lang.Deprecated public com.google.protobuf.Timestamp getIssueDate() {
@@ -3958,7 +3958,7 @@ java.lang.String defaultValue) {
        *
        * <code>.google.protobuf.Timestamp expiration_date = 6 [json_name = "expirationDate", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.License.expiration_date is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3692
+       *     See producerflow/producer/v1/producer.proto;l=3704
        * @return Whether the expirationDate field is set.
        */
       @java.lang.Override
@@ -3972,7 +3972,7 @@ java.lang.String defaultValue) {
        *
        * <code>.google.protobuf.Timestamp expiration_date = 6 [json_name = "expirationDate", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.License.expiration_date is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3692
+       *     See producerflow/producer/v1/producer.proto;l=3704
        * @return The expirationDate.
        */
       @java.lang.Override
@@ -5460,7 +5460,7 @@ java.lang.String defaultValue) {
          *
          * <code>.google.protobuf.Timestamp expiration_date = 6 [json_name = "expirationDate", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.License.expiration_date is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3692
+         *     See producerflow/producer/v1/producer.proto;l=3704
          * @return Whether the expirationDate field is set.
          */
         @java.lang.Deprecated public boolean hasExpirationDate() {
@@ -5473,7 +5473,7 @@ java.lang.String defaultValue) {
          *
          * <code>.google.protobuf.Timestamp expiration_date = 6 [json_name = "expirationDate", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.License.expiration_date is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3692
+         *     See producerflow/producer/v1/producer.proto;l=3704
          * @return The expirationDate.
          */
         @java.lang.Deprecated public com.google.protobuf.Timestamp getExpirationDate() {
@@ -6846,7 +6846,7 @@ java.lang.String defaultValue) {
        *
        * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3800
+       *     See producerflow/producer/v1/producer.proto;l=3812
        * @return The fein.
        */
       @java.lang.Deprecated java.lang.String getFein();
@@ -6858,7 +6858,7 @@ java.lang.String defaultValue) {
        *
        * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3800
+       *     See producerflow/producer/v1/producer.proto;l=3812
        * @return The bytes for fein.
        */
       @java.lang.Deprecated com.google.protobuf.ByteString
@@ -6872,7 +6872,7 @@ java.lang.String defaultValue) {
        *
        * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3804
+       *     See producerflow/producer/v1/producer.proto;l=3816
        * @return The companyName.
        */
       @java.lang.Deprecated java.lang.String getCompanyName();
@@ -6884,7 +6884,7 @@ java.lang.String defaultValue) {
        *
        * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3804
+       *     See producerflow/producer/v1/producer.proto;l=3816
        * @return The bytes for companyName.
        */
       @java.lang.Deprecated com.google.protobuf.ByteString
@@ -6898,7 +6898,7 @@ java.lang.String defaultValue) {
        *
        * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3808
+       *     See producerflow/producer/v1/producer.proto;l=3820
        * @return The stateDomicile.
        */
       @java.lang.Deprecated java.lang.String getStateDomicile();
@@ -6910,7 +6910,7 @@ java.lang.String defaultValue) {
        *
        * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3808
+       *     See producerflow/producer/v1/producer.proto;l=3820
        * @return The bytes for stateDomicile.
        */
       @java.lang.Deprecated com.google.protobuf.ByteString
@@ -7154,7 +7154,7 @@ java.lang.String defaultValue) {
        *
        * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3800
+       *     See producerflow/producer/v1/producer.proto;l=3812
        * @return The fein.
        */
       @java.lang.Override
@@ -7178,7 +7178,7 @@ java.lang.String defaultValue) {
        *
        * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3800
+       *     See producerflow/producer/v1/producer.proto;l=3812
        * @return The bytes for fein.
        */
       @java.lang.Override
@@ -7207,7 +7207,7 @@ java.lang.String defaultValue) {
        *
        * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3804
+       *     See producerflow/producer/v1/producer.proto;l=3816
        * @return The companyName.
        */
       @java.lang.Override
@@ -7231,7 +7231,7 @@ java.lang.String defaultValue) {
        *
        * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3804
+       *     See producerflow/producer/v1/producer.proto;l=3816
        * @return The bytes for companyName.
        */
       @java.lang.Override
@@ -7260,7 +7260,7 @@ java.lang.String defaultValue) {
        *
        * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3808
+       *     See producerflow/producer/v1/producer.proto;l=3820
        * @return The stateDomicile.
        */
       @java.lang.Override
@@ -7284,7 +7284,7 @@ java.lang.String defaultValue) {
        *
        * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=3808
+       *     See producerflow/producer/v1/producer.proto;l=3820
        * @return The bytes for stateDomicile.
        */
       @java.lang.Override
@@ -8207,7 +8207,7 @@ java.lang.String defaultValue) {
          *
          * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3800
+         *     See producerflow/producer/v1/producer.proto;l=3812
          * @return The fein.
          */
         @java.lang.Deprecated public java.lang.String getFein() {
@@ -8230,7 +8230,7 @@ java.lang.String defaultValue) {
          *
          * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3800
+         *     See producerflow/producer/v1/producer.proto;l=3812
          * @return The bytes for fein.
          */
         @java.lang.Deprecated public com.google.protobuf.ByteString
@@ -8254,7 +8254,7 @@ java.lang.String defaultValue) {
          *
          * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3800
+         *     See producerflow/producer/v1/producer.proto;l=3812
          * @param value The fein to set.
          * @return This builder for chaining.
          */
@@ -8274,7 +8274,7 @@ java.lang.String defaultValue) {
          *
          * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3800
+         *     See producerflow/producer/v1/producer.proto;l=3812
          * @return This builder for chaining.
          */
         @java.lang.Deprecated public Builder clearFein() {
@@ -8291,7 +8291,7 @@ java.lang.String defaultValue) {
          *
          * <code>string fein = 7 [json_name = "fein", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.fein is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3800
+         *     See producerflow/producer/v1/producer.proto;l=3812
          * @param value The bytes for fein to set.
          * @return This builder for chaining.
          */
@@ -8314,7 +8314,7 @@ java.lang.String defaultValue) {
          *
          * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3804
+         *     See producerflow/producer/v1/producer.proto;l=3816
          * @return The companyName.
          */
         @java.lang.Deprecated public java.lang.String getCompanyName() {
@@ -8337,7 +8337,7 @@ java.lang.String defaultValue) {
          *
          * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3804
+         *     See producerflow/producer/v1/producer.proto;l=3816
          * @return The bytes for companyName.
          */
         @java.lang.Deprecated public com.google.protobuf.ByteString
@@ -8361,7 +8361,7 @@ java.lang.String defaultValue) {
          *
          * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3804
+         *     See producerflow/producer/v1/producer.proto;l=3816
          * @param value The companyName to set.
          * @return This builder for chaining.
          */
@@ -8381,7 +8381,7 @@ java.lang.String defaultValue) {
          *
          * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3804
+         *     See producerflow/producer/v1/producer.proto;l=3816
          * @return This builder for chaining.
          */
         @java.lang.Deprecated public Builder clearCompanyName() {
@@ -8398,7 +8398,7 @@ java.lang.String defaultValue) {
          *
          * <code>string company_name = 8 [json_name = "companyName", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.company_name is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3804
+         *     See producerflow/producer/v1/producer.proto;l=3816
          * @param value The bytes for companyName to set.
          * @return This builder for chaining.
          */
@@ -8421,7 +8421,7 @@ java.lang.String defaultValue) {
          *
          * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3808
+         *     See producerflow/producer/v1/producer.proto;l=3820
          * @return The stateDomicile.
          */
         @java.lang.Deprecated public java.lang.String getStateDomicile() {
@@ -8444,7 +8444,7 @@ java.lang.String defaultValue) {
          *
          * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3808
+         *     See producerflow/producer/v1/producer.proto;l=3820
          * @return The bytes for stateDomicile.
          */
         @java.lang.Deprecated public com.google.protobuf.ByteString
@@ -8468,7 +8468,7 @@ java.lang.String defaultValue) {
          *
          * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3808
+         *     See producerflow/producer/v1/producer.proto;l=3820
          * @param value The stateDomicile to set.
          * @return This builder for chaining.
          */
@@ -8488,7 +8488,7 @@ java.lang.String defaultValue) {
          *
          * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3808
+         *     See producerflow/producer/v1/producer.proto;l=3820
          * @return This builder for chaining.
          */
         @java.lang.Deprecated public Builder clearStateDomicile() {
@@ -8505,7 +8505,7 @@ java.lang.String defaultValue) {
          *
          * <code>string state_domicile = 9 [json_name = "stateDomicile", deprecated = true];</code>
          * @deprecated producerflow.producer.v1.Producer.NIPR.Biographic.state_domicile is deprecated.
-         *     See producerflow/producer/v1/producer.proto;l=3808
+         *     See producerflow/producer/v1/producer.proto;l=3820
          * @param value The bytes for stateDomicile to set.
          * @return This builder for chaining.
          */
@@ -18766,7 +18766,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
      *
      * <code>string street = 1 [json_name = "street", deprecated = true];</code>
      * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-     *     See producerflow/producer/v1/producer.proto;l=4057
+     *     See producerflow/producer/v1/producer.proto;l=4069
      * @return The street.
      */
     @java.lang.Deprecated java.lang.String getStreet();
@@ -18777,7 +18777,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
      *
      * <code>string street = 1 [json_name = "street", deprecated = true];</code>
      * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-     *     See producerflow/producer/v1/producer.proto;l=4057
+     *     See producerflow/producer/v1/producer.proto;l=4069
      * @return The bytes for street.
      */
     @java.lang.Deprecated com.google.protobuf.ByteString
@@ -18950,7 +18950,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
      *
      * <code>string street = 1 [json_name = "street", deprecated = true];</code>
      * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-     *     See producerflow/producer/v1/producer.proto;l=4057
+     *     See producerflow/producer/v1/producer.proto;l=4069
      * @return The street.
      */
     @java.lang.Override
@@ -18973,7 +18973,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
      *
      * <code>string street = 1 [json_name = "street", deprecated = true];</code>
      * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-     *     See producerflow/producer/v1/producer.proto;l=4057
+     *     See producerflow/producer/v1/producer.proto;l=4069
      * @return The bytes for street.
      */
     @java.lang.Override
@@ -19672,7 +19672,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
        *
        * <code>string street = 1 [json_name = "street", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=4057
+       *     See producerflow/producer/v1/producer.proto;l=4069
        * @return The street.
        */
       @java.lang.Deprecated public java.lang.String getStreet() {
@@ -19694,7 +19694,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
        *
        * <code>string street = 1 [json_name = "street", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=4057
+       *     See producerflow/producer/v1/producer.proto;l=4069
        * @return The bytes for street.
        */
       @java.lang.Deprecated public com.google.protobuf.ByteString
@@ -19717,7 +19717,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
        *
        * <code>string street = 1 [json_name = "street", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=4057
+       *     See producerflow/producer/v1/producer.proto;l=4069
        * @param value The street to set.
        * @return This builder for chaining.
        */
@@ -19736,7 +19736,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
        *
        * <code>string street = 1 [json_name = "street", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=4057
+       *     See producerflow/producer/v1/producer.proto;l=4069
        * @return This builder for chaining.
        */
       @java.lang.Deprecated public Builder clearStreet() {
@@ -19752,7 +19752,7 @@ com.producerflow.producer.v1.Producer.NIPR.ProducerRegulatoryInfo.RegulatoryActi
        *
        * <code>string street = 1 [json_name = "street", deprecated = true];</code>
        * @deprecated producerflow.producer.v1.Producer.Address.street is deprecated.
-       *     See producerflow/producer/v1/producer.proto;l=4057
+       *     See producerflow/producer/v1/producer.proto;l=4069
        * @param value The bytes for street to set.
        * @return This builder for chaining.
        */
@@ -21507,6 +21507,47 @@ java.lang.String defaultValue) {
     return createdAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : createdAt_;
   }
 
+  public static final int CONTINUING_EDUCATION_EXPIRATION_DATE_FIELD_NUMBER = 49;
+  private com.google.type.Date continuingEducationExpirationDate_;
+  /**
+   * <pre>
+   * Date the producer's continuing education expires. Output only.
+   * Unset when the producer has no date recorded.
+   * </pre>
+   *
+   * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+   * @return Whether the continuingEducationExpirationDate field is set.
+   */
+  @java.lang.Override
+  public boolean hasContinuingEducationExpirationDate() {
+    return ((bitField0_ & 0x00000040) != 0);
+  }
+  /**
+   * <pre>
+   * Date the producer's continuing education expires. Output only.
+   * Unset when the producer has no date recorded.
+   * </pre>
+   *
+   * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+   * @return The continuingEducationExpirationDate.
+   */
+  @java.lang.Override
+  public com.google.type.Date getContinuingEducationExpirationDate() {
+    return continuingEducationExpirationDate_ == null ? com.google.type.Date.getDefaultInstance() : continuingEducationExpirationDate_;
+  }
+  /**
+   * <pre>
+   * Date the producer's continuing education expires. Output only.
+   * Unset when the producer has no date recorded.
+   * </pre>
+   *
+   * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+   */
+  @java.lang.Override
+  public com.google.type.DateOrBuilder getContinuingEducationExpirationDateOrBuilder() {
+    return continuingEducationExpirationDate_ == null ? com.google.type.Date.getDefaultInstance() : continuingEducationExpirationDate_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -21598,6 +21639,9 @@ java.lang.String defaultValue) {
     }
     if (((bitField0_ & 0x00000020) != 0)) {
       output.writeMessage(48, getCreatedAt());
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      output.writeMessage(49, getContinuingEducationExpirationDate());
     }
     getUnknownFields().writeTo(output);
   }
@@ -21713,6 +21757,10 @@ java.lang.String defaultValue) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(48, getCreatedAt());
     }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(49, getContinuingEducationExpirationDate());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -21790,6 +21838,11 @@ java.lang.String defaultValue) {
     if (hasCreatedAt()) {
       if (!getCreatedAt()
           .equals(other.getCreatedAt())) return false;
+    }
+    if (hasContinuingEducationExpirationDate() != other.hasContinuingEducationExpirationDate()) return false;
+    if (hasContinuingEducationExpirationDate()) {
+      if (!getContinuingEducationExpirationDate()
+          .equals(other.getContinuingEducationExpirationDate())) return false;
     }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
@@ -21871,6 +21924,10 @@ java.lang.String defaultValue) {
     if (hasCreatedAt()) {
       hash = (37 * hash) + CREATED_AT_FIELD_NUMBER;
       hash = (53 * hash) + getCreatedAt().hashCode();
+    }
+    if (hasContinuingEducationExpirationDate()) {
+      hash = (37 * hash) + CONTINUING_EDUCATION_EXPIRATION_DATE_FIELD_NUMBER;
+      hash = (53 * hash) + getContinuingEducationExpirationDate().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -22064,6 +22121,7 @@ java.lang.String defaultValue) {
         getOnboardingStatusUpdatedAtFieldBuilder();
         getOrganizationFieldBuilder();
         getCreatedAtFieldBuilder();
+        getContinuingEducationExpirationDateFieldBuilder();
       }
     }
     @java.lang.Override
@@ -22123,6 +22181,11 @@ java.lang.String defaultValue) {
       if (createdAtBuilder_ != null) {
         createdAtBuilder_.dispose();
         createdAtBuilder_ = null;
+      }
+      continuingEducationExpirationDate_ = null;
+      if (continuingEducationExpirationDateBuilder_ != null) {
+        continuingEducationExpirationDateBuilder_.dispose();
+        continuingEducationExpirationDateBuilder_ = null;
       }
       return this;
     }
@@ -22259,6 +22322,12 @@ java.lang.String defaultValue) {
             : createdAtBuilder_.build();
         to_bitField0_ |= 0x00000020;
       }
+      if (((from_bitField0_ & 0x00800000) != 0)) {
+        result.continuingEducationExpirationDate_ = continuingEducationExpirationDateBuilder_ == null
+            ? continuingEducationExpirationDate_
+            : continuingEducationExpirationDateBuilder_.build();
+        to_bitField0_ |= 0x00000040;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -22390,6 +22459,9 @@ java.lang.String defaultValue) {
       }
       if (other.hasCreatedAt()) {
         mergeCreatedAt(other.getCreatedAt());
+      }
+      if (other.hasContinuingEducationExpirationDate()) {
+        mergeContinuingEducationExpirationDate(other.getContinuingEducationExpirationDate());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -22565,6 +22637,13 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00400000;
               break;
             } // case 386
+            case 394: {
+              input.readMessage(
+                  getContinuingEducationExpirationDateFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00800000;
+              break;
+            } // case 394
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -25685,6 +25764,172 @@ java.lang.String defaultValue) {
         createdAt_ = null;
       }
       return createdAtBuilder_;
+    }
+
+    private com.google.type.Date continuingEducationExpirationDate_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.type.Date, com.google.type.Date.Builder, com.google.type.DateOrBuilder> continuingEducationExpirationDateBuilder_;
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     * @return Whether the continuingEducationExpirationDate field is set.
+     */
+    public boolean hasContinuingEducationExpirationDate() {
+      return ((bitField0_ & 0x00800000) != 0);
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     * @return The continuingEducationExpirationDate.
+     */
+    public com.google.type.Date getContinuingEducationExpirationDate() {
+      if (continuingEducationExpirationDateBuilder_ == null) {
+        return continuingEducationExpirationDate_ == null ? com.google.type.Date.getDefaultInstance() : continuingEducationExpirationDate_;
+      } else {
+        return continuingEducationExpirationDateBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    public Builder setContinuingEducationExpirationDate(com.google.type.Date value) {
+      if (continuingEducationExpirationDateBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        continuingEducationExpirationDate_ = value;
+      } else {
+        continuingEducationExpirationDateBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00800000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    public Builder setContinuingEducationExpirationDate(
+        com.google.type.Date.Builder builderForValue) {
+      if (continuingEducationExpirationDateBuilder_ == null) {
+        continuingEducationExpirationDate_ = builderForValue.build();
+      } else {
+        continuingEducationExpirationDateBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00800000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    public Builder mergeContinuingEducationExpirationDate(com.google.type.Date value) {
+      if (continuingEducationExpirationDateBuilder_ == null) {
+        if (((bitField0_ & 0x00800000) != 0) &&
+          continuingEducationExpirationDate_ != null &&
+          continuingEducationExpirationDate_ != com.google.type.Date.getDefaultInstance()) {
+          getContinuingEducationExpirationDateBuilder().mergeFrom(value);
+        } else {
+          continuingEducationExpirationDate_ = value;
+        }
+      } else {
+        continuingEducationExpirationDateBuilder_.mergeFrom(value);
+      }
+      if (continuingEducationExpirationDate_ != null) {
+        bitField0_ |= 0x00800000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    public Builder clearContinuingEducationExpirationDate() {
+      bitField0_ = (bitField0_ & ~0x00800000);
+      continuingEducationExpirationDate_ = null;
+      if (continuingEducationExpirationDateBuilder_ != null) {
+        continuingEducationExpirationDateBuilder_.dispose();
+        continuingEducationExpirationDateBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    public com.google.type.Date.Builder getContinuingEducationExpirationDateBuilder() {
+      bitField0_ |= 0x00800000;
+      onChanged();
+      return getContinuingEducationExpirationDateFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    public com.google.type.DateOrBuilder getContinuingEducationExpirationDateOrBuilder() {
+      if (continuingEducationExpirationDateBuilder_ != null) {
+        return continuingEducationExpirationDateBuilder_.getMessageOrBuilder();
+      } else {
+        return continuingEducationExpirationDate_ == null ?
+            com.google.type.Date.getDefaultInstance() : continuingEducationExpirationDate_;
+      }
+    }
+    /**
+     * <pre>
+     * Date the producer's continuing education expires. Output only.
+     * Unset when the producer has no date recorded.
+     * </pre>
+     *
+     * <code>.google.type.Date continuing_education_expiration_date = 49 [json_name = "continuingEducationExpirationDate"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.type.Date, com.google.type.Date.Builder, com.google.type.DateOrBuilder> 
+        getContinuingEducationExpirationDateFieldBuilder() {
+      if (continuingEducationExpirationDateBuilder_ == null) {
+        continuingEducationExpirationDateBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.type.Date, com.google.type.Date.Builder, com.google.type.DateOrBuilder>(
+                getContinuingEducationExpirationDate(),
+                getParentForChildren(),
+                isClean());
+        continuingEducationExpirationDate_ = null;
+      }
+      return continuingEducationExpirationDateBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:producerflow.producer.v1.Producer)

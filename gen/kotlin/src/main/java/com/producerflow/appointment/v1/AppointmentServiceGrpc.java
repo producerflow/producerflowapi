@@ -12,8 +12,8 @@ import static io.grpc.MethodDescriptor.generateFullMethodName;
  * filing because the state does not appoint that kind of entity: a producer's
  * appointment derived from the agency's in the states that appoint agencies
  * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
- * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
- * WI), each when enabled for your tenant; an internal agency is your own
+ * the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+ * SC, TN, WI), each when enabled for your tenant; an internal agency is your own
  * tenant's agency. Appointments of
  * internal agencies are served only once Producerflow enables internal
  * appointments for your tenant: until then reads of them fail with
@@ -383,8 +383,8 @@ public final class AppointmentServiceGrpc {
    * filing because the state does not appoint that kind of entity: a producer's
    * appointment derived from the agency's in the states that appoint agencies
    * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-   * WI), each when enabled for your tenant; an internal agency is your own
+   * the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+   * SC, TN, WI), each when enabled for your tenant; an internal agency is your own
    * tenant's agency. Appointments of
    * internal agencies are served only once Producerflow enables internal
    * appointments for your tenant: until then reads of them fail with
@@ -568,9 +568,10 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If NIPR rejects the termination it is not applied: the appointment stays
-     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-     *   GetAppointment and contact support to resolve it.
+     * - If NIPR rejects the termination it is not applied: the appointment goes
+     *   back to APPOINTED, and the appointment.updated webhook event reports it.
+     *   A rejection may be reviewed first; until then the appointment stays
+     *   TERMINATION_REQUESTED.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
@@ -583,6 +584,10 @@ public final class AppointmentServiceGrpc {
      * - Termination reasons must be valid for the specific state where the
      *   license is issued.
      * - Some terminations may incur fees (check GetTerminationFees first).
+     * - Louisiana takes one line of authority per termination. An appointment
+     *   that holds more than one line there cannot be terminated with this call:
+     *   it fails with FAILED_PRECONDITION. End its lines one at a time from the
+     *   portal.
      * - The response indicates whether the termination request was successfully
      *   submitted, not whether the actual termination was completed (since NIPR
      *   processes asynchronously).
@@ -624,8 +629,8 @@ public final class AppointmentServiceGrpc {
    * filing because the state does not appoint that kind of entity: a producer's
    * appointment derived from the agency's in the states that appoint agencies
    * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-   * WI), each when enabled for your tenant; an internal agency is your own
+   * the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+   * SC, TN, WI), each when enabled for your tenant; an internal agency is your own
    * tenant's agency. Appointments of
    * internal agencies are served only once Producerflow enables internal
    * appointments for your tenant: until then reads of them fail with
@@ -670,8 +675,8 @@ public final class AppointmentServiceGrpc {
    * filing because the state does not appoint that kind of entity: a producer's
    * appointment derived from the agency's in the states that appoint agencies
    * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-   * WI), each when enabled for your tenant; an internal agency is your own
+   * the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+   * SC, TN, WI), each when enabled for your tenant; an internal agency is your own
    * tenant's agency. Appointments of
    * internal agencies are served only once Producerflow enables internal
    * appointments for your tenant: until then reads of them fail with
@@ -873,9 +878,10 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If NIPR rejects the termination it is not applied: the appointment stays
-     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-     *   GetAppointment and contact support to resolve it.
+     * - If NIPR rejects the termination it is not applied: the appointment goes
+     *   back to APPOINTED, and the appointment.updated webhook event reports it.
+     *   A rejection may be reviewed first; until then the appointment stays
+     *   TERMINATION_REQUESTED.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
@@ -888,6 +894,10 @@ public final class AppointmentServiceGrpc {
      * - Termination reasons must be valid for the specific state where the
      *   license is issued.
      * - Some terminations may incur fees (check GetTerminationFees first).
+     * - Louisiana takes one line of authority per termination. An appointment
+     *   that holds more than one line there cannot be terminated with this call:
+     *   it fails with FAILED_PRECONDITION. End its lines one at a time from the
+     *   portal.
      * - The response indicates whether the termination request was successfully
      *   submitted, not whether the actual termination was completed (since NIPR
      *   processes asynchronously).
@@ -931,8 +941,8 @@ public final class AppointmentServiceGrpc {
    * filing because the state does not appoint that kind of entity: a producer's
    * appointment derived from the agency's in the states that appoint agencies
    * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-   * WI), each when enabled for your tenant; an internal agency is your own
+   * the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+   * SC, TN, WI), each when enabled for your tenant; an internal agency is your own
    * tenant's agency. Appointments of
    * internal agencies are served only once Producerflow enables internal
    * appointments for your tenant: until then reads of them fail with
@@ -1127,9 +1137,10 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If NIPR rejects the termination it is not applied: the appointment stays
-     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-     *   GetAppointment and contact support to resolve it.
+     * - If NIPR rejects the termination it is not applied: the appointment goes
+     *   back to APPOINTED, and the appointment.updated webhook event reports it.
+     *   A rejection may be reviewed first; until then the appointment stays
+     *   TERMINATION_REQUESTED.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
@@ -1142,6 +1153,10 @@ public final class AppointmentServiceGrpc {
      * - Termination reasons must be valid for the specific state where the
      *   license is issued.
      * - Some terminations may incur fees (check GetTerminationFees first).
+     * - Louisiana takes one line of authority per termination. An appointment
+     *   that holds more than one line there cannot be terminated with this call:
+     *   it fails with FAILED_PRECONDITION. End its lines one at a time from the
+     *   portal.
      * - The response indicates whether the termination request was successfully
      *   submitted, not whether the actual termination was completed (since NIPR
      *   processes asynchronously).
@@ -1183,8 +1198,8 @@ public final class AppointmentServiceGrpc {
    * filing because the state does not appoint that kind of entity: a producer's
    * appointment derived from the agency's in the states that appoint agencies
    * only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-   * the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-   * WI), each when enabled for your tenant; an internal agency is your own
+   * the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+   * SC, TN, WI), each when enabled for your tenant; an internal agency is your own
    * tenant's agency. Appointments of
    * internal agencies are served only once Producerflow enables internal
    * appointments for your tenant: until then reads of them fail with
@@ -1386,9 +1401,10 @@ public final class AppointmentServiceGrpc {
      * For NIPR-integrated carriers in non-registry states:
      * - The request is submitted to NIPR for processing.
      * - Once NIPR completes processing, the status becomes TERMINATED.
-     * - If NIPR rejects the termination it is not applied: the appointment stays
-     *   TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-     *   GetAppointment and contact support to resolve it.
+     * - If NIPR rejects the termination it is not applied: the appointment goes
+     *   back to APPOINTED, and the appointment.updated webhook event reports it.
+     *   A rejection may be reviewed first; until then the appointment stays
+     *   TERMINATION_REQUESTED.
      * - You will receive webhook notifications when the termination is processed
      *   by NIPR.
      * For registry states, capacity carriers (carriers without NIPR
@@ -1401,6 +1417,10 @@ public final class AppointmentServiceGrpc {
      * - Termination reasons must be valid for the specific state where the
      *   license is issued.
      * - Some terminations may incur fees (check GetTerminationFees first).
+     * - Louisiana takes one line of authority per termination. An appointment
+     *   that holds more than one line there cannot be terminated with this call:
+     *   it fails with FAILED_PRECONDITION. End its lines one at a time from the
+     *   portal.
      * - The response indicates whether the termination request was successfully
      *   submitted, not whether the actual termination was completed (since NIPR
      *   processes asynchronously).

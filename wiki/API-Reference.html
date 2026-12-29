@@ -2252,7 +2252,7 @@ Validation Performed:
 - Required fields are present and valid
 - Email addresses are unique within tenant
 - Agency NPN exists in NIPR (if provided)
-- Principal NPN exists in NIPR
+- Principal NPN exists in NIPR (if provided)
 - Entity type rules are followed
 - Principal and subsequent producers last names must match NIPR records for the given NPN
 
@@ -2271,7 +2271,7 @@ Proto validation (format checks):
   - principal.first_name: Required, must be non-empty
   - principal.last_name: Required, must be non-empty
   - principal.email: Required, must be a valid email format
-  - principal.npn: Required, must be 1-10 characters
+  - principal.npn: Optional, at most 10 characters
   - principal.phone: Optional, if provided must match E.164 pattern
   - principal.tenant_id: Optional, maximum 255 characters
 - agency.bank_account (optional, if provided all subfields are required):
@@ -2302,7 +2302,9 @@ Business logic validation:
 - agency.email: Must be unique within the tenant
 - agency.npn: If provided, must exist in NIPR (validated via free NIPR lookup)
 - principal.email: Must be unique within the tenant
-- principal.npn: Must exist in NIPR (validated via free NIPR lookup)
+- principal.npn: Required, except for a sole proprietor when Producerflow has
+  enabled producers without an NPN for your tenant. Must exist in NIPR when
+  provided (validated via free NIPR lookup)
 - All producer emails must be unique within the tenant
 
 Returns:
@@ -3133,6 +3135,10 @@ Filtering Capabilities:
 - Entity Type: Filter by sole proprietor vs standard agency
 - NIPR Sync Status: Filter by values from NIPRSyncState
 
+By default, the list returns only the agencies without a retirement. Set
+retired to list only the retired agencies and the agencies with a
+retirement in progress. GetAgency returns both.
+
 The response is paginated (the token encodes an offset, so an agency
 created while you paginate can appear on two pages):
 - Default page size is 50 if not specified
@@ -3389,6 +3395,15 @@ Multiple states can be specified (OR logic within this filter). </td>
                                 <td>Optional. Filter by any active license state.
 Returns agencies that hold any active license (resident or non-resident) in the selected state(s).
 Multiple states can be specified (OR logic within this filter). </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>retired</code></td>
+                                <td><a href="#bool">bool</a></td>
+                                <td></td>
+                                <td>Optional. If true, the list returns only the retired agencies and the
+agencies with a retirement in progress. By default, it returns only the
+agencies without a retirement. </td>
                               </tr>
                             
                           </tbody>
@@ -8975,7 +8990,10 @@ Proto validation (format checks):
 
 Returns:
 One page of the producers associated with the specified agency and the
-next_page_token, empty on the last page. A malformed page token fails
+next_page_token, empty on the last page. By default, the page holds only
+the producers without a retirement. Set retired to read only the retired
+producers and the producers with a retirement in progress. This also
+applies to a retired agency. A malformed page token fails
 with INVALID_ARGUMENT.
 
 Common Error Codes:
@@ -9105,6 +9123,15 @@ Must be a valid UUID format. </td>
                                 <td></td>
                                 <td>Optional. Pagination parameters for controlling result set size and navigation.
 If not provided, defaults to page_size=50. Maximum page_size is 200. </td>
+                              </tr>
+                            
+                              <tr>
+                                <td><code>retired</code></td>
+                                <td><a href="#bool">bool</a></td>
+                                <td></td>
+                                <td>Optional. If true, the list returns only the retired producers and the
+producers with a retirement in progress. By default, it returns only the
+producers without a retirement, also for a retired agency. </td>
                               </tr>
                             
                           </tbody>
@@ -32818,8 +32845,8 @@ way; a synthetic appointment is one recorded in Producerflow without a
 filing because the state does not appoint that kind of entity: a producer's
 appointment derived from the agency's in the states that appoint agencies
 only (CA, DC, HI, KY, LA, MA, MT, UT, WA), or an agency's appointment in
-the states that appoint producers only (GA, IA, MN, MS, NC, NM, RI, SC, TN,
-WI), each when enabled for your tenant; an internal agency is your own
+the states that appoint producers only (DE, FL, GA, IA, MN, MS, NC, NM, RI,
+SC, TN, WI), each when enabled for your tenant; an internal agency is your own
 tenant's agency. Appointments of
 internal agencies are served only once Producerflow enables internal
 appointments for your tenant: until then reads of them fail with
@@ -33971,6 +33998,17 @@ Errors:
                                 <td>Required. The ID of the carrier to appoint the license with. </td>
                               </tr>
                             
+                              <tr>
+                                <td><code>florida_county</code></td>
+                                <td><a href="#producerflow.appointment.v1.FloridaCounty">FloridaCounty</a></td>
+                                <td></td>
+                                <td>Optional. The Florida county the appointment is filed for. A Florida
+resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+before anything is sent to NIPR. A non-resident's license files
+FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state. </td>
+                              </tr>
+                            
                           </tbody>
                         </table>
                       
@@ -34100,9 +34138,10 @@ integration:
 For NIPR-integrated carriers in non-registry states:
 - The request is submitted to NIPR for processing.
 - Once NIPR completes processing, the status becomes TERMINATED.
-- If NIPR rejects the termination it is not applied: the appointment stays
-  TERMINATION_REQUESTED and no webhook event reports the rejection. Check
-  GetAppointment and contact support to resolve it.
+- If NIPR rejects the termination it is not applied: the appointment goes
+  back to APPOINTED, and the appointment.updated webhook event reports it.
+  A rejection may be reviewed first; until then the appointment stays
+  TERMINATION_REQUESTED.
 - You will receive webhook notifications when the termination is processed
   by NIPR.
 
@@ -34117,6 +34156,10 @@ Important considerations:
 - Termination reasons must be valid for the specific state where the
   license is issued.
 - Some terminations may incur fees (check GetTerminationFees first).
+- Louisiana takes one line of authority per termination. An appointment
+  that holds more than one line there cannot be terminated with this call:
+  it fails with FAILED_PRECONDITION. End its lines one at a time from the
+  portal.
 - The response indicates whether the termination request was successfully
   submitted, not whether the actual termination was completed (since NIPR
   processes asynchronously).</p>
@@ -34518,6 +34561,8 @@ INVALID_ARGUMENT.</p>
                     
                   
                     
+                  
+                    
                       <p class="message-description">Request message for ListEvents.</p>
                       
                         <table class="field-table">
@@ -34559,6 +34604,8 @@ response can hold more when a single commit does. </td>
                     <span class="message-type-name" id="producerflow.event.v2.ListEventsResponse">ListEventsResponse</span>
                     
                   </h4>
+                  
+                    
                   
                     
                   
@@ -34637,6 +34684,8 @@ event in the last 30 days that ListEvents returns.</p>
                     
                   
                     
+                  
+                    
                       <p class="message-description">Request message for GetEvent.</p>
                       
                         <table class="field-table">
@@ -34672,6 +34721,8 @@ event in the last 30 days that ListEvents returns.</p>
                     <span class="message-type-name" id="producerflow.event.v2.GetEventResponse">GetEventResponse</span>
                     
                   </h4>
+                  
+                    
                   
                     
                   
@@ -34756,9 +34807,8 @@ production are always rejected with PERMISSION_DENIED.
 
 The agency must belong to the tenant resolved from the request's API key.
 Your own internal agency (the one that represents your organization)
-cannot be deleted. The operation is irreversible. It records one
-license.deleted per NIPR license the agency held and then agency.deleted
-on the Events API.
+cannot be deleted. The operation is irreversible. It records
+agency.deleted on the Events API.
 
 Errors:
 - NOT_FOUND: no agency with the given ID exists for the tenant.
@@ -34845,10 +34895,9 @@ UAT ONLY: this method is not available in production. Calls made in
 production are always rejected with PERMISSION_DENIED.
 
 The appointment must belong to the tenant resolved from the request's API
-key. The operation is irreversible, records appointment.deleted on the
-Events API, and sends nothing to NIPR: a filing already made for an
-IN_PROGRESS or TERMINATION_REQUESTED appointment is not withdrawn, so
-delete settled appointments only.
+key. The operation is irreversible and sends nothing to NIPR: a filing
+already made for an IN_PROGRESS or TERMINATION_REQUESTED appointment is
+not withdrawn, so delete settled appointments only.
 
 Errors:
 - NOT_FOUND: no appointment with the given ID exists for the tenant.
@@ -37970,6 +38019,15 @@ Must be a valid UUID format. </td>
 If not provided, defaults to page_size=50. Maximum page_size is 200. </td>
                         </tr>
                       
+                        <tr>
+                          <td><code>retired</code></td>
+                          <td><a href="#bool">bool</a></td>
+                          <td></td>
+                          <td>Optional. If true, the list returns only the retired producers and the
+producers with a retirement in progress. By default, it returns only the
+producers without a retirement, also for a retired agency. </td>
+                        </tr>
+                      
                     </tbody>
                   </table>
                 
@@ -38587,6 +38645,15 @@ Multiple states can be specified (OR logic within this filter). </td>
                           <td>Optional. Filter by any active license state.
 Returns agencies that hold any active license (resident or non-resident) in the selected state(s).
 Multiple states can be specified (OR logic within this filter). </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>retired</code></td>
+                          <td><a href="#bool">bool</a></td>
+                          <td></td>
+                          <td>Optional. If true, the list returns only the retired agencies and the
+agencies with a retirement in progress. By default, it returns only the
+agencies without a retirement. </td>
                         </tr>
                       
                     </tbody>
@@ -39907,9 +39974,11 @@ The principal is usually the CEO or CFO of the agency.nThe principal is also kno
                           <td>National Producer Number (NPN) of the principal.
 A unique NAIC identifier assigned to individuals during the licensing
 application process and stored in the NIPR Producer Database (PDB).
-Format: 1-10 digit numeric string.
+Format: up to 10 digit numeric string.
 Example: "1234567890"
-Required. Validated against NIPR's database via free NIPR NPN Lookup API.
+Required, except for a sole proprietor's principal when Producerflow has
+enabled producers without an NPN for your tenant. Validated against
+NIPR's database via free NIPR NPN Lookup API when provided.
 Reference: https://nipr.com </td>
                         </tr>
                       
@@ -39953,8 +40022,7 @@ This is where correspondence for the principal will be sent. </td>
                           <td>ExternalMetadata is custom key-value metadata the tenant stores in Producerflow's data model,
 populated programmatically via API. Keys are trimmed before storage. At creation an absent or
 empty map leaves the metadata unset (unlike UpdateProducer, where an empty map clears it).
-Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. When the
-principal is unlicensed (no NPN), the metadata is stored on the principal Contact. </td>
+Distinct from tenant_additional_questions and from tenant_id/tenant_agency_id. </td>
                         </tr>
                       
                     </tbody>
@@ -41368,6 +41436,14 @@ Unset when the producer's agency does not belong to any organization. </td>
                           <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
                           <td></td>
                           <td>Time the producer was created in Producerflow. Output only. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>continuing_education_expiration_date</code></td>
+                          <td><a href="#google.type.Date">google.type.Date</a></td>
+                          <td></td>
+                          <td>Date the producer's continuing education expires. Output only.
+Unset when the producer has no date recorded. </td>
                         </tr>
                       
                     </tbody>
@@ -44792,6 +44868,17 @@ in this state. </td>
                           <td>Required. The ID of the carrier to appoint the license with. </td>
                         </tr>
                       
+                        <tr>
+                          <td><code>florida_county</code></td>
+                          <td><a href="#producerflow.appointment.v1.FloridaCounty">FloridaCounty</a></td>
+                          <td></td>
+                          <td>Optional. The Florida county the appointment is filed for. A Florida
+resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+before anything is sent to NIPR. A non-resident's license files
+FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state. </td>
+                        </tr>
+                      
                     </tbody>
                   </table>
                 
@@ -44932,9 +45019,9 @@ For registry states or non-NIPR carriers:
               
                 <h3 id="producerflow.event.v2.Event">Event</h3>
                 <div class="description-content">Event records that a resource changed: its name, the fields that changed
-and the value each one now holds. It names no other resource; a resource
-the changed one refers to appears as the value of the field that refers to
-it.</div>
+and the value each one now holds. A resource the changed one refers to
+appears as the value of the field that refers to it. An event names another
+resource only in the event data its type documents.</div>
 
                 
                   <table class="field-table">
@@ -44957,7 +45044,42 @@ it.</div>
                           <td>"<object>.<action>", for example "agency.updated". The object is the kind
 of resource the event is about, the singular of the resource in snake
 case, so read the kind here and never from the resource name. Both halves
-can grow: ignore a type you do not handle. </td>
+can grow: ignore a type you do not handle.
+
+A producer has "created", "updated" and "ended" events and no "deleted"
+one: a producer that ended is still read. The producers of a deleted
+agency go with it and have no event of their own.
+"producer.created" says a person started producing for an agency,
+"producer.updated" that a field of the producer changed, and
+"producer.ended" that an end was recorded for the producer, with the
+end_date it now holds. A transfer of a person to another agency ends one
+producer and creates another, in two events committed together. A
+producer's retirement ends it too, with a "producer.ended" event: every
+way a producer stops is one.
+
+An agency has "created", "updated", "deleted" and "ended" events.
+"agency.ended" says the agency's retirement completed, and carries the
+end_date it now holds. Each of its producers retired with it has a
+"producer.ended" event of its own.
+
+A license has "created" and "updated" events, sent when a synchronization
+with the registry, in full or from its daily alerts, finds the license new
+or changed, and "deleted" when it is removed, as when its holder's NPN
+changes. A license's state changes when its expiration date passes
+without any event: judge it from expiration_date.
+
+An appointment has "created", "updated" and "deleted" events, for an
+agency's appointment, a person's and one a person holds through an agency
+alike. "appointment.updated" lists the fields of the appointment that
+changed: its state, its dates, its termination reasons, and its
+operational status, as "operational_status.state" and
+"operational_status.risk_reasons". A change to carrier_display_name,
+cocode or type has no event. "appointment.deleted" says the appointment
+no longer exists, as when a person's transfer to another agency removes
+the appointments held through the agency they left. An appointment that
+passes to another holder has "appointment.deleted" followed by
+"appointment.created" under the same name. The appointments of a deleted
+agency go with it and have no event of their own. </td>
                         </tr>
                       
                         <tr>
@@ -44998,7 +45120,67 @@ It can be empty, as on an event that says the resource was deleted. </td>
                           <td><a href="#google.protobuf.Struct">google.protobuf.Struct</a></td>
                           <td></td>
                           <td>Context of the change that is not a field of the resource, on the event
-types that document it. No event type documents any yet. </td>
+types that document it. The events of a transfer document one key each:
+"producer.ended" carries "transferred_to", the resource name of the
+producer the transfer created, and "producer.created" carries
+"transferred_from", the resource name of the producer it ended, both in
+the form "producers/{producer}". A key is absent when the other producer
+cannot be read.
+
+The "producer.ended" of a retirement carries "retired", an object whose
+"reason" says why the producer retired, and "agency.ended" carries
+"reason", why the agency retired. For a producer it is one of
+"retired_or_left_industry", "joined_outside_agency", "passed_away",
+"low_production", "license_or_compliance" or "other"; for an agency one
+of "closed_business", "acquired_or_merged", "new_legal_entity",
+"stopped_working_with_us", "low_production", "license_or_compliance" or
+"other". A producer retired with its agency carries the agency's reason.
+More can be added. "agency.ended" also carries
+"replacement_agency", the resource name of the agency named to take over
+its business, in the form "agencies/{agency}", absent when none was named
+or it cannot be read. No other event type documents any. </td>
+                        </tr>
+                      
+                    </tbody>
+                  </table>
+                
+
+                
+              
+            
+              
+              
+                <h3 id="producerflow.event.v2.EventDelivery">EventDelivery</h3>
+                <div class="description-content">One webhook delivery: a page of the event log.</div>
+
+                
+                  <table class="field-table">
+                    <thead>
+                      <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+                    </thead>
+                    <tbody>
+                      
+                        <tr>
+                          <td><code>id</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>Identifies the delivery. A delivery sent again carries the same id and the
+same checkpoint, and covers the same range of the tenant's events. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>events</code></td>
+                          <td><a href="#producerflow.event.v2.Event">Event</a></td>
+                          <td>repeated</td>
+                          <td>The events, in the order ListEvents returns them. </td>
+                        </tr>
+                      
+                        <tr>
+                          <td><code>checkpoint</code></td>
+                          <td><a href="#string">string</a></td>
+                          <td></td>
+                          <td>The position after the last event, as a checkpoint ListEvents accepts while
+it is within the read window. </td>
                         </tr>
                       
                     </tbody>
@@ -45973,6 +46155,439 @@ terminated.</p></td>
                 </tbody>
               </table>
             
+              <h3 id="producerflow.appointment.v1.FloridaCounty">FloridaCounty</h3>
+              <div class="description-content">A Florida county, for an appointment filed in Florida. Florida numbers its
+counties itself, and NIPR takes those numbers; they are not FIPS codes.</div>
+              <table class="enum-table">
+                <thead>
+                  <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+                </thead>
+                <tbody>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_UNSPECIFIED</td>
+                      <td>0</td>
+                      <td><p>No county given.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_MIAMI_DADE</td>
+                      <td>1</td>
+                      <td><p>Miami-Dade.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_DUVAL</td>
+                      <td>2</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HILLSBOROUGH</td>
+                      <td>3</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_PINELLAS</td>
+                      <td>4</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_POLK</td>
+                      <td>5</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_PALM_BEACH</td>
+                      <td>6</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_ORANGE</td>
+                      <td>7</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_VOLUSIA</td>
+                      <td>8</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_ESCAMBIA</td>
+                      <td>9</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_BROWARD</td>
+                      <td>10</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_ALACHUA</td>
+                      <td>11</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_LAKE</td>
+                      <td>12</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_LEON</td>
+                      <td>13</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_MARION</td>
+                      <td>14</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_MANATEE</td>
+                      <td>15</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_SARASOTA</td>
+                      <td>16</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_SEMINOLE</td>
+                      <td>17</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_LEE</td>
+                      <td>18</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_BREVARD</td>
+                      <td>19</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_ST_JOHNS</td>
+                      <td>20</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_GADSDEN</td>
+                      <td>21</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_PUTNAM</td>
+                      <td>22</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_BAY</td>
+                      <td>23</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_ST_LUCIE</td>
+                      <td>24</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_JACKSON</td>
+                      <td>25</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_OSCEOLA</td>
+                      <td>26</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HIGHLANDS</td>
+                      <td>27</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_PASCO</td>
+                      <td>28</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_COLUMBIA</td>
+                      <td>29</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HARDEE</td>
+                      <td>30</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_SUWANEE</td>
+                      <td>31</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_INDIAN_RIVER</td>
+                      <td>32</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_SANTA_ROSA</td>
+                      <td>33</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_DE_SOTO</td>
+                      <td>34</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_MADISON</td>
+                      <td>35</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_WALTON</td>
+                      <td>36</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_TAYLOR</td>
+                      <td>37</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_MONROE</td>
+                      <td>38</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_LEVY</td>
+                      <td>39</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HERNANDO</td>
+                      <td>40</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_NASSAU</td>
+                      <td>41</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_MARTIN</td>
+                      <td>42</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_OKALOOSA</td>
+                      <td>43</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_SUMTER</td>
+                      <td>44</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_BRADFORD</td>
+                      <td>45</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_JEFFERSON</td>
+                      <td>46</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_CITRUS</td>
+                      <td>47</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_CLAY</td>
+                      <td>48</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HENDRY</td>
+                      <td>49</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_WASHINGTON</td>
+                      <td>50</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HOLMES</td>
+                      <td>51</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_BAKER</td>
+                      <td>52</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_CHARLOTTE</td>
+                      <td>53</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_DIXIE</td>
+                      <td>54</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_GILCHRIST</td>
+                      <td>55</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_HAMILTON</td>
+                      <td>56</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_OKEECHOBEE</td>
+                      <td>57</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_CALHOUN</td>
+                      <td>58</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_FRANKLIN</td>
+                      <td>59</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_GLADES</td>
+                      <td>60</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_FLAGLER</td>
+                      <td>61</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_LAFAYETTE</td>
+                      <td>62</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_UNION</td>
+                      <td>63</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_COLLIER</td>
+                      <td>64</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_WAKULLA</td>
+                      <td>65</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_GULF</td>
+                      <td>66</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_LIBERTY</td>
+                      <td>67</td>
+                      <td><p></p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_ALL</td>
+                      <td>99</td>
+                      <td><p>Every county. Not valid for a Florida resident.</p></td>
+                    </tr>
+                  
+                    <tr>
+                      <td>FLORIDA_COUNTY_NONE</td>
+                      <td>100</td>
+                      <td><p>No county: the state appointment a non-resident starts with. Not valid
+for a Florida resident.</p></td>
+                    </tr>
+                  
+                </tbody>
+              </table>
+            
               <h3 id="producerflow.appointment.v1.OperationalStatus">OperationalStatus</h3>
               <div class="description-content">OperationalStatus represents the current operational status of an appointment.
 This indicates whether the appointment is actively functioning or at risk of termination.
@@ -46021,6 +46636,13 @@ Appointment Lifecycle:
         |                  |
         v                  v (TerminateAppointment)
     REJECTED         TERMINATION_REQUESTED --> TERMINATED
+                           |
+                           v (rejected by NIPR)
+                       APPOINTED
+
+Requesting a REJECTED or TERMINATED appointment again moves the same
+appointment back to IN_PROGRESS, or to APPOINTED when nothing is filed with
+NIPR.
 
 For registry states or capacity carriers (no NIPR integration):
   RequestAppointment --> APPOINTED (immediate)
@@ -46032,10 +46654,10 @@ Values:
   - PROCESSING_STATUS_UNSPECIFIED: never returned for an appointment.
   - PROCESSING_STATUS_IN_PROGRESS: Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook.
   - PROCESSING_STATUS_APPOINTED: Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority.
-  - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state.
+  - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. It can be requested again with RequestAppointment.
   - PROCESSING_STATUS_REJECTED: Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions.
   - PROCESSING_STATUS_MISSING_LICENSE: The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed.
-  - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook.</div>
+  - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED, or APPOINTED if NIPR rejects it) will be delivered via webhook.</div>
               <table class="enum-table">
                 <thead>
                   <tr><td>Name</td><td>Number</td><td>Description</td></tr>
@@ -46066,7 +46688,7 @@ this carrier's products for the specified Line of Authority.</p></td>
                       <td>PROCESSING_STATUS_TERMINATED</td>
                       <td>3</td>
                       <td><p>Appointment has been terminated. The producer/agency can no longer sell
-this carrier's products. This is a terminal state.</p></td>
+this carrier's products. It can be requested again with RequestAppointment.</p></td>
                     </tr>
                   
                     <tr>
@@ -46089,8 +46711,8 @@ appointment can be processed.</p></td>
                       <td>PROCESSING_STATUS_TERMINATION_REQUESTED</td>
                       <td>6</td>
                       <td><p>A termination request has been submitted to NIPR and is awaiting
-processing. This is a transient state; the final result (TERMINATED)
-will be delivered via webhook.</p></td>
+processing. This is a transient state; the final result (TERMINATED, or
+APPOINTED if NIPR rejects it) will be delivered via webhook.</p></td>
                     </tr>
                   
                 </tbody>

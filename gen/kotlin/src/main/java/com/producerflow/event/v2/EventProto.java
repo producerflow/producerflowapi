@@ -46,6 +46,11 @@ public final class EventProto {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_producerflow_event_v2_ListEventsResponse_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_producerflow_event_v2_EventDelivery_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_producerflow_event_v2_EventDelivery_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_producerflow_event_v2_GetEventRequest_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -84,22 +89,25 @@ public final class EventProto {
       "\000R\010pageSize\"\205\001\n\022ListEventsResponse\0224\n\006ev" +
       "ents\030\001 \003(\0132\034.producerflow.event.v2.Event" +
       "R\006events\022\036\n\ncheckpoint\030\002 \001(\tR\ncheckpoint" +
-      "\022\031\n\010has_more\030\003 \001(\010R\007hasMore\".\n\017GetEventR" +
-      "equest\022\033\n\002id\030\001 \001(\tB\013\340A\002\272H\005r\003\260\001\001R\002id\"F\n\020G" +
-      "etEventResponse\0222\n\005event\030\001 \001(\0132\034.produce" +
-      "rflow.event.v2.EventR\005event2\322\001\n\014EventSer" +
-      "vice\022c\n\nListEvents\022(.producerflow.event." +
-      "v2.ListEventsRequest\032).producerflow.even" +
-      "t.v2.ListEventsResponse\"\000\022]\n\010GetEvent\022&." +
-      "producerflow.event.v2.GetEventRequest\032\'." +
-      "producerflow.event.v2.GetEventResponse\"\000" +
-      "B\353\001\n\031com.producerflow.event.v2B\nEventPro" +
-      "toP\001ZLgithub.com/producerflow/producerfl" +
-      "owapi/gen/go/producerflow/event/v2;event" +
-      "v2\242\002\003PEX\252\002\025Producerflow.Event.V2\312\002\025Produ" +
-      "cerflow\\Event\\V2\342\002!Producerflow\\Event\\V2" +
-      "\\GPBMetadata\352\002\027Producerflow::Event::V2b\006" +
-      "proto3"
+      "\022\031\n\010has_more\030\003 \001(\010R\007hasMore\"u\n\rEventDeli" +
+      "very\022\016\n\002id\030\001 \001(\tR\002id\0224\n\006events\030\002 \003(\0132\034.p" +
+      "roducerflow.event.v2.EventR\006events\022\036\n\nch" +
+      "eckpoint\030\003 \001(\tR\ncheckpoint\".\n\017GetEventRe" +
+      "quest\022\033\n\002id\030\001 \001(\tB\013\340A\002\272H\005r\003\260\001\001R\002id\"F\n\020Ge" +
+      "tEventResponse\0222\n\005event\030\001 \001(\0132\034.producer" +
+      "flow.event.v2.EventR\005event2\322\001\n\014EventServ" +
+      "ice\022c\n\nListEvents\022(.producerflow.event.v" +
+      "2.ListEventsRequest\032).producerflow.event" +
+      ".v2.ListEventsResponse\"\000\022]\n\010GetEvent\022&.p" +
+      "roducerflow.event.v2.GetEventRequest\032\'.p" +
+      "roducerflow.event.v2.GetEventResponse\"\000B" +
+      "\353\001\n\031com.producerflow.event.v2B\nEventProt" +
+      "oP\001ZLgithub.com/producerflow/producerflo" +
+      "wapi/gen/go/producerflow/event/v2;eventv" +
+      "2\242\002\003PEX\252\002\025Producerflow.Event.V2\312\002\025Produc" +
+      "erflow\\Event\\V2\342\002!Producerflow\\Event\\V2\\" +
+      "GPBMetadata\352\002\027Producerflow::Event::V2b\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -134,14 +142,20 @@ public final class EventProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_ListEventsResponse_descriptor,
         new java.lang.String[] { "Events", "Checkpoint", "HasMore", });
-    internal_static_producerflow_event_v2_GetEventRequest_descriptor =
+    internal_static_producerflow_event_v2_EventDelivery_descriptor =
       getDescriptor().getMessageTypes().get(4);
+    internal_static_producerflow_event_v2_EventDelivery_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_producerflow_event_v2_EventDelivery_descriptor,
+        new java.lang.String[] { "Id", "Events", "Checkpoint", });
+    internal_static_producerflow_event_v2_GetEventRequest_descriptor =
+      getDescriptor().getMessageTypes().get(5);
     internal_static_producerflow_event_v2_GetEventRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_GetEventRequest_descriptor,
         new java.lang.String[] { "Id", });
     internal_static_producerflow_event_v2_GetEventResponse_descriptor =
-      getDescriptor().getMessageTypes().get(5);
+      getDescriptor().getMessageTypes().get(6);
     internal_static_producerflow_event_v2_GetEventResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_producerflow_event_v2_GetEventResponse_descriptor,

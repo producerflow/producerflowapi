@@ -99,6 +99,35 @@ public object GetAgencyProducersRequestKt {
     }
     public val GetAgencyProducersRequestKt.Dsl.paginationOrNull: com.producerflow.producer.v1.Pagination?
       get() = _builder.paginationOrNull
+
+    /**
+     * ```
+     * Optional. If true, the list returns only the retired producers and the
+     * producers with a retirement in progress. By default, it returns only the
+     * producers without a retirement, also for a retired agency.
+     * ```
+     *
+     * `bool retired = 3 [json_name = "retired"];`
+     */
+    public var retired: kotlin.Boolean
+      @JvmName("getRetired")
+      get() = _builder.retired
+      @JvmName("setRetired")
+      set(value) {
+        _builder.retired = value
+      }
+    /**
+     * ```
+     * Optional. If true, the list returns only the retired producers and the
+     * producers with a retirement in progress. By default, it returns only the
+     * producers without a retirement, also for a retired agency.
+     * ```
+     *
+     * `bool retired = 3 [json_name = "retired"];`
+     */
+    public fun clearRetired() {
+      _builder.clearRetired()
+    }
   }
 }
 @kotlin.jvm.JvmSynthetic

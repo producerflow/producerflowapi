@@ -183,6 +183,13 @@ func (RiskReason) EnumDescriptor() ([]byte, []int) {
 //	      |                  |
 //	      v                  v (TerminateAppointment)
 //	  REJECTED         TERMINATION_REQUESTED --> TERMINATED
+//	                         |
+//	                         v (rejected by NIPR)
+//	                     APPOINTED
+//
+// Requesting a REJECTED or TERMINATED appointment again moves the same
+// appointment back to IN_PROGRESS, or to APPOINTED when nothing is filed with
+// NIPR.
 //
 // For registry states or capacity carriers (no NIPR integration):
 //
@@ -195,10 +202,10 @@ func (RiskReason) EnumDescriptor() ([]byte, []int) {
 //   - PROCESSING_STATUS_UNSPECIFIED: never returned for an appointment.
 //   - PROCESSING_STATUS_IN_PROGRESS: Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook.
 //   - PROCESSING_STATUS_APPOINTED: Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority.
-//   - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state.
+//   - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. It can be requested again with RequestAppointment.
 //   - PROCESSING_STATUS_REJECTED: Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions.
 //   - PROCESSING_STATUS_MISSING_LICENSE: The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed.
-//   - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook.
+//   - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED, or APPOINTED if NIPR rejects it) will be delivered via webhook.
 type ProcessingStatus int32
 
 const (
@@ -210,7 +217,7 @@ const (
 	// this carrier's products for the specified Line of Authority.
 	ProcessingStatus_PROCESSING_STATUS_APPOINTED ProcessingStatus = 2
 	// Appointment has been terminated. The producer/agency can no longer sell
-	// this carrier's products. This is a terminal state.
+	// this carrier's products. It can be requested again with RequestAppointment.
 	ProcessingStatus_PROCESSING_STATUS_TERMINATED ProcessingStatus = 3
 	// Appointment request was rejected by NIPR. The API does not carry the
 	// reason. Common reasons include: missing resident license, unmet
@@ -221,8 +228,8 @@ const (
 	// appointment can be processed.
 	ProcessingStatus_PROCESSING_STATUS_MISSING_LICENSE ProcessingStatus = 5
 	// A termination request has been submitted to NIPR and is awaiting
-	// processing. This is a transient state; the final result (TERMINATED)
-	// will be delivered via webhook.
+	// processing. This is a transient state; the final result (TERMINATED, or
+	// APPOINTED if NIPR rejects it) will be delivered via webhook.
 	ProcessingStatus_PROCESSING_STATUS_TERMINATION_REQUESTED ProcessingStatus = 6
 )
 
@@ -360,6 +367,263 @@ func (AppointmentType) EnumDescriptor() ([]byte, []int) {
 	return file_producerflow_appointment_v1_appointment_proto_rawDescGZIP(), []int{3}
 }
 
+// A Florida county, for an appointment filed in Florida. Florida numbers its
+// counties itself, and NIPR takes those numbers; they are not FIPS codes.
+type FloridaCounty int32
+
+const (
+	// No county given.
+	FloridaCounty_FLORIDA_COUNTY_UNSPECIFIED FloridaCounty = 0
+	// Miami-Dade.
+	FloridaCounty_FLORIDA_COUNTY_MIAMI_DADE   FloridaCounty = 1
+	FloridaCounty_FLORIDA_COUNTY_DUVAL        FloridaCounty = 2
+	FloridaCounty_FLORIDA_COUNTY_HILLSBOROUGH FloridaCounty = 3
+	FloridaCounty_FLORIDA_COUNTY_PINELLAS     FloridaCounty = 4
+	FloridaCounty_FLORIDA_COUNTY_POLK         FloridaCounty = 5
+	FloridaCounty_FLORIDA_COUNTY_PALM_BEACH   FloridaCounty = 6
+	FloridaCounty_FLORIDA_COUNTY_ORANGE       FloridaCounty = 7
+	FloridaCounty_FLORIDA_COUNTY_VOLUSIA      FloridaCounty = 8
+	FloridaCounty_FLORIDA_COUNTY_ESCAMBIA     FloridaCounty = 9
+	FloridaCounty_FLORIDA_COUNTY_BROWARD      FloridaCounty = 10
+	FloridaCounty_FLORIDA_COUNTY_ALACHUA      FloridaCounty = 11
+	FloridaCounty_FLORIDA_COUNTY_LAKE         FloridaCounty = 12
+	FloridaCounty_FLORIDA_COUNTY_LEON         FloridaCounty = 13
+	FloridaCounty_FLORIDA_COUNTY_MARION       FloridaCounty = 14
+	FloridaCounty_FLORIDA_COUNTY_MANATEE      FloridaCounty = 15
+	FloridaCounty_FLORIDA_COUNTY_SARASOTA     FloridaCounty = 16
+	FloridaCounty_FLORIDA_COUNTY_SEMINOLE     FloridaCounty = 17
+	FloridaCounty_FLORIDA_COUNTY_LEE          FloridaCounty = 18
+	FloridaCounty_FLORIDA_COUNTY_BREVARD      FloridaCounty = 19
+	FloridaCounty_FLORIDA_COUNTY_ST_JOHNS     FloridaCounty = 20
+	FloridaCounty_FLORIDA_COUNTY_GADSDEN      FloridaCounty = 21
+	FloridaCounty_FLORIDA_COUNTY_PUTNAM       FloridaCounty = 22
+	FloridaCounty_FLORIDA_COUNTY_BAY          FloridaCounty = 23
+	FloridaCounty_FLORIDA_COUNTY_ST_LUCIE     FloridaCounty = 24
+	FloridaCounty_FLORIDA_COUNTY_JACKSON      FloridaCounty = 25
+	FloridaCounty_FLORIDA_COUNTY_OSCEOLA      FloridaCounty = 26
+	FloridaCounty_FLORIDA_COUNTY_HIGHLANDS    FloridaCounty = 27
+	FloridaCounty_FLORIDA_COUNTY_PASCO        FloridaCounty = 28
+	FloridaCounty_FLORIDA_COUNTY_COLUMBIA     FloridaCounty = 29
+	FloridaCounty_FLORIDA_COUNTY_HARDEE       FloridaCounty = 30
+	FloridaCounty_FLORIDA_COUNTY_SUWANEE      FloridaCounty = 31
+	FloridaCounty_FLORIDA_COUNTY_INDIAN_RIVER FloridaCounty = 32
+	FloridaCounty_FLORIDA_COUNTY_SANTA_ROSA   FloridaCounty = 33
+	FloridaCounty_FLORIDA_COUNTY_DE_SOTO      FloridaCounty = 34
+	FloridaCounty_FLORIDA_COUNTY_MADISON      FloridaCounty = 35
+	FloridaCounty_FLORIDA_COUNTY_WALTON       FloridaCounty = 36
+	FloridaCounty_FLORIDA_COUNTY_TAYLOR       FloridaCounty = 37
+	FloridaCounty_FLORIDA_COUNTY_MONROE       FloridaCounty = 38
+	FloridaCounty_FLORIDA_COUNTY_LEVY         FloridaCounty = 39
+	FloridaCounty_FLORIDA_COUNTY_HERNANDO     FloridaCounty = 40
+	FloridaCounty_FLORIDA_COUNTY_NASSAU       FloridaCounty = 41
+	FloridaCounty_FLORIDA_COUNTY_MARTIN       FloridaCounty = 42
+	FloridaCounty_FLORIDA_COUNTY_OKALOOSA     FloridaCounty = 43
+	FloridaCounty_FLORIDA_COUNTY_SUMTER       FloridaCounty = 44
+	FloridaCounty_FLORIDA_COUNTY_BRADFORD     FloridaCounty = 45
+	FloridaCounty_FLORIDA_COUNTY_JEFFERSON    FloridaCounty = 46
+	FloridaCounty_FLORIDA_COUNTY_CITRUS       FloridaCounty = 47
+	FloridaCounty_FLORIDA_COUNTY_CLAY         FloridaCounty = 48
+	FloridaCounty_FLORIDA_COUNTY_HENDRY       FloridaCounty = 49
+	FloridaCounty_FLORIDA_COUNTY_WASHINGTON   FloridaCounty = 50
+	FloridaCounty_FLORIDA_COUNTY_HOLMES       FloridaCounty = 51
+	FloridaCounty_FLORIDA_COUNTY_BAKER        FloridaCounty = 52
+	FloridaCounty_FLORIDA_COUNTY_CHARLOTTE    FloridaCounty = 53
+	FloridaCounty_FLORIDA_COUNTY_DIXIE        FloridaCounty = 54
+	FloridaCounty_FLORIDA_COUNTY_GILCHRIST    FloridaCounty = 55
+	FloridaCounty_FLORIDA_COUNTY_HAMILTON     FloridaCounty = 56
+	FloridaCounty_FLORIDA_COUNTY_OKEECHOBEE   FloridaCounty = 57
+	FloridaCounty_FLORIDA_COUNTY_CALHOUN      FloridaCounty = 58
+	FloridaCounty_FLORIDA_COUNTY_FRANKLIN     FloridaCounty = 59
+	FloridaCounty_FLORIDA_COUNTY_GLADES       FloridaCounty = 60
+	FloridaCounty_FLORIDA_COUNTY_FLAGLER      FloridaCounty = 61
+	FloridaCounty_FLORIDA_COUNTY_LAFAYETTE    FloridaCounty = 62
+	FloridaCounty_FLORIDA_COUNTY_UNION        FloridaCounty = 63
+	FloridaCounty_FLORIDA_COUNTY_COLLIER      FloridaCounty = 64
+	FloridaCounty_FLORIDA_COUNTY_WAKULLA      FloridaCounty = 65
+	FloridaCounty_FLORIDA_COUNTY_GULF         FloridaCounty = 66
+	FloridaCounty_FLORIDA_COUNTY_LIBERTY      FloridaCounty = 67
+	// Every county. Not valid for a Florida resident.
+	FloridaCounty_FLORIDA_COUNTY_ALL FloridaCounty = 99
+	// No county: the state appointment a non-resident starts with. Not valid
+	// for a Florida resident.
+	FloridaCounty_FLORIDA_COUNTY_NONE FloridaCounty = 100
+)
+
+// Enum value maps for FloridaCounty.
+var (
+	FloridaCounty_name = map[int32]string{
+		0:   "FLORIDA_COUNTY_UNSPECIFIED",
+		1:   "FLORIDA_COUNTY_MIAMI_DADE",
+		2:   "FLORIDA_COUNTY_DUVAL",
+		3:   "FLORIDA_COUNTY_HILLSBOROUGH",
+		4:   "FLORIDA_COUNTY_PINELLAS",
+		5:   "FLORIDA_COUNTY_POLK",
+		6:   "FLORIDA_COUNTY_PALM_BEACH",
+		7:   "FLORIDA_COUNTY_ORANGE",
+		8:   "FLORIDA_COUNTY_VOLUSIA",
+		9:   "FLORIDA_COUNTY_ESCAMBIA",
+		10:  "FLORIDA_COUNTY_BROWARD",
+		11:  "FLORIDA_COUNTY_ALACHUA",
+		12:  "FLORIDA_COUNTY_LAKE",
+		13:  "FLORIDA_COUNTY_LEON",
+		14:  "FLORIDA_COUNTY_MARION",
+		15:  "FLORIDA_COUNTY_MANATEE",
+		16:  "FLORIDA_COUNTY_SARASOTA",
+		17:  "FLORIDA_COUNTY_SEMINOLE",
+		18:  "FLORIDA_COUNTY_LEE",
+		19:  "FLORIDA_COUNTY_BREVARD",
+		20:  "FLORIDA_COUNTY_ST_JOHNS",
+		21:  "FLORIDA_COUNTY_GADSDEN",
+		22:  "FLORIDA_COUNTY_PUTNAM",
+		23:  "FLORIDA_COUNTY_BAY",
+		24:  "FLORIDA_COUNTY_ST_LUCIE",
+		25:  "FLORIDA_COUNTY_JACKSON",
+		26:  "FLORIDA_COUNTY_OSCEOLA",
+		27:  "FLORIDA_COUNTY_HIGHLANDS",
+		28:  "FLORIDA_COUNTY_PASCO",
+		29:  "FLORIDA_COUNTY_COLUMBIA",
+		30:  "FLORIDA_COUNTY_HARDEE",
+		31:  "FLORIDA_COUNTY_SUWANEE",
+		32:  "FLORIDA_COUNTY_INDIAN_RIVER",
+		33:  "FLORIDA_COUNTY_SANTA_ROSA",
+		34:  "FLORIDA_COUNTY_DE_SOTO",
+		35:  "FLORIDA_COUNTY_MADISON",
+		36:  "FLORIDA_COUNTY_WALTON",
+		37:  "FLORIDA_COUNTY_TAYLOR",
+		38:  "FLORIDA_COUNTY_MONROE",
+		39:  "FLORIDA_COUNTY_LEVY",
+		40:  "FLORIDA_COUNTY_HERNANDO",
+		41:  "FLORIDA_COUNTY_NASSAU",
+		42:  "FLORIDA_COUNTY_MARTIN",
+		43:  "FLORIDA_COUNTY_OKALOOSA",
+		44:  "FLORIDA_COUNTY_SUMTER",
+		45:  "FLORIDA_COUNTY_BRADFORD",
+		46:  "FLORIDA_COUNTY_JEFFERSON",
+		47:  "FLORIDA_COUNTY_CITRUS",
+		48:  "FLORIDA_COUNTY_CLAY",
+		49:  "FLORIDA_COUNTY_HENDRY",
+		50:  "FLORIDA_COUNTY_WASHINGTON",
+		51:  "FLORIDA_COUNTY_HOLMES",
+		52:  "FLORIDA_COUNTY_BAKER",
+		53:  "FLORIDA_COUNTY_CHARLOTTE",
+		54:  "FLORIDA_COUNTY_DIXIE",
+		55:  "FLORIDA_COUNTY_GILCHRIST",
+		56:  "FLORIDA_COUNTY_HAMILTON",
+		57:  "FLORIDA_COUNTY_OKEECHOBEE",
+		58:  "FLORIDA_COUNTY_CALHOUN",
+		59:  "FLORIDA_COUNTY_FRANKLIN",
+		60:  "FLORIDA_COUNTY_GLADES",
+		61:  "FLORIDA_COUNTY_FLAGLER",
+		62:  "FLORIDA_COUNTY_LAFAYETTE",
+		63:  "FLORIDA_COUNTY_UNION",
+		64:  "FLORIDA_COUNTY_COLLIER",
+		65:  "FLORIDA_COUNTY_WAKULLA",
+		66:  "FLORIDA_COUNTY_GULF",
+		67:  "FLORIDA_COUNTY_LIBERTY",
+		99:  "FLORIDA_COUNTY_ALL",
+		100: "FLORIDA_COUNTY_NONE",
+	}
+	FloridaCounty_value = map[string]int32{
+		"FLORIDA_COUNTY_UNSPECIFIED":  0,
+		"FLORIDA_COUNTY_MIAMI_DADE":   1,
+		"FLORIDA_COUNTY_DUVAL":        2,
+		"FLORIDA_COUNTY_HILLSBOROUGH": 3,
+		"FLORIDA_COUNTY_PINELLAS":     4,
+		"FLORIDA_COUNTY_POLK":         5,
+		"FLORIDA_COUNTY_PALM_BEACH":   6,
+		"FLORIDA_COUNTY_ORANGE":       7,
+		"FLORIDA_COUNTY_VOLUSIA":      8,
+		"FLORIDA_COUNTY_ESCAMBIA":     9,
+		"FLORIDA_COUNTY_BROWARD":      10,
+		"FLORIDA_COUNTY_ALACHUA":      11,
+		"FLORIDA_COUNTY_LAKE":         12,
+		"FLORIDA_COUNTY_LEON":         13,
+		"FLORIDA_COUNTY_MARION":       14,
+		"FLORIDA_COUNTY_MANATEE":      15,
+		"FLORIDA_COUNTY_SARASOTA":     16,
+		"FLORIDA_COUNTY_SEMINOLE":     17,
+		"FLORIDA_COUNTY_LEE":          18,
+		"FLORIDA_COUNTY_BREVARD":      19,
+		"FLORIDA_COUNTY_ST_JOHNS":     20,
+		"FLORIDA_COUNTY_GADSDEN":      21,
+		"FLORIDA_COUNTY_PUTNAM":       22,
+		"FLORIDA_COUNTY_BAY":          23,
+		"FLORIDA_COUNTY_ST_LUCIE":     24,
+		"FLORIDA_COUNTY_JACKSON":      25,
+		"FLORIDA_COUNTY_OSCEOLA":      26,
+		"FLORIDA_COUNTY_HIGHLANDS":    27,
+		"FLORIDA_COUNTY_PASCO":        28,
+		"FLORIDA_COUNTY_COLUMBIA":     29,
+		"FLORIDA_COUNTY_HARDEE":       30,
+		"FLORIDA_COUNTY_SUWANEE":      31,
+		"FLORIDA_COUNTY_INDIAN_RIVER": 32,
+		"FLORIDA_COUNTY_SANTA_ROSA":   33,
+		"FLORIDA_COUNTY_DE_SOTO":      34,
+		"FLORIDA_COUNTY_MADISON":      35,
+		"FLORIDA_COUNTY_WALTON":       36,
+		"FLORIDA_COUNTY_TAYLOR":       37,
+		"FLORIDA_COUNTY_MONROE":       38,
+		"FLORIDA_COUNTY_LEVY":         39,
+		"FLORIDA_COUNTY_HERNANDO":     40,
+		"FLORIDA_COUNTY_NASSAU":       41,
+		"FLORIDA_COUNTY_MARTIN":       42,
+		"FLORIDA_COUNTY_OKALOOSA":     43,
+		"FLORIDA_COUNTY_SUMTER":       44,
+		"FLORIDA_COUNTY_BRADFORD":     45,
+		"FLORIDA_COUNTY_JEFFERSON":    46,
+		"FLORIDA_COUNTY_CITRUS":       47,
+		"FLORIDA_COUNTY_CLAY":         48,
+		"FLORIDA_COUNTY_HENDRY":       49,
+		"FLORIDA_COUNTY_WASHINGTON":   50,
+		"FLORIDA_COUNTY_HOLMES":       51,
+		"FLORIDA_COUNTY_BAKER":        52,
+		"FLORIDA_COUNTY_CHARLOTTE":    53,
+		"FLORIDA_COUNTY_DIXIE":        54,
+		"FLORIDA_COUNTY_GILCHRIST":    55,
+		"FLORIDA_COUNTY_HAMILTON":     56,
+		"FLORIDA_COUNTY_OKEECHOBEE":   57,
+		"FLORIDA_COUNTY_CALHOUN":      58,
+		"FLORIDA_COUNTY_FRANKLIN":     59,
+		"FLORIDA_COUNTY_GLADES":       60,
+		"FLORIDA_COUNTY_FLAGLER":      61,
+		"FLORIDA_COUNTY_LAFAYETTE":    62,
+		"FLORIDA_COUNTY_UNION":        63,
+		"FLORIDA_COUNTY_COLLIER":      64,
+		"FLORIDA_COUNTY_WAKULLA":      65,
+		"FLORIDA_COUNTY_GULF":         66,
+		"FLORIDA_COUNTY_LIBERTY":      67,
+		"FLORIDA_COUNTY_ALL":          99,
+		"FLORIDA_COUNTY_NONE":         100,
+	}
+)
+
+func (x FloridaCounty) Enum() *FloridaCounty {
+	p := new(FloridaCounty)
+	*p = x
+	return p
+}
+
+func (x FloridaCounty) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (FloridaCounty) Descriptor() protoreflect.EnumDescriptor {
+	return file_producerflow_appointment_v1_appointment_proto_enumTypes[4].Descriptor()
+}
+
+func (FloridaCounty) Type() protoreflect.EnumType {
+	return &file_producerflow_appointment_v1_appointment_proto_enumTypes[4]
+}
+
+func (x FloridaCounty) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use FloridaCounty.Descriptor instead.
+func (FloridaCounty) EnumDescriptor() ([]byte, []int) {
+	return file_producerflow_appointment_v1_appointment_proto_rawDescGZIP(), []int{4}
+}
+
 // TerminationReason represents the reason for the termination of an appointment.
 //
 // These reasons correspond to NIPR's valid termination codes and vary by
@@ -472,11 +736,11 @@ func (x TerminationReason) String() string {
 }
 
 func (TerminationReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_producerflow_appointment_v1_appointment_proto_enumTypes[4].Descriptor()
+	return file_producerflow_appointment_v1_appointment_proto_enumTypes[5].Descriptor()
 }
 
 func (TerminationReason) Type() protoreflect.EnumType {
-	return &file_producerflow_appointment_v1_appointment_proto_enumTypes[4]
+	return &file_producerflow_appointment_v1_appointment_proto_enumTypes[5]
 }
 
 func (x TerminationReason) Number() protoreflect.EnumNumber {
@@ -485,7 +749,7 @@ func (x TerminationReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TerminationReason.Descriptor instead.
 func (TerminationReason) EnumDescriptor() ([]byte, []int) {
-	return file_producerflow_appointment_v1_appointment_proto_rawDescGZIP(), []int{4}
+	return file_producerflow_appointment_v1_appointment_proto_rawDescGZIP(), []int{5}
 }
 
 // Request to create a new appointment.
@@ -494,7 +758,13 @@ type RequestAppointmentRequest struct {
 	// Required. The ID of the license to appoint.
 	LicenseId string `protobuf:"bytes,1,opt,name=license_id,json=licenseId,proto3" json:"license_id,omitempty"`
 	// Required. The ID of the carrier to appoint the license with.
-	CarrierId     string `protobuf:"bytes,2,opt,name=carrier_id,json=carrierId,proto3" json:"carrier_id,omitempty"`
+	CarrierId string `protobuf:"bytes,2,opt,name=carrier_id,json=carrierId,proto3" json:"carrier_id,omitempty"`
+	// Optional. The Florida county the appointment is filed for. A Florida
+	// resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+	// FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+	// before anything is sent to NIPR. A non-resident's license files
+	// FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+	FloridaCounty FloridaCounty `protobuf:"varint,3,opt,name=florida_county,json=floridaCounty,proto3,enum=producerflow.appointment.v1.FloridaCounty" json:"florida_county,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -541,6 +811,13 @@ func (x *RequestAppointmentRequest) GetCarrierId() string {
 		return x.CarrierId
 	}
 	return ""
+}
+
+func (x *RequestAppointmentRequest) GetFloridaCounty() FloridaCounty {
+	if x != nil {
+		return x.FloridaCounty
+	}
+	return FloridaCounty_FLORIDA_COUNTY_UNSPECIFIED
 }
 
 type RequestAppointmentResponse struct {
@@ -2019,12 +2296,13 @@ var File_producerflow_appointment_v1_appointment_proto protoreflect.FileDescript
 
 const file_producerflow_appointment_v1_appointment_proto_rawDesc = "" +
 	"\n" +
-	"-producerflow/appointment/v1/appointment.proto\x12\x1bproducerflow.appointment.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a'producerflow/producer/v1/producer.proto\"m\n" +
+	"-producerflow/appointment/v1/appointment.proto\x12\x1bproducerflow.appointment.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a'producerflow/producer/v1/producer.proto\"\xca\x01\n" +
 	"\x19RequestAppointmentRequest\x12'\n" +
 	"\n" +
 	"license_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tlicenseId\x12'\n" +
 	"\n" +
-	"carrier_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tcarrierId\"\xd5\x01\n" +
+	"carrier_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tcarrierId\x12[\n" +
+	"\x0eflorida_county\x18\x03 \x01(\x0e2*.producerflow.appointment.v1.FloridaCountyB\b\xbaH\x05\x82\x01\x02\x10\x01R\rfloridaCounty\"\xd5\x01\n" +
 	"\x1aRequestAppointmentResponse\x12%\n" +
 	"\x0eappointment_id\x18\x01 \x01(\tR\rappointmentId\x12Z\n" +
 	"\x11processing_status\x18\x02 \x01(\x0e2-.producerflow.appointment.v1.ProcessingStatusR\x10processingStatus\x124\n" +
@@ -2154,7 +2432,79 @@ const file_producerflow_appointment_v1_appointment_proto_rawDesc = "" +
 	"\x19APPOINTMENT_TYPE_REGISTRY\x10\x01\x12\x1d\n" +
 	"\x19APPOINTMENT_TYPE_UP_FRONT\x10\x02\x12!\n" +
 	"\x1dAPPOINTMENT_TYPE_JUST_IN_TIME\x10\x03\x12\x1e\n" +
-	"\x1aAPPOINTMENT_TYPE_SYNTHETIC\x10\x04*\xc1\x05\n" +
+	"\x1aAPPOINTMENT_TYPE_SYNTHETIC\x10\x04*\xb1\x0f\n" +
+	"\rFloridaCounty\x12\x1e\n" +
+	"\x1aFLORIDA_COUNTY_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19FLORIDA_COUNTY_MIAMI_DADE\x10\x01\x12\x18\n" +
+	"\x14FLORIDA_COUNTY_DUVAL\x10\x02\x12\x1f\n" +
+	"\x1bFLORIDA_COUNTY_HILLSBOROUGH\x10\x03\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_PINELLAS\x10\x04\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_POLK\x10\x05\x12\x1d\n" +
+	"\x19FLORIDA_COUNTY_PALM_BEACH\x10\x06\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_ORANGE\x10\a\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_VOLUSIA\x10\b\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_ESCAMBIA\x10\t\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_BROWARD\x10\n" +
+	"\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_ALACHUA\x10\v\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_LAKE\x10\f\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_LEON\x10\r\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_MARION\x10\x0e\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_MANATEE\x10\x0f\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_SARASOTA\x10\x10\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_SEMINOLE\x10\x11\x12\x16\n" +
+	"\x12FLORIDA_COUNTY_LEE\x10\x12\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_BREVARD\x10\x13\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_ST_JOHNS\x10\x14\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_GADSDEN\x10\x15\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_PUTNAM\x10\x16\x12\x16\n" +
+	"\x12FLORIDA_COUNTY_BAY\x10\x17\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_ST_LUCIE\x10\x18\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_JACKSON\x10\x19\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_OSCEOLA\x10\x1a\x12\x1c\n" +
+	"\x18FLORIDA_COUNTY_HIGHLANDS\x10\x1b\x12\x18\n" +
+	"\x14FLORIDA_COUNTY_PASCO\x10\x1c\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_COLUMBIA\x10\x1d\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_HARDEE\x10\x1e\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_SUWANEE\x10\x1f\x12\x1f\n" +
+	"\x1bFLORIDA_COUNTY_INDIAN_RIVER\x10 \x12\x1d\n" +
+	"\x19FLORIDA_COUNTY_SANTA_ROSA\x10!\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_DE_SOTO\x10\"\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_MADISON\x10#\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_WALTON\x10$\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_TAYLOR\x10%\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_MONROE\x10&\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_LEVY\x10'\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_HERNANDO\x10(\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_NASSAU\x10)\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_MARTIN\x10*\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_OKALOOSA\x10+\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_SUMTER\x10,\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_BRADFORD\x10-\x12\x1c\n" +
+	"\x18FLORIDA_COUNTY_JEFFERSON\x10.\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_CITRUS\x10/\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_CLAY\x100\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_HENDRY\x101\x12\x1d\n" +
+	"\x19FLORIDA_COUNTY_WASHINGTON\x102\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_HOLMES\x103\x12\x18\n" +
+	"\x14FLORIDA_COUNTY_BAKER\x104\x12\x1c\n" +
+	"\x18FLORIDA_COUNTY_CHARLOTTE\x105\x12\x18\n" +
+	"\x14FLORIDA_COUNTY_DIXIE\x106\x12\x1c\n" +
+	"\x18FLORIDA_COUNTY_GILCHRIST\x107\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_HAMILTON\x108\x12\x1d\n" +
+	"\x19FLORIDA_COUNTY_OKEECHOBEE\x109\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_CALHOUN\x10:\x12\x1b\n" +
+	"\x17FLORIDA_COUNTY_FRANKLIN\x10;\x12\x19\n" +
+	"\x15FLORIDA_COUNTY_GLADES\x10<\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_FLAGLER\x10=\x12\x1c\n" +
+	"\x18FLORIDA_COUNTY_LAFAYETTE\x10>\x12\x18\n" +
+	"\x14FLORIDA_COUNTY_UNION\x10?\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_COLLIER\x10@\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_WAKULLA\x10A\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_GULF\x10B\x12\x1a\n" +
+	"\x16FLORIDA_COUNTY_LIBERTY\x10C\x12\x16\n" +
+	"\x12FLORIDA_COUNTY_ALL\x10c\x12\x17\n" +
+	"\x13FLORIDA_COUNTY_NONE\x10d*\xc1\x05\n" +
 	"\x11TerminationReason\x12\"\n" +
 	"\x1eTERMINATION_REASON_UNSPECIFIED\x10\x00\x12,\n" +
 	"(TERMINATION_REASON_VOLUNTARY_TERMINATION\x10\x01\x12,\n" +
@@ -2197,86 +2547,88 @@ func file_producerflow_appointment_v1_appointment_proto_rawDescGZIP() []byte {
 	return file_producerflow_appointment_v1_appointment_proto_rawDescData
 }
 
-var file_producerflow_appointment_v1_appointment_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_producerflow_appointment_v1_appointment_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_producerflow_appointment_v1_appointment_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_producerflow_appointment_v1_appointment_proto_goTypes = []any{
 	(OperationalStatus)(0),                 // 0: producerflow.appointment.v1.OperationalStatus
 	(RiskReason)(0),                        // 1: producerflow.appointment.v1.RiskReason
 	(ProcessingStatus)(0),                  // 2: producerflow.appointment.v1.ProcessingStatus
 	(AppointmentType)(0),                   // 3: producerflow.appointment.v1.AppointmentType
-	(TerminationReason)(0),                 // 4: producerflow.appointment.v1.TerminationReason
-	(*RequestAppointmentRequest)(nil),      // 5: producerflow.appointment.v1.RequestAppointmentRequest
-	(*RequestAppointmentResponse)(nil),     // 6: producerflow.appointment.v1.RequestAppointmentResponse
-	(*GetAppointmentRequest)(nil),          // 7: producerflow.appointment.v1.GetAppointmentRequest
-	(*GetAppointmentResponse)(nil),         // 8: producerflow.appointment.v1.GetAppointmentResponse
-	(*ListAppointmentsRequest)(nil),        // 9: producerflow.appointment.v1.ListAppointmentsRequest
-	(*ListAppointmentsResponse)(nil),       // 10: producerflow.appointment.v1.ListAppointmentsResponse
-	(*TerminateAppointmentRequest)(nil),    // 11: producerflow.appointment.v1.TerminateAppointmentRequest
-	(*TerminateAppointmentResponse)(nil),   // 12: producerflow.appointment.v1.TerminateAppointmentResponse
-	(*ListEligibleLicensesRequest)(nil),    // 13: producerflow.appointment.v1.ListEligibleLicensesRequest
-	(*ListEligibleLicensesResponse)(nil),   // 14: producerflow.appointment.v1.ListEligibleLicensesResponse
-	(*GetAppointmentFeesRequest)(nil),      // 15: producerflow.appointment.v1.GetAppointmentFeesRequest
-	(*GetAppointmentFeesResponse)(nil),     // 16: producerflow.appointment.v1.GetAppointmentFeesResponse
-	(*GetTerminationFeesRequest)(nil),      // 17: producerflow.appointment.v1.GetTerminationFeesRequest
-	(*GetTerminationFeesResponse)(nil),     // 18: producerflow.appointment.v1.GetTerminationFeesResponse
-	(*GetAppointableCarriersRequest)(nil),  // 19: producerflow.appointment.v1.GetAppointableCarriersRequest
-	(*GetAppointableCarriersResponse)(nil), // 20: producerflow.appointment.v1.GetAppointableCarriersResponse
-	(*Carrier)(nil),                        // 21: producerflow.appointment.v1.Carrier
-	(*AppointmentOperationalStatus)(nil),   // 22: producerflow.appointment.v1.AppointmentOperationalStatus
-	(*Appointment)(nil),                    // 23: producerflow.appointment.v1.Appointment
-	(*License)(nil),                        // 24: producerflow.appointment.v1.License
-	(*ListTerminationReasonsRequest)(nil),  // 25: producerflow.appointment.v1.ListTerminationReasonsRequest
-	(*ListTerminationReasonsResponse)(nil), // 26: producerflow.appointment.v1.ListTerminationReasonsResponse
-	(*v1.Pagination)(nil),                  // 27: producerflow.producer.v1.Pagination
-	(*timestamppb.Timestamp)(nil),          // 28: google.protobuf.Timestamp
-	(*date.Date)(nil),                      // 29: google.type.Date
+	(FloridaCounty)(0),                     // 4: producerflow.appointment.v1.FloridaCounty
+	(TerminationReason)(0),                 // 5: producerflow.appointment.v1.TerminationReason
+	(*RequestAppointmentRequest)(nil),      // 6: producerflow.appointment.v1.RequestAppointmentRequest
+	(*RequestAppointmentResponse)(nil),     // 7: producerflow.appointment.v1.RequestAppointmentResponse
+	(*GetAppointmentRequest)(nil),          // 8: producerflow.appointment.v1.GetAppointmentRequest
+	(*GetAppointmentResponse)(nil),         // 9: producerflow.appointment.v1.GetAppointmentResponse
+	(*ListAppointmentsRequest)(nil),        // 10: producerflow.appointment.v1.ListAppointmentsRequest
+	(*ListAppointmentsResponse)(nil),       // 11: producerflow.appointment.v1.ListAppointmentsResponse
+	(*TerminateAppointmentRequest)(nil),    // 12: producerflow.appointment.v1.TerminateAppointmentRequest
+	(*TerminateAppointmentResponse)(nil),   // 13: producerflow.appointment.v1.TerminateAppointmentResponse
+	(*ListEligibleLicensesRequest)(nil),    // 14: producerflow.appointment.v1.ListEligibleLicensesRequest
+	(*ListEligibleLicensesResponse)(nil),   // 15: producerflow.appointment.v1.ListEligibleLicensesResponse
+	(*GetAppointmentFeesRequest)(nil),      // 16: producerflow.appointment.v1.GetAppointmentFeesRequest
+	(*GetAppointmentFeesResponse)(nil),     // 17: producerflow.appointment.v1.GetAppointmentFeesResponse
+	(*GetTerminationFeesRequest)(nil),      // 18: producerflow.appointment.v1.GetTerminationFeesRequest
+	(*GetTerminationFeesResponse)(nil),     // 19: producerflow.appointment.v1.GetTerminationFeesResponse
+	(*GetAppointableCarriersRequest)(nil),  // 20: producerflow.appointment.v1.GetAppointableCarriersRequest
+	(*GetAppointableCarriersResponse)(nil), // 21: producerflow.appointment.v1.GetAppointableCarriersResponse
+	(*Carrier)(nil),                        // 22: producerflow.appointment.v1.Carrier
+	(*AppointmentOperationalStatus)(nil),   // 23: producerflow.appointment.v1.AppointmentOperationalStatus
+	(*Appointment)(nil),                    // 24: producerflow.appointment.v1.Appointment
+	(*License)(nil),                        // 25: producerflow.appointment.v1.License
+	(*ListTerminationReasonsRequest)(nil),  // 26: producerflow.appointment.v1.ListTerminationReasonsRequest
+	(*ListTerminationReasonsResponse)(nil), // 27: producerflow.appointment.v1.ListTerminationReasonsResponse
+	(*v1.Pagination)(nil),                  // 28: producerflow.producer.v1.Pagination
+	(*timestamppb.Timestamp)(nil),          // 29: google.protobuf.Timestamp
+	(*date.Date)(nil),                      // 30: google.type.Date
 }
 var file_producerflow_appointment_v1_appointment_proto_depIdxs = []int32{
-	2,  // 0: producerflow.appointment.v1.RequestAppointmentResponse.processing_status:type_name -> producerflow.appointment.v1.ProcessingStatus
-	23, // 1: producerflow.appointment.v1.GetAppointmentResponse.appointment:type_name -> producerflow.appointment.v1.Appointment
-	2,  // 2: producerflow.appointment.v1.ListAppointmentsRequest.processing_status:type_name -> producerflow.appointment.v1.ProcessingStatus
-	0,  // 3: producerflow.appointment.v1.ListAppointmentsRequest.operational_status:type_name -> producerflow.appointment.v1.OperationalStatus
-	27, // 4: producerflow.appointment.v1.ListAppointmentsRequest.pagination:type_name -> producerflow.producer.v1.Pagination
-	23, // 5: producerflow.appointment.v1.ListAppointmentsResponse.appointments:type_name -> producerflow.appointment.v1.Appointment
-	4,  // 6: producerflow.appointment.v1.TerminateAppointmentRequest.reason:type_name -> producerflow.appointment.v1.TerminationReason
-	24, // 7: producerflow.appointment.v1.ListEligibleLicensesResponse.licenses:type_name -> producerflow.appointment.v1.License
-	21, // 8: producerflow.appointment.v1.GetAppointableCarriersResponse.carriers:type_name -> producerflow.appointment.v1.Carrier
-	0,  // 9: producerflow.appointment.v1.AppointmentOperationalStatus.status:type_name -> producerflow.appointment.v1.OperationalStatus
-	1,  // 10: producerflow.appointment.v1.AppointmentOperationalStatus.risk_reasons:type_name -> producerflow.appointment.v1.RiskReason
-	28, // 11: producerflow.appointment.v1.AppointmentOperationalStatus.last_updated:type_name -> google.protobuf.Timestamp
-	24, // 12: producerflow.appointment.v1.Appointment.license:type_name -> producerflow.appointment.v1.License
-	3,  // 13: producerflow.appointment.v1.Appointment.appointment_type:type_name -> producerflow.appointment.v1.AppointmentType
-	2,  // 14: producerflow.appointment.v1.Appointment.processing_status:type_name -> producerflow.appointment.v1.ProcessingStatus
-	28, // 15: producerflow.appointment.v1.Appointment.effective_date:type_name -> google.protobuf.Timestamp
-	28, // 16: producerflow.appointment.v1.Appointment.termination_date:type_name -> google.protobuf.Timestamp
-	28, // 17: producerflow.appointment.v1.Appointment.updated_at:type_name -> google.protobuf.Timestamp
-	22, // 18: producerflow.appointment.v1.Appointment.operational_status:type_name -> producerflow.appointment.v1.AppointmentOperationalStatus
-	29, // 19: producerflow.appointment.v1.License.expiration_date:type_name -> google.type.Date
-	29, // 20: producerflow.appointment.v1.License.issue_date:type_name -> google.type.Date
-	4,  // 21: producerflow.appointment.v1.ListTerminationReasonsResponse.termination_reasons:type_name -> producerflow.appointment.v1.TerminationReason
-	7,  // 22: producerflow.appointment.v1.AppointmentService.GetAppointment:input_type -> producerflow.appointment.v1.GetAppointmentRequest
-	15, // 23: producerflow.appointment.v1.AppointmentService.GetAppointmentFees:input_type -> producerflow.appointment.v1.GetAppointmentFeesRequest
-	19, // 24: producerflow.appointment.v1.AppointmentService.GetAppointableCarriers:input_type -> producerflow.appointment.v1.GetAppointableCarriersRequest
-	17, // 25: producerflow.appointment.v1.AppointmentService.GetTerminationFees:input_type -> producerflow.appointment.v1.GetTerminationFeesRequest
-	9,  // 26: producerflow.appointment.v1.AppointmentService.ListAppointments:input_type -> producerflow.appointment.v1.ListAppointmentsRequest
-	13, // 27: producerflow.appointment.v1.AppointmentService.ListEligibleLicenses:input_type -> producerflow.appointment.v1.ListEligibleLicensesRequest
-	5,  // 28: producerflow.appointment.v1.AppointmentService.RequestAppointment:input_type -> producerflow.appointment.v1.RequestAppointmentRequest
-	11, // 29: producerflow.appointment.v1.AppointmentService.TerminateAppointment:input_type -> producerflow.appointment.v1.TerminateAppointmentRequest
-	25, // 30: producerflow.appointment.v1.AppointmentService.ListTerminationReasons:input_type -> producerflow.appointment.v1.ListTerminationReasonsRequest
-	8,  // 31: producerflow.appointment.v1.AppointmentService.GetAppointment:output_type -> producerflow.appointment.v1.GetAppointmentResponse
-	16, // 32: producerflow.appointment.v1.AppointmentService.GetAppointmentFees:output_type -> producerflow.appointment.v1.GetAppointmentFeesResponse
-	20, // 33: producerflow.appointment.v1.AppointmentService.GetAppointableCarriers:output_type -> producerflow.appointment.v1.GetAppointableCarriersResponse
-	18, // 34: producerflow.appointment.v1.AppointmentService.GetTerminationFees:output_type -> producerflow.appointment.v1.GetTerminationFeesResponse
-	10, // 35: producerflow.appointment.v1.AppointmentService.ListAppointments:output_type -> producerflow.appointment.v1.ListAppointmentsResponse
-	14, // 36: producerflow.appointment.v1.AppointmentService.ListEligibleLicenses:output_type -> producerflow.appointment.v1.ListEligibleLicensesResponse
-	6,  // 37: producerflow.appointment.v1.AppointmentService.RequestAppointment:output_type -> producerflow.appointment.v1.RequestAppointmentResponse
-	12, // 38: producerflow.appointment.v1.AppointmentService.TerminateAppointment:output_type -> producerflow.appointment.v1.TerminateAppointmentResponse
-	26, // 39: producerflow.appointment.v1.AppointmentService.ListTerminationReasons:output_type -> producerflow.appointment.v1.ListTerminationReasonsResponse
-	31, // [31:40] is the sub-list for method output_type
-	22, // [22:31] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	4,  // 0: producerflow.appointment.v1.RequestAppointmentRequest.florida_county:type_name -> producerflow.appointment.v1.FloridaCounty
+	2,  // 1: producerflow.appointment.v1.RequestAppointmentResponse.processing_status:type_name -> producerflow.appointment.v1.ProcessingStatus
+	24, // 2: producerflow.appointment.v1.GetAppointmentResponse.appointment:type_name -> producerflow.appointment.v1.Appointment
+	2,  // 3: producerflow.appointment.v1.ListAppointmentsRequest.processing_status:type_name -> producerflow.appointment.v1.ProcessingStatus
+	0,  // 4: producerflow.appointment.v1.ListAppointmentsRequest.operational_status:type_name -> producerflow.appointment.v1.OperationalStatus
+	28, // 5: producerflow.appointment.v1.ListAppointmentsRequest.pagination:type_name -> producerflow.producer.v1.Pagination
+	24, // 6: producerflow.appointment.v1.ListAppointmentsResponse.appointments:type_name -> producerflow.appointment.v1.Appointment
+	5,  // 7: producerflow.appointment.v1.TerminateAppointmentRequest.reason:type_name -> producerflow.appointment.v1.TerminationReason
+	25, // 8: producerflow.appointment.v1.ListEligibleLicensesResponse.licenses:type_name -> producerflow.appointment.v1.License
+	22, // 9: producerflow.appointment.v1.GetAppointableCarriersResponse.carriers:type_name -> producerflow.appointment.v1.Carrier
+	0,  // 10: producerflow.appointment.v1.AppointmentOperationalStatus.status:type_name -> producerflow.appointment.v1.OperationalStatus
+	1,  // 11: producerflow.appointment.v1.AppointmentOperationalStatus.risk_reasons:type_name -> producerflow.appointment.v1.RiskReason
+	29, // 12: producerflow.appointment.v1.AppointmentOperationalStatus.last_updated:type_name -> google.protobuf.Timestamp
+	25, // 13: producerflow.appointment.v1.Appointment.license:type_name -> producerflow.appointment.v1.License
+	3,  // 14: producerflow.appointment.v1.Appointment.appointment_type:type_name -> producerflow.appointment.v1.AppointmentType
+	2,  // 15: producerflow.appointment.v1.Appointment.processing_status:type_name -> producerflow.appointment.v1.ProcessingStatus
+	29, // 16: producerflow.appointment.v1.Appointment.effective_date:type_name -> google.protobuf.Timestamp
+	29, // 17: producerflow.appointment.v1.Appointment.termination_date:type_name -> google.protobuf.Timestamp
+	29, // 18: producerflow.appointment.v1.Appointment.updated_at:type_name -> google.protobuf.Timestamp
+	23, // 19: producerflow.appointment.v1.Appointment.operational_status:type_name -> producerflow.appointment.v1.AppointmentOperationalStatus
+	30, // 20: producerflow.appointment.v1.License.expiration_date:type_name -> google.type.Date
+	30, // 21: producerflow.appointment.v1.License.issue_date:type_name -> google.type.Date
+	5,  // 22: producerflow.appointment.v1.ListTerminationReasonsResponse.termination_reasons:type_name -> producerflow.appointment.v1.TerminationReason
+	8,  // 23: producerflow.appointment.v1.AppointmentService.GetAppointment:input_type -> producerflow.appointment.v1.GetAppointmentRequest
+	16, // 24: producerflow.appointment.v1.AppointmentService.GetAppointmentFees:input_type -> producerflow.appointment.v1.GetAppointmentFeesRequest
+	20, // 25: producerflow.appointment.v1.AppointmentService.GetAppointableCarriers:input_type -> producerflow.appointment.v1.GetAppointableCarriersRequest
+	18, // 26: producerflow.appointment.v1.AppointmentService.GetTerminationFees:input_type -> producerflow.appointment.v1.GetTerminationFeesRequest
+	10, // 27: producerflow.appointment.v1.AppointmentService.ListAppointments:input_type -> producerflow.appointment.v1.ListAppointmentsRequest
+	14, // 28: producerflow.appointment.v1.AppointmentService.ListEligibleLicenses:input_type -> producerflow.appointment.v1.ListEligibleLicensesRequest
+	6,  // 29: producerflow.appointment.v1.AppointmentService.RequestAppointment:input_type -> producerflow.appointment.v1.RequestAppointmentRequest
+	12, // 30: producerflow.appointment.v1.AppointmentService.TerminateAppointment:input_type -> producerflow.appointment.v1.TerminateAppointmentRequest
+	26, // 31: producerflow.appointment.v1.AppointmentService.ListTerminationReasons:input_type -> producerflow.appointment.v1.ListTerminationReasonsRequest
+	9,  // 32: producerflow.appointment.v1.AppointmentService.GetAppointment:output_type -> producerflow.appointment.v1.GetAppointmentResponse
+	17, // 33: producerflow.appointment.v1.AppointmentService.GetAppointmentFees:output_type -> producerflow.appointment.v1.GetAppointmentFeesResponse
+	21, // 34: producerflow.appointment.v1.AppointmentService.GetAppointableCarriers:output_type -> producerflow.appointment.v1.GetAppointableCarriersResponse
+	19, // 35: producerflow.appointment.v1.AppointmentService.GetTerminationFees:output_type -> producerflow.appointment.v1.GetTerminationFeesResponse
+	11, // 36: producerflow.appointment.v1.AppointmentService.ListAppointments:output_type -> producerflow.appointment.v1.ListAppointmentsResponse
+	15, // 37: producerflow.appointment.v1.AppointmentService.ListEligibleLicenses:output_type -> producerflow.appointment.v1.ListEligibleLicensesResponse
+	7,  // 38: producerflow.appointment.v1.AppointmentService.RequestAppointment:output_type -> producerflow.appointment.v1.RequestAppointmentResponse
+	13, // 39: producerflow.appointment.v1.AppointmentService.TerminateAppointment:output_type -> producerflow.appointment.v1.TerminateAppointmentResponse
+	27, // 40: producerflow.appointment.v1.AppointmentService.ListTerminationReasons:output_type -> producerflow.appointment.v1.ListTerminationReasonsResponse
+	32, // [32:41] is the sub-list for method output_type
+	23, // [23:32] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_producerflow_appointment_v1_appointment_proto_init() }
@@ -2302,7 +2654,7 @@ func file_producerflow_appointment_v1_appointment_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_producerflow_appointment_v1_appointment_proto_rawDesc), len(file_producerflow_appointment_v1_appointment_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,

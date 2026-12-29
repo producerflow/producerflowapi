@@ -81,6 +81,46 @@ public object RequestAppointmentRequestKt {
     public fun clearCarrierId() {
       _builder.clearCarrierId()
     }
+
+    /**
+     * ```
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * ```
+     *
+     * `.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }`
+     */
+    public var floridaCounty: com.producerflow.appointment.v1.FloridaCounty
+      @JvmName("getFloridaCounty")
+      get() = _builder.floridaCounty
+      @JvmName("setFloridaCounty")
+      set(value) {
+        _builder.floridaCounty = value
+      }
+    public var floridaCountyValue: kotlin.Int
+      @JvmName("getFloridaCountyValue")
+      get() = _builder.floridaCountyValue
+      @JvmName("setFloridaCountyValue")
+      set(value) {
+        _builder.floridaCountyValue = value
+      }
+    /**
+     * ```
+     * Optional. The Florida county the appointment is filed for. A Florida
+     * resident's license needs one county, so neither FLORIDA_COUNTY_NONE nor
+     * FLORIDA_COUNTY_ALL: without it the call fails with FAILED_PRECONDITION
+     * before anything is sent to NIPR. A non-resident's license files
+     * FLORIDA_COUNTY_NONE unless another is given. Ignored for any other state.
+     * ```
+     *
+     * `.producerflow.appointment.v1.FloridaCounty florida_county = 3 [json_name = "floridaCounty", (.buf.validate.field) = { ... }`
+     */
+    public fun clearFloridaCounty() {
+      _builder.clearFloridaCounty()
+    }
   }
 }
 @kotlin.jvm.JvmSynthetic

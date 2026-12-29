@@ -60,4 +60,16 @@ public interface GetAgencyProducersRequestOrBuilder extends
    * <code>.producerflow.producer.v1.Pagination pagination = 2 [json_name = "pagination"];</code>
    */
   com.producerflow.producer.v1.PaginationOrBuilder getPaginationOrBuilder();
+
+  /**
+   * <pre>
+   * Optional. If true, the list returns only the retired producers and the
+   * producers with a retirement in progress. By default, it returns only the
+   * producers without a retirement, also for a retired agency.
+   * </pre>
+   *
+   * <code>bool retired = 3 [json_name = "retired"];</code>
+   * @return The retired.
+   */
+  boolean getRetired();
 }

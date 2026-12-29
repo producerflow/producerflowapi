@@ -15,13 +15,13 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file producerflow/event/v2/event.proto.
  */
 export const file_producerflow_event_v2_event: GenFile = /*@__PURE__*/
-  fileDesc("CiFwcm9kdWNlcmZsb3cvZXZlbnQvdjIvZXZlbnQucHJvdG8SFXByb2R1Y2VyZmxvdy5ldmVudC52MiLkAQoFRXZlbnQSCgoCaWQYASABKAkSEgoKZXZlbnRfdHlwZRgCIAEoCRIOCgZvcmlnaW4YAyABKAkSLwoLY3JlYXRlX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKCHJlc291cmNlGAUgASgJQgb6QQMKASoSMwoHY2hhbmdlcxgGIAMoCzIiLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5GaWVsZENoYW5nZRIrCgpldmVudF9kYXRhGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCJDCgtGaWVsZENoYW5nZRINCgVmaWVsZBgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSJOChFMaXN0RXZlbnRzUmVxdWVzdBIXCgpjaGVja3BvaW50GAEgASgJQgPgQQESIAoJcGFnZV9zaXplGAIgASgFQg3gQQG6SAcaBRjoBygAImgKEkxpc3RFdmVudHNSZXNwb25zZRIsCgZldmVudHMYASADKAsyHC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuRXZlbnQSEgoKY2hlY2twb2ludBgCIAEoCRIQCghoYXNfbW9yZRgDIAEoCCIqCg9HZXRFdmVudFJlcXVlc3QSFwoCaWQYASABKAlCC+BBArpIBXIDsAEBIj8KEEdldEV2ZW50UmVzcG9uc2USKwoFZXZlbnQYASABKAsyHC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuRXZlbnQy0gEKDEV2ZW50U2VydmljZRJjCgpMaXN0RXZlbnRzEigucHJvZHVjZXJmbG93LmV2ZW50LnYyLkxpc3RFdmVudHNSZXF1ZXN0GikucHJvZHVjZXJmbG93LmV2ZW50LnYyLkxpc3RFdmVudHNSZXNwb25zZSIAEl0KCEdldEV2ZW50EiYucHJvZHVjZXJmbG93LmV2ZW50LnYyLkdldEV2ZW50UmVxdWVzdBonLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5HZXRFdmVudFJlc3BvbnNlIgBC6wEKGWNvbS5wcm9kdWNlcmZsb3cuZXZlbnQudjJCCkV2ZW50UHJvdG9QAVpMZ2l0aHViLmNvbS9wcm9kdWNlcmZsb3cvcHJvZHVjZXJmbG93YXBpL2dlbi9nby9wcm9kdWNlcmZsb3cvZXZlbnQvdjI7ZXZlbnR2MqICA1BFWKoCFVByb2R1Y2VyZmxvdy5FdmVudC5WMsoCFVByb2R1Y2VyZmxvd1xFdmVudFxWMuICIVByb2R1Y2VyZmxvd1xFdmVudFxWMlxHUEJNZXRhZGF0YeoCF1Byb2R1Y2VyZmxvdzo6RXZlbnQ6OlYyYgZwcm90bzM", [file_buf_validate_validate, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("CiFwcm9kdWNlcmZsb3cvZXZlbnQvdjIvZXZlbnQucHJvdG8SFXByb2R1Y2VyZmxvdy5ldmVudC52MiLkAQoFRXZlbnQSCgoCaWQYASABKAkSEgoKZXZlbnRfdHlwZRgCIAEoCRIOCgZvcmlnaW4YAyABKAkSLwoLY3JlYXRlX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKCHJlc291cmNlGAUgASgJQgb6QQMKASoSMwoHY2hhbmdlcxgGIAMoCzIiLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5GaWVsZENoYW5nZRIrCgpldmVudF9kYXRhGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCJDCgtGaWVsZENoYW5nZRINCgVmaWVsZBgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSJOChFMaXN0RXZlbnRzUmVxdWVzdBIXCgpjaGVja3BvaW50GAEgASgJQgPgQQESIAoJcGFnZV9zaXplGAIgASgFQg3gQQG6SAcaBRjoBygAImgKEkxpc3RFdmVudHNSZXNwb25zZRIsCgZldmVudHMYASADKAsyHC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuRXZlbnQSEgoKY2hlY2twb2ludBgCIAEoCRIQCghoYXNfbW9yZRgDIAEoCCJdCg1FdmVudERlbGl2ZXJ5EgoKAmlkGAEgASgJEiwKBmV2ZW50cxgCIAMoCzIcLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5FdmVudBISCgpjaGVja3BvaW50GAMgASgJIioKD0dldEV2ZW50UmVxdWVzdBIXCgJpZBgBIAEoCUIL4EECukgFcgOwAQEiPwoQR2V0RXZlbnRSZXNwb25zZRIrCgVldmVudBgBIAEoCzIcLnByb2R1Y2VyZmxvdy5ldmVudC52Mi5FdmVudDLSAQoMRXZlbnRTZXJ2aWNlEmMKCkxpc3RFdmVudHMSKC5wcm9kdWNlcmZsb3cuZXZlbnQudjIuTGlzdEV2ZW50c1JlcXVlc3QaKS5wcm9kdWNlcmZsb3cuZXZlbnQudjIuTGlzdEV2ZW50c1Jlc3BvbnNlIgASXQoIR2V0RXZlbnQSJi5wcm9kdWNlcmZsb3cuZXZlbnQudjIuR2V0RXZlbnRSZXF1ZXN0GicucHJvZHVjZXJmbG93LmV2ZW50LnYyLkdldEV2ZW50UmVzcG9uc2UiAELrAQoZY29tLnByb2R1Y2VyZmxvdy5ldmVudC52MkIKRXZlbnRQcm90b1ABWkxnaXRodWIuY29tL3Byb2R1Y2VyZmxvdy9wcm9kdWNlcmZsb3dhcGkvZ2VuL2dvL3Byb2R1Y2VyZmxvdy9ldmVudC92MjtldmVudHYyogIDUEVYqgIVUHJvZHVjZXJmbG93LkV2ZW50LlYyygIVUHJvZHVjZXJmbG93XEV2ZW50XFYy4gIhUHJvZHVjZXJmbG93XEV2ZW50XFYyXEdQQk1ldGFkYXRh6gIXUHJvZHVjZXJmbG93OjpFdmVudDo6VjJiBnByb3RvMw", [file_buf_validate_validate, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * Event records that a resource changed: its name, the fields that changed
- * and the value each one now holds. It names no other resource; a resource
- * the changed one refers to appears as the value of the field that refers to
- * it.
+ * and the value each one now holds. A resource the changed one refers to
+ * appears as the value of the field that refers to it. An event names another
+ * resource only in the event data its type documents.
  *
  * @generated from message producerflow.event.v2.Event
  */
@@ -38,6 +38,41 @@ export type Event = Message<"producerflow.event.v2.Event"> & {
    * of resource the event is about, the singular of the resource in snake
    * case, so read the kind here and never from the resource name. Both halves
    * can grow: ignore a type you do not handle.
+   *
+   * A producer has "created", "updated" and "ended" events and no "deleted"
+   * one: a producer that ended is still read. The producers of a deleted
+   * agency go with it and have no event of their own.
+   * "producer.created" says a person started producing for an agency,
+   * "producer.updated" that a field of the producer changed, and
+   * "producer.ended" that an end was recorded for the producer, with the
+   * end_date it now holds. A transfer of a person to another agency ends one
+   * producer and creates another, in two events committed together. A
+   * producer's retirement ends it too, with a "producer.ended" event: every
+   * way a producer stops is one.
+   *
+   * An agency has "created", "updated", "deleted" and "ended" events.
+   * "agency.ended" says the agency's retirement completed, and carries the
+   * end_date it now holds. Each of its producers retired with it has a
+   * "producer.ended" event of its own.
+   *
+   * A license has "created" and "updated" events, sent when a synchronization
+   * with the registry, in full or from its daily alerts, finds the license new
+   * or changed, and "deleted" when it is removed, as when its holder's NPN
+   * changes. A license's state changes when its expiration date passes
+   * without any event: judge it from expiration_date.
+   *
+   * An appointment has "created", "updated" and "deleted" events, for an
+   * agency's appointment, a person's and one a person holds through an agency
+   * alike. "appointment.updated" lists the fields of the appointment that
+   * changed: its state, its dates, its termination reasons, and its
+   * operational status, as "operational_status.state" and
+   * "operational_status.risk_reasons". A change to carrier_display_name,
+   * cocode or type has no event. "appointment.deleted" says the appointment
+   * no longer exists, as when a person's transfer to another agency removes
+   * the appointments held through the agency they left. An appointment that
+   * passes to another holder has "appointment.deleted" followed by
+   * "appointment.created" under the same name. The appointments of a deleted
+   * agency go with it and have no event of their own.
    *
    * @generated from field: string event_type = 2;
    */
@@ -78,7 +113,25 @@ export type Event = Message<"producerflow.event.v2.Event"> & {
 
   /**
    * Context of the change that is not a field of the resource, on the event
-   * types that document it. No event type documents any yet.
+   * types that document it. The events of a transfer document one key each:
+   * "producer.ended" carries "transferred_to", the resource name of the
+   * producer the transfer created, and "producer.created" carries
+   * "transferred_from", the resource name of the producer it ended, both in
+   * the form "producers/{producer}". A key is absent when the other producer
+   * cannot be read.
+   *
+   * The "producer.ended" of a retirement carries "retired", an object whose
+   * "reason" says why the producer retired, and "agency.ended" carries
+   * "reason", why the agency retired. For a producer it is one of
+   * "retired_or_left_industry", "joined_outside_agency", "passed_away",
+   * "low_production", "license_or_compliance" or "other"; for an agency one
+   * of "closed_business", "acquired_or_merged", "new_legal_entity",
+   * "stopped_working_with_us", "low_production", "license_or_compliance" or
+   * "other". A producer retired with its agency carries the agency's reason.
+   * More can be added. "agency.ended" also carries
+   * "replacement_agency", the resource name of the agency named to take over
+   * its business, in the form "agencies/{agency}", absent when none was named
+   * or it cannot be read. No other event type documents any.
    *
    * @generated from field: google.protobuf.Struct event_data = 7;
    */
@@ -197,6 +250,43 @@ export const ListEventsResponseSchema: GenMessage<ListEventsResponse> = /*@__PUR
   messageDesc(file_producerflow_event_v2_event, 3);
 
 /**
+ * One webhook delivery: a page of the event log.
+ *
+ * @generated from message producerflow.event.v2.EventDelivery
+ */
+export type EventDelivery = Message<"producerflow.event.v2.EventDelivery"> & {
+  /**
+   * Identifies the delivery. A delivery sent again carries the same id and the
+   * same checkpoint, and covers the same range of the tenant's events.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The events, in the order ListEvents returns them.
+   *
+   * @generated from field: repeated producerflow.event.v2.Event events = 2;
+   */
+  events: Event[];
+
+  /**
+   * The position after the last event, as a checkpoint ListEvents accepts while
+   * it is within the read window.
+   *
+   * @generated from field: string checkpoint = 3;
+   */
+  checkpoint: string;
+};
+
+/**
+ * Describes the message producerflow.event.v2.EventDelivery.
+ * Use `create(EventDeliverySchema)` to create a new message.
+ */
+export const EventDeliverySchema: GenMessage<EventDelivery> = /*@__PURE__*/
+  messageDesc(file_producerflow_event_v2_event, 4);
+
+/**
  * Request message for GetEvent.
  *
  * @generated from message producerflow.event.v2.GetEventRequest
@@ -215,7 +305,7 @@ export type GetEventRequest = Message<"producerflow.event.v2.GetEventRequest"> &
  * Use `create(GetEventRequestSchema)` to create a new message.
  */
 export const GetEventRequestSchema: GenMessage<GetEventRequest> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 4);
+  messageDesc(file_producerflow_event_v2_event, 5);
 
 /**
  * Response message for GetEvent.
@@ -236,7 +326,7 @@ export type GetEventResponse = Message<"producerflow.event.v2.GetEventResponse">
  * Use `create(GetEventResponseSchema)` to create a new message.
  */
 export const GetEventResponseSchema: GenMessage<GetEventResponse> = /*@__PURE__*/
-  messageDesc(file_producerflow_event_v2_event, 5);
+  messageDesc(file_producerflow_event_v2_event, 6);
 
 /**
  * EventService reads the log of changes to the account of the tenant the API

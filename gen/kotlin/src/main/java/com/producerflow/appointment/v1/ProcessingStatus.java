@@ -19,6 +19,13 @@ package com.producerflow.appointment.v1;
  * |                  |
  * v                  v (TerminateAppointment)
  * REJECTED         TERMINATION_REQUESTED --&gt; TERMINATED
+ * |
+ * v (rejected by NIPR)
+ * APPOINTED
+ *
+ * Requesting a REJECTED or TERMINATED appointment again moves the same
+ * appointment back to IN_PROGRESS, or to APPOINTED when nothing is filed with
+ * NIPR.
  *
  * For registry states or capacity carriers (no NIPR integration):
  * RequestAppointment --&gt; APPOINTED (immediate)
@@ -30,10 +37,10 @@ package com.producerflow.appointment.v1;
  * - PROCESSING_STATUS_UNSPECIFIED: never returned for an appointment.
  * - PROCESSING_STATUS_IN_PROGRESS: Appointment request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result will be delivered via webhook.
  * - PROCESSING_STATUS_APPOINTED: Appointment has been approved and is active. The producer/agency can sell this carrier's products for the specified Line of Authority.
- * - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. This is a terminal state.
+ * - PROCESSING_STATUS_TERMINATED: Appointment has been terminated. The producer/agency can no longer sell this carrier's products. It can be requested again with RequestAppointment.
  * - PROCESSING_STATUS_REJECTED: Appointment request was rejected by NIPR. The API does not carry the reason. Common reasons include: missing resident license, unmet continuing education requirements, or outstanding regulatory actions.
  * - PROCESSING_STATUS_MISSING_LICENSE: The license required for this appointment is missing or could not be found. The producer/agency needs to obtain the appropriate license before the appointment can be processed.
- * - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED) will be delivered via webhook.
+ * - PROCESSING_STATUS_TERMINATION_REQUESTED: A termination request has been submitted to NIPR and is awaiting processing. This is a transient state; the final result (TERMINATED, or APPOINTED if NIPR rejects it) will be delivered via webhook.
  * </pre>
  *
  * Protobuf enum {@code producerflow.appointment.v1.ProcessingStatus}
@@ -65,7 +72,7 @@ public enum ProcessingStatus
   /**
    * <pre>
    * Appointment has been terminated. The producer/agency can no longer sell
-   * this carrier's products. This is a terminal state.
+   * this carrier's products. It can be requested again with RequestAppointment.
    * </pre>
    *
    * <code>PROCESSING_STATUS_TERMINATED = 3;</code>
@@ -94,8 +101,8 @@ public enum ProcessingStatus
   /**
    * <pre>
    * A termination request has been submitted to NIPR and is awaiting
-   * processing. This is a transient state; the final result (TERMINATED)
-   * will be delivered via webhook.
+   * processing. This is a transient state; the final result (TERMINATED, or
+   * APPOINTED if NIPR rejects it) will be delivered via webhook.
    * </pre>
    *
    * <code>PROCESSING_STATUS_TERMINATION_REQUESTED = 6;</code>
@@ -138,7 +145,7 @@ public enum ProcessingStatus
   /**
    * <pre>
    * Appointment has been terminated. The producer/agency can no longer sell
-   * this carrier's products. This is a terminal state.
+   * this carrier's products. It can be requested again with RequestAppointment.
    * </pre>
    *
    * <code>PROCESSING_STATUS_TERMINATED = 3;</code>
@@ -167,8 +174,8 @@ public enum ProcessingStatus
   /**
    * <pre>
    * A termination request has been submitted to NIPR and is awaiting
-   * processing. This is a transient state; the final result (TERMINATED)
-   * will be delivered via webhook.
+   * processing. This is a transient state; the final result (TERMINATED, or
+   * APPOINTED if NIPR rejects it) will be delivered via webhook.
    * </pre>
    *
    * <code>PROCESSING_STATUS_TERMINATION_REQUESTED = 6;</code>
