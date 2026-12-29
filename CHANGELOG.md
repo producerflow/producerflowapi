@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.34] - 2026-12-29
+
+### Added
+
+#### ProducerService
+
+- **`continuing_education_expiration_date` on `Producer`** — date the producer's continuing education expires. Output only, unset when the producer has no date recorded
+- **`retired` on `ListAgenciesRequest` and `GetAgencyProducersRequest`** — set it to list only the agencies or producers that are retired or have a retirement in progress
+
+#### AppointmentService
+
+- **`florida_county` on `RequestAppointmentRequest`** — the county a Florida appointment is filed for (`FloridaCounty`). Required for a Florida resident's license: without a single county the call fails with `FAILED_PRECONDITION`. A non-resident's license files `FLORIDA_COUNTY_NONE` unless another is given. Ignored for any other state
+
+#### EventService (`producerflow.event.v2`)
+
+- **`EventDelivery`** — the body of an Events API webhook delivery: `id`, `events` and `checkpoint`
+- **Event types and `event_data` are documented** for agencies, producers, licenses and appointments, including the context sent with transfers and retirements
+
+#### Webhooks
+
+- **`producer.ended`** — the producer retired. When an agency retires, the event of each of its producers can arrive days after `agency.ended`
+
+### Changed
+
+#### ProducerService
+
+- **`ListAgencies` and `GetAgencyProducers` no longer return retirements by default.** Agencies and producers that are retired or have a retirement in progress are listed only with `retired` set. `GetAgency` still returns a retired agency
+- **`principal.npn` on `NewAgency`** can be empty for a sole proprietor when Producerflow has enabled producers without an NPN for your tenant. It is still required otherwise
+
+#### AppointmentService
+
+- **A termination NIPR rejects returns the appointment to `APPOINTED`**, and `appointment.updated` reports it. Before, it stayed `TERMINATION_REQUESTED` with no event
+- **`TerminateAppointment`** fails with `FAILED_PRECONDITION` for a Louisiana appointment that holds more than one line of authority. End its lines one at a time from the portal
+- Docs now say that a `REJECTED` or `TERMINATED` appointment can be requested again, and list Delaware and Florida among the states that appoint producers only
+
+#### Webhooks — breaking
+
+- **`agency.retired` is now `agency.ended`**, and its deprecated `change_type` is `Ended` (was `Retired`)
+
+---
+
 ## [1.0.33] - 2026-11-30
 
 ### Added
